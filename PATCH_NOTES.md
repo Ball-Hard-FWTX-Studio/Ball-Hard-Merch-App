@@ -1,5 +1,18 @@
 # Patch Notes
 
+## v30.0.0 (2026-12-13)
+- ALL 62 PRODUCTS (Derrick caught the undercount): public snapshot
+  catalog expanded 16 -> 62, every product from all 4 Printify
+  pages with real name/price/image/product link. Departments:
+  Bottoms 21 (all the basketball rib shorts + sports shorts),
+  Tees 16, Socks 9, Long Sleeve 5, Drinkware 5 (coffee + mugs),
+  Hoodies 4, Beanies & Hats 1, Accessories 1 (watch band).
+- SHOP PICKER FIX: API server now prefers the Pop-Up store over an
+  Etsy shop with a similar name, so localhost pulls the full 62.
+  New check page GET /api/shops shows every shop the token sees
+  and which one was picked; /api/catalog reports count + deptCounts.
+  Coffee now categorizes to Drinkware in app + server rules.
+
 ## v29.0.0 (2026-12-12)
 - SAME MAIN DUDE EVERY SECTION (Derrick): apparel, accessories, home
   and kids-pets section scenes now all show the same guy from the
