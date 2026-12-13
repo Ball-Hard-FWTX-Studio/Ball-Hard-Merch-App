@@ -1036,7 +1036,7 @@
     var i=0;try{i=+localStorage.getItem('bhMenuFont')||0;}catch(e){}
     if(i<0||i>=fonts.length)i=0;
     function apply(){document.documentElement.style.setProperty('--bh-font',fonts[i][1]);
-      var b=document.getElementById('fontBtn');if(b)b.title='Menu font: '+fonts[i][0]+' — tap for next';}
+      var b=document.getElementById('fontBtn');if(b){b.removeAttribute('title');b.setAttribute('data-tip','Menu font: '+fonts[i][0]+' — tap for next');}}
     apply();
     var btn=document.getElementById('fontBtn');
     if(btn)btn.addEventListener('click',function(){i=(i+1)%fonts.length;
@@ -1087,5 +1087,22 @@
   addrAutocomplete('coCity',{addr:'coAddr',city:'coCity',state:'coRegion',zip:'coZip',country:'coCountry'});
   addrAutocomplete('cfAddress',{addr:'cfAddress',city:'cfCity',state:'cfState',zip:'cfZip'});
   addrAutocomplete('cfCity',{addr:'cfAddress',city:'cfCity',state:'cfState',zip:'cfZip'});
+
+  /* Themed tooltips: data-tip replaces native title (plain gray box). */
+  (function(){var tip=document.createElement('div');tip.className='app-tip';tip.setAttribute('role','tooltip');
+    document.body.appendChild(tip);var cur=null;
+    function show(el){var t=el.getAttribute('data-tip');if(!t)return;cur=el;tip.textContent=t;
+      tip.classList.add('on');var r=el.getBoundingClientRect();
+      tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left+r.width/2-tip.offsetWidth/2))+'px';
+      var y=r.top-tip.offsetHeight-10;if(y<6)y=r.bottom+10;tip.style.top=y+'px';}
+    function hide(){cur=null;tip.classList.remove('on');}
+    document.addEventListener('mouseover',function(e){var el=e.target.closest&&e.target.closest('[data-tip]');
+      if(el&&el!==cur)show(el);else if(!el&&cur)hide();});
+    document.addEventListener('focusin',function(e){var el=e.target.closest&&e.target.closest('[data-tip]');
+      if(el)show(el);});
+    document.addEventListener('focusout',hide);
+    document.addEventListener('click',hide,true);
+    addEventListener('scroll',hide,true);
+  })();
 
 })();

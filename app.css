@@ -1018,3 +1018,61 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 .shop-hint{bottom:74px}
 .shop-title{font-family:var(--bh-font,'Anton',Impact,sans-serif);color:#ff8a1e;font-size:20px;
  text-shadow:0 0 5px #fff,0 0 14px rgba(255,138,30,.95),0 0 30px rgba(245,124,0,.8)}
+
+/* ===== v38: HustleBuilder file-tree hover, recolored =====
+   Exact Builder recipe (FileTreeItem.tsx + index.css): gradient
+   from-color/30 via-color/30 to-transparent, shadow
+   0 0 18px color .7 / 0 0 24px color2 .6, animate-neon-pulse
+   2.2s ease-in-out infinite (shadow breathing), transition-all,
+   backdrop-blur. Recolored per Derrick: strong theme gradient +
+   silver/white sheen sweeping through, BLACK text kept. */
+@keyframes neonPulse38{0%,100%{box-shadow:0 0 12px rgba(245,124,0,.55),0 0 18px rgba(245,124,0,.45),inset 0 0 0 1px #ff8a1e}
+ 50%{box-shadow:0 0 20px rgba(245,124,0,.85),0 0 28px rgba(245,124,0,.65),inset 0 0 0 1px #fff}}
+@keyframes sheen38{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.gta-item,.sec-pick,.dept-btn,.addr-item{transition:all .22s ease;backdrop-filter:blur(4px)}
+.gta-item:hover,.gta-item:focus-visible,.gta-item.sel,
+.sec-pick:hover,.sec-pick:focus-visible,.sec-pick.peek,
+.dept-btn:hover,.dept-btn:focus-visible,
+.addr-item:hover,.addr-item.sel{
+ background:linear-gradient(90deg,#f57c00 0%,#ff8a1e 38%,rgba(255,255,255,.92) 62%,rgba(192,192,192,.75) 78%,rgba(245,124,0,.25) 100%)!important;
+ background-size:220% 100%!important;color:#000!important;font-weight:800;
+ border-color:#fff!important;outline:none;transform:scale(1.02) translateX(2px);
+ animation:neonPulse38 2.2s ease-in-out infinite,sheen38 2.2s ease-in-out infinite}
+.gta-item:hover b,.gta-item.sel b,.gta-item:hover span,.gta-item.sel span,
+.sec-pick:hover small,.sec-pick.peek small,.sec-pick:hover span{color:#000!important}
+/* Buttons pop/grow with neon outline glow (hotspots keep scene glow) */
+button:not(.shop-hot):not(.gta-item):not(.sec-pick):not(.addr-item),.big-btn,.back{transition:all .2s ease}
+button:not(.shop-hot):not(.gta-item):not(.sec-pick):not(.addr-item):hover,
+button:not(.shop-hot):not(.gta-item):not(.sec-pick):not(.addr-item):focus-visible,
+a.big-btn:hover,a.big-btn:focus-visible,.back:hover{
+ transform:scale(1.04);border-color:#ff8a1e!important;outline:none;
+ box-shadow:0 0 18px rgba(245,124,0,.75),0 0 24px rgba(245,124,0,.55);
+ animation:neonPulse38 2.2s ease-in-out infinite}
+#sectionsBtn:hover,#sectionsBtn:focus-visible{transform:translateX(-50%) scale(1.04)}
+.choice:hover{transform:scale(1.02)}
+/* Themed scrollbars everywhere — never plain white/gray.
+   Slow pulse only while hovering the bar (performance). */
+*{scrollbar-width:thin;scrollbar-color:#f57c00 #140a03}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#140a03;border-radius:99px;box-shadow:inset 0 0 6px rgba(245,124,0,.35)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff8a1e,#f57c00,#c0c0c0);border-radius:99px;
+ border:2px solid #140a03;box-shadow:0 0 10px rgba(245,124,0,.7)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#fff,#ff8a1e,#f57c00);
+ box-shadow:0 0 18px rgba(245,124,0,.95),0 0 24px rgba(245,124,0,.6)}
+::-webkit-scrollbar-corner{background:#140a03}
+/* Themed tooltip (replaces plain gray native title box) */
+.app-tip{position:fixed;z-index:200;pointer-events:none;opacity:0;transform:translateY(4px);
+ transition:opacity .15s ease,transform .15s ease;background:rgba(0,0,0,.94);color:#fff;
+ border:1.5px solid #ff8a1e;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;
+ font-family:var(--bh-font,'Anton',Impact,sans-serif);letter-spacing:.5px;max-width:78vw;
+ box-shadow:0 0 16px rgba(245,124,0,.8),0 10px 30px rgba(0,0,0,.8)}
+.app-tip.on{opacity:1;transform:none}
+/* Neon cursive Fitting Rooms sign over the real stalls.
+   Position tweak: left/top below (scene %). Clicks pass through. */
+.fitting-sign{position:absolute;z-index:3;pointer-events:none;white-space:nowrap;
+ font-family:'Pacifico',cursive;font-size:clamp(18px,3.4vw,44px);color:#fff;
+ transform:translate(-50%,-50%) rotate(-2deg);background:rgba(3,2,1,.94);padding:6px 22px 12px;border-radius:999px;backdrop-filter:blur(2px);
+ text-shadow:0 0 4px #fff,0 0 10px #ff8a1e,0 0 20px #ff8a1e,0 0 38px #f57c00,0 0 64px rgba(245,124,0,.8)}
+@media(prefers-reduced-motion:reduce){
+ .gta-item:hover,.gta-item.sel,.sec-pick:hover,.sec-pick.peek,
+ button:hover,.big-btn:hover{animation:none}}

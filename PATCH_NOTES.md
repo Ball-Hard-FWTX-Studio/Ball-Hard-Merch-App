@@ -1,5 +1,23 @@
 # Patch Notes
 
+## v38.0.0 (2026-12-13)
+- HUSTLEBUILDER FILE-TREE HOVER, ORANGE: item/department lists now
+  hover/selected exactly like Builder's file tree (gradient +
+  neon glow shadow + slow 2.2s pulse), recolored orange with a
+  silver/white sheen sweeping through, black text kept, slight pop.
+- BUTTONS POP: hover grows a tad (scale 1.04) with neon orange
+  outline glow.
+- SCROLLBARS THEMED: dark track, orange/silver thumb, neon glow,
+  brighter on hover. No more plain white/gray bar. Firefox too.
+- TOOLTIPS THEMED: plain gray browser tooltip gone — Aa font
+  button (and any data-tip) shows a dark tooltip with orange neon
+  border/glow in the app font.
+- FITTING ROOMS SIGN: neat neon cursive "Fitting Rooms" (Pacifico,
+  orange glow) over the real stalls in the whole-store scene.
+  Clicks pass through; position is one style line in index.html
+  if Derrick's screenshot wants it nudged.
+- Cache-bust ?v=38.
+
 ## v36.0.0 (2026-12-13)
 - ADDRESS AUTOCOMPLETE: checkout + cart address/city fields show
   maps-style suggestions as you type (free Photon, no key, US-biased
