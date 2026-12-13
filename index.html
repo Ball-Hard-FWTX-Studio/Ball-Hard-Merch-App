@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ball Hard Merch</title>
+<meta name="theme-color" content="#0a0503">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ball Hard Merch">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/arena-splash.jpg">
+<link rel="preload" as="image" href="assets/entrance.jpg">
+<link rel="stylesheet" href="app.css">
+<script>
+/* ============================================================
+   ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
+   ------------------------------------------------------------
+   1) STORE_URL: paste Derrick's Ball Hard Printify store link
+      between the quotes when ready. Leave "" = "coming soon".
+   2) YOUTUBE_CHANNEL_URL: paste Ball Hard YouTube channel link.
+   ============================================================ */
+window.BALL_HARD_CONFIG = {
+  STORE_URL: "https://ball-hard.printify.me/",
+  YOUTUBE_CHANNEL_URL: "https://www.youtube.com/@Ball_Hard",
+  YOUTUBE_CHANNEL_ID: "UCqASo8CZ4srqknjdGLONJmw"   /* optional: UC... id; blank = app resolves it from the handle */
+};
+</script>
+</head>
+<body>
+<!-- ANIMATED ARENA SPLASH v3: first in DOM, paints instantly. HTML splash only,
+     NO service worker, NO redirect. Shown on initial load AND when entering the
+     store; fades when the store iframe loads (or ~6.5s), then removed from DOM.
+     Art box keeps the image's exact 768x1376 ratio so every animated overlay
+     (spinning ring, confetti, jumbotron/crowd shimmer) lines up on any screen. -->
+<div id="splash" class="splash-screen" role="img"
+     aria-label="Loading the Ball Hard Pro Shop experience">
+  <div class="splash-art">
+    <img class="splash-bg" src="assets/arena-splash.jpg" alt="">
+    <div class="jumbo-glow" aria-hidden="true"></div>
+    <div class="crowd-shimmer" aria-hidden="true"></div>
+    <div class="spot-shimmer" aria-hidden="true"></div>
+    <div class="sparkles" aria-hidden="true"></div>
+    <canvas class="confetti" aria-hidden="true"></canvas>
+    <!-- Animated ring loader covering the static ring in the artwork -->
+    <div class="ring-loader" aria-hidden="true">
+      <svg class="ring-svg" viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd54f"/>
+            <stop offset=".55" stop-color="#f57c00"/>
+            <stop offset="1" stop-color="#ff8a3d"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-track" cx="50" cy="50" r="45"/>
+        <circle class="ring-arc" cx="50" cy="50" r="45"/>
+        <circle class="ring-arc2" cx="50" cy="50" r="45"/>
+      </svg>
+      <img class="ring-flame" src="assets/flame-logo.png" alt="">
+    </div>
+  </div>
+</div>
+
+<!-- Store iframe: src set by app.js from CONFIG only if a link exists; loads behind splash. -->
+<iframe id="storeFrame" title="Ball Hard Merch Store" allow="payment; clipboard-write"></iframe>
+
+<main id="center" aria-label="Ball Hard entrance">
+  <!-- v4 ENTRANCE: Derrick's arena + merch shop artwork full-screen.
+       Art box locks the square 1024x1024 ratio; hotspots/overlays are
+       %-positioned inside it so they track the buildings on any screen.
+       Letterbox (portrait phones / wide PC) gets a blurred echo of the art.
+       Landscape artwork auto-switches by orientation (phone sideways / PC wide)
+       with its own hotspot coords; portrait/square art otherwise. -->
+  <div class="entrance-art">
+    <picture>
+      <source media="(orientation: landscape)" srcset="assets/entrance-landscape.jpg">
+      <img class="entrance-bg" src="assets/entrance.jpg" alt="Ball Hard Arena and Ball Hard Merch Shop at night">
+    </picture>
+    <div class="neon-glow neon-main" aria-hidden="true"></div>
+    <div class="neon-glow neon-gohome" aria-hidden="true"></div>
+    <div class="light-shimmer" aria-hidden="true"></div>
+    <div class="entrance-stars" aria-hidden="true"></div>
+    <div class="entrance-sparkles" aria-hidden="true"></div>
+    
+    <button id="arenaChoice" class="hotspot hotspot-arena" aria-label="Enter the Ball Hard Arena — videos and music">
+      <svg class="bldg-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="4,42 18,24 52,16 88,24 96,40 96,88 4,88"/></svg><span class="hotspot-chip">🏟️ Arena</span>
+    </button>
+    <button id="doorChoice" class="hotspot hotspot-shop" aria-label="Enter the Ball Hard Merch Shop">
+      <svg class="bldg-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="8,30 50,14 94,28 94,90 8,90"/></svg><span class="hotspot-chip">🛍️ Merch Shop</span>
+    </button>
+    <p class="entrance-hint">Tap the Arena or the Merch Shop</p>
+  </div>
+</main>
+
+<!-- ARENA v5: inside the arena — jumbotron + bleacher people are the videos.
+     Hover/tap a person = thought-bubble memory preview; tap again = zoom into
+     the jumbotron player. More videos = crowd walks out, new crowd walks in. -->
+<section id="arenaPage" hidden aria-label="Ball Hard Arena">
+  <img class="arena-bg" src="assets/arena-gym.jpg" alt="">
+  <div class="arena-shade" aria-hidden="true"></div>
+  <div class="arena-top">
+    <button class="back" data-back>← Back</button>
+    <h2>🏀 BALL HARD GYM</h2>
+    <span class="arena-spacer"></span>
+  </div>
+  <p id="arenaStatus" class="arena-status" role="status">Players got next — tap one 🏀</p>
+  <div id="bleachers" class="bleachers" aria-live="polite"
+       aria-label="Bleachers — each person is a video. Tap a person for a preview, tap again to watch on the jumbotron."></div>
+  <div class="arena-actions">
+    <button id="moreVideos" class="big-btn" hidden>➡️ More videos — next run</button>
+    <a id="ytLink" class="big-btn ghost" href="https://www.youtube.com/@Ball_Hard"
+       target="_blank" rel="noopener">▶️ Open the Ball Hard channel</a>
+    <button class="big-btn ghost" id="arenaToStore">🛍️ Shop the merch store →</button>
+  </div>
+</section>
+
+<!-- JUMBOTRON PLAYER v5: zoom-in transition, video embedded on the big screen -->
+<div id="playerOverlay" hidden role="dialog" aria-label="Video player">
+  <div id="playerWrap" class="jumbotron">
+    <div class="jumbo-sign">🏀 BALL HARD ARENA 🔥</div>
+    <div id="playerBar">
+      <span id="playerTitle">Ball Hard</span>
+      <button id="playerFs" aria-label="Fullscreen">⛶</button>
+      <button id="playerClose" aria-label="Close video">✕</button>
+    </div>
+    <div id="playerFrameBox"></div>
+  </div>
+</div>
+
+<section id="storeGrid" hidden aria-label="Ball Hard merch storefront">
+ <div class="storegrid-top"><button class="back" data-back>← Ball Hard</button><h2>🛍️ BALL HARD MERCH</h2>
+ <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Open full store ↗</a></div>
+ <p class="tag">Tap a product to buy it on Printify — thanks for the support! 🔥</p>
+ <div id="productGrid" class="product-grid"></div>
+</section>
+<!-- STORE GATE: fallback / coming-soon -->
+<section id="storeGate" hidden aria-label="Merch store entrance">
+  <button class="back" data-back>← Back</button>
+  <img class="fit-logo" src="assets/logo.png" alt="Ball Hard Merch logo">
+  <h2>BALL HARD MERCH</h2>
+  <p class="tag" id="gateText">Store link coming soon — Derrick is loading the shelves. 🔥</p>
+  <a id="gateBtn" class="big-btn" href="#" hidden>🛍️ Enter the Store</a>
+  <p class="soon">Checkout handled securely by Printify.</p>
+</section>
+
+<div id="storeBar" hidden>
+  <button class="back" data-back>← Ball Hard</button>
+  <span>BALL HARD MERCH STORE</span>
+  <a id="storeOpen" href="#" target="_blank" rel="noopener">Open ↗</a>
+</div>
+
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
