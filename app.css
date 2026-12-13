@@ -617,17 +617,18 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.player-fig,.bench-player .player-fig{animation:none}
  #arenaPage.sub-in .bleacher-person,#arenaPage.sub-in .bench-player{animation:none}}
 
-/* ---------- v13 REALISTIC ARENA SCENES ---------- */
+/* ---------- v14 LOWER-ANGLE ARENA SCENES: exact 16:9 contain stage,
+   NEVER cropped, so %-hotspots align on every viewport ---------- */
 .arena-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));
+ aspect-ratio:16/9;width:min(100vw,calc(100dvh*16/9));height:auto;max-height:100dvh;
  box-shadow:0 0 80px rgba(0,0,0,.8);overflow:hidden;background:#000}
-.arena-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+.arena-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
  opacity:0;transition:opacity .8s ease;pointer-events:none}
 .arena-scene.on{opacity:1}
 #arenaPage .bleachers{position:absolute;inset:0;z-index:4;transition:opacity .5s ease}
 #arenaPage .bleachers.fading{opacity:0;pointer-events:none}
-.person-hotspot{position:absolute;width:7.5%;height:19%;min-width:34px;min-height:54px;
- transform:translate(-50%,-88%);background:transparent;border:0;cursor:pointer;padding:0;z-index:4}
+.person-hotspot{position:absolute;width:9.5%;height:24%;min-width:48px;min-height:72px;
+ transform:translate(-50%,-90%);background:transparent;border:0;cursor:pointer;padding:0;z-index:4}
 .person-hotspot:hover,.person-hotspot.selected{z-index:30}
 .person-hotspot::after{content:"";position:absolute;left:50%;top:6%;width:70%;aspect-ratio:1;
  transform:translateX(-50%);border-radius:50%;opacity:0;transition:opacity .2s;
@@ -644,8 +645,8 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 .team-sideline .thought-bubble{border-color:#00b8d4}
 .door-hotspot{position:absolute;z-index:5;background:transparent;border:2px solid transparent;
  border-radius:6px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
-.door-left{left:0;top:52%;width:9%;height:34%}
-.door-right{right:0;top:68%;width:7.5%;height:32%}
+.door-left{left:.5%;top:34%;width:8.5%;height:22%}
+.door-right{display:none}
 .door-hotspot:hover,.door-hotspot:focus-visible{border-color:#00e5ff;
  box-shadow:0 0 18px 4px rgba(0,229,255,.85),inset 0 0 24px rgba(0,229,255,.45);
  animation:doorNeon .8s ease-in-out infinite alternate}

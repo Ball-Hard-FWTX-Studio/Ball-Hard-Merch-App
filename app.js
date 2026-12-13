@@ -289,7 +289,7 @@
     return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  /* v13: REALISTIC SCENES — tiny SVG guys REMOVED. Generated scene stills
+  /* v14: LOWER-ANGLE REALISTIC SCENES (no balcony, two hoops, 5v5) — v13 scenes replaced; — tiny SVG guys REMOVED. Generated scene stills
      (arena-scene-a/b = two moments of same run, arena-scene-door = guys
      walking in/out) fill a 16:9 stage; invisible hotspots sit over the
      realistic court (10) + sideline (10) people. Hover/tap person =
@@ -302,13 +302,15 @@
   var sceneIdx = 0; /* 0=A 1=B */
   var SCENES = [
    {cls:'scene-a', spots:[
-     /* court 5 green + 5 orange */[32,74],[43,69],[49,69],[41,55],[53,47],
-     [62,80],[65,58],[52,55],[56,50],[64,49],
-     /* sideline */[14,69],[24,61],[27,60],[32,53],[35,52],[39,45],[43,43],[75,47],[78,51],[82,72]]},
+     /* court 5 green Untamed */[9.7,61],[19,70],[49,76],[57,58],[67.5,69],
+     /* court 5 orange Ball Hard */[15.3,59],[19,50],[29.7,59],[62,61],[76,63],
+     /* sideline + bleachers */[25.5,49],[38,49],[47.5,49],[54.5,49],[12,84],
+     [32.5,49],[41,47],[44,49],[50,49],[56,90]]},
    {cls:'scene-b', spots:[
-     [36,59],[53,63],[57,48],[47,45],[29,81],
-     [69,56],[63,46],[56,38],[35,83],[54,79],
-     [9,78],[18,71],[2,85],[61,93],[82,52],[83,56],[84,61],[87,31],[22,96],[95,80]]}
+     [13,62],[17.8,62],[30.5,65],[36.5,56],[38.5,67],
+     [25,67],[26.5,50],[44,59],[46.5,66],[52.5,65],
+     [58,55],[63,55],[69.5,57],[73,57],[18,82],
+     [60.5,55],[77.5,57],[47.5,50],[50,51],[28,84]]}
   ];
   function updateArenaStatus(prefix) {
     arenaStatus.textContent = prefix + ' ' + allVideos.length +
