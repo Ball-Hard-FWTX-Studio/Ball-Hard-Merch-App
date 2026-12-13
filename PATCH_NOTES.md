@@ -1,5 +1,59 @@
 # Patch Notes
 
+## v27.0.0 (2026-12-12)
+- LOGO CURTAINS (Derrick): Ball Hard flaming-basketball logo printed
+  centered on each orange fitting room curtain, branded-store style.
+  Everything else from v26 unchanged.
+
+## v26.0.0 (2026-12-12)
+- REAL FITTING ROOMS (Derrick: "fitting room signs needs a real
+  fitting room for it if going to use that — i do on mines for sure"):
+  back-right wall now has an orange neon Fitting Rooms sign directly
+  over three real stalls with orange curtains, middle stall open
+  showing mirror, bench and Ball Hard hoodies on hooks, bench in
+  front. Tap the fitting rooms = camera zooms to the stalls and the
+  try-on menu opens (🚪 FITTING ROOMS · TRY IT ON) — pick an item and
+  it lands on the character. Extra section, fully go-into-able.
+- Same room/torch-fire logo first view/tees wall/center racks/home
+  table/kids-pets corner/jewelry case/counter, GTA V animated style,
+  Black characters. Hotspots + zoom origins remapped (logo, hoodies,
+  hats far-right shelves, long-sleeve center rack, fitting rooms).
+  Includes everything from v25 (Printify API server).
+
+## v25.0.0 (2026-12-12)
+- PRINTIFY API SERVER: zero-dependency Node `server.js` reads
+  PRINTIFY_API_TOKEN from local `.env` only (never committed;
+  `.env.example` + `.gitignore` included). `GET /api/catalog`
+  fetches shops/products live and strict-auto-categorizes
+  (shorts→Bottoms etc.); `POST /api/order/calculate` does DRAFT
+  shipping/total calculation only — never creates/sends an order.
+  App tries live catalog first, silently falls back to catalog.js
+  on GitHub Pages/file://. Startup banner shows port 8170.
+  HOW-TO has Derrick's paste-token steps.
+
+## v24.0.0 (2026-12-12)
+- SEQUENTIAL PRINTIFY CHECKOUT (Derrick: multi-item cart only pulled up
+  one item, Printify cart was empty): counter now walks the buyer
+  Item 1 of N with a checklist + progress bar. "Start checkout" opens
+  item 1's Printify page in a new tab and shows a big reminder overlay
+  in-app (exact size/color/qty, step-by-step, copy-to-clipboard button);
+  tapping "Added ✓" checks it off and automatically opens the next
+  item's tab, until all N are in Printify's cart, then one final
+  "tap their cart icon to pay" step. Per-item Open/Added buttons,
+  optional "open all tabs at once" (with popup-blocker warning), and
+  checklist progress saved on-device (resets when the cart changes).
+- RESEARCH NOTE: Printify Pop-Up stores expose no public cart /
+  add-to-cart URL parameters and no customer cart API, and Printify
+  pages cannot be framed or overlaid cross-origin — so the app cannot
+  pre-fill Printify's cart or draw on their page. This sequence is the
+  closest seamless flow; payment still completes once on Printify,
+  nothing is charged in the app.
+- Verified headless 1920x855 with a 3-item cart (both apps): Item 1 of
+  3 checklist + reminder, Start opens item 1 tab + overlay with specs,
+  Added x3 opens items 2 and 3 in sequence, all-done state + pay step,
+  zero page errors.
+
+
 ## v23.0.0 (2026-12-12)
 - STRICT DEPARTMENTS: every catalog product carries an explicit
   "dept" matching its Printify type (Tees 8, Hoodies 4, Long Sleeve 3,

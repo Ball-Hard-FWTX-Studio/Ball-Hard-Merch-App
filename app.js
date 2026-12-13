@@ -26,7 +26,7 @@
   var catalog = window.BALL_HARD_CATALOG || {products:[],videos:[]};
   var DEPTS=['Tees','Hoodies','Long Sleeve','Bottoms','Shoes','Jackets & Activewear','Dresses & Swim','Socks','Beanies & Hats','Jewelry','Accessories','Keychains & Pins','Bags','Phone Cases','Drinkware','Home & Living','Stationery','Kids','Pets','All Merch'];
   var storeGrid=document.getElementById('storeGrid');
-  (function renderProducts(){
+  function renderProducts(){var g0=document.getElementById('productGrid');if(g0)g0.innerHTML='';
     var g=document.getElementById('productGrid');
     catalog.products.forEach(function(p){
       var a=document.createElement('a');a.className='product-card';a.href=p.url;a.target='_blank';a.rel='noopener';
@@ -35,7 +35,10 @@
       var s=document.createElement('span');s.textContent=p.price+'  ·  '+catOf(p)+'  ·  Buy on Printify ↗';
       a.appendChild(img);a.appendChild(b);a.appendChild(s);g.appendChild(a);
     });
-  })();
+  }
+  renderProducts();
+  /* Printify API live catalog (local server) — silent fallback to catalog.js on GitHub Pages/file:// */
+  if(/^https?:$/.test(location.protocol))fetch('api/catalog').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.products&&d.products.length){catalog.products=d.products;window.__printifyLive=d.source;renderProducts();}}).catch(function(){});
   var storeScene=document.getElementById('storeScene');
   function showGrid(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeScene.hidden=true;storeGrid.hidden=false;}
   function showShop(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeGrid.hidden=true;storeScene.hidden=false;}
@@ -703,12 +706,12 @@
       storeSceneEl=document.getElementById('storeScene'),
       zoomOutBtn=document.getElementById('zoomOutBtn');
   /* v22: zoom origins remapped to the bigger GTA store layout */
-  var ZOOM={'Tees':[14,42,2.05],'Hoodies':[51,57,2.0],
-    'Beanies & Hats':[80,40,2.1],'Long Sleeve':[90,49,2.05],
+  var ZOOM={'Tees':[14,42,2.05],'Hoodies':[40,58,1.9],
+    'Beanies & Hats':[93,38,2.1],'Long Sleeve':[47,58,2.0],'__fitting':[68,38,1.9],
     'Jewelry':[83,86,1.85],'Accessories':[83,86,1.85],
     'Bags':[50,76,1.9],'Phone Cases':[50,76,1.9],
     'Drinkware':[50,76,1.9],'Home & Living':[50,76,1.9],
-    'Kids':[9,76,1.9],'Pets':[9,76,1.9],'Bottoms':[35,57,1.9],'Shoes':[35,57,1.9],'Jackets & Activewear':[90,49,1.9],'Dresses & Swim':[14,42,1.9],'Socks':[80,40,1.9],'Keychains & Pins':[83,86,1.85],'Stationery':[50,76,1.9],'All Merch':[53,22,1.4]};
+    'Kids':[9,76,1.9],'Pets':[9,76,1.9],'Bottoms':[35,57,1.9],'Shoes':[35,57,1.9],'Jackets & Activewear':[47,58,1.9],'Dresses & Swim':[14,42,1.9],'Socks':[80,40,1.9],'Keychains & Pins':[83,86,1.85],'Stationery':[50,76,1.9],'All Merch':[39,22,1.4]};
   var walkTimer=null;
   function zoomTo(sec){var z=ZOOM[sec]||[50,50,1.8];
     /* v21 walk-in: pan/zoom the camera toward the section, section
@@ -732,7 +735,11 @@
     h.addEventListener('click',function(){var sec=h.getAttribute('data-section');
       if(sec==='__counter'){document.getElementById('cartBtn').click();return;}
       h.classList.add('picked'); /* highlight the section first */
-      setTimeout(function(){h.classList.remove('picked');zoomTo(sec);openSection(sec);},240);});});
+      setTimeout(function(){h.classList.remove('picked');
+        if(sec==='__fitting'){ /* fitting rooms: zoom to the stalls, try-on menu opens */
+          zoomTo('__fitting');openSection('All Merch');
+          document.getElementById('gtaSection').textContent='🚪 FITTING ROOMS · TRY IT ON';}
+        else{zoomTo(sec);openSection(sec);}},240);});});
   document.getElementById('gtaClose').addEventListener('click',zoomOut);
   document.getElementById('detailClose').addEventListener('click',function(){detail.hidden=true;});
   document.getElementById('shopGridBtn').addEventListener('click',showGrid);
