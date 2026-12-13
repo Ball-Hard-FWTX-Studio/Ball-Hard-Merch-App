@@ -654,10 +654,16 @@
     document.getElementById('detailPrice').textContent=p.price;
     document.getElementById('detailBuy').href=p.url;}
   var SECTION_SCENES={'Tees':'apparel','Hoodies':'apparel','Long Sleeve':'apparel','Bottoms':'apparel','Shoes':'apparel','Jackets & Activewear':'apparel','Dresses & Swim':'apparel','Socks':'apparel','Beanies & Hats':'accessories','Jewelry':'accessories','Accessories':'accessories','Keychains & Pins':'accessories','Bags':'home','Phone Cases':'home','Drinkware':'home','Home & Living':'home','Stationery':'home','Kids':'kids-pets','Pets':'kids-pets'};
-  function showSectionScene(sec){var img=document.getElementById('sectionScene'),g=SECTION_SCENES[sec];
-    if(!g){img.hidden=true;img.removeAttribute('src');return;}
-    img.src='assets/section-'+g+'-scene.jpg';img.alt=sec+' department close-up';
-    img.hidden=false;img.classList.remove('on');void img.offsetWidth;img.classList.add('on');}
+  var secToken=0,curSecGroup=null;
+  function showSectionScene(sec){var img=document.getElementById('sectionScene'),g=SECTION_SCENES[sec],token=++secToken;
+    if(!g){curSecGroup=null;img.hidden=true;img.classList.remove('on','leaving');img.removeAttribute('src');return;}
+    if(g===curSecGroup&&!img.hidden){img.classList.remove('leaving');img.classList.add('on');return;}
+    var arrive=function(){if(token!==secToken)return;curSecGroup=g;
+      img.src='assets/section-'+g+'-scene.jpg';img.alt=sec+' department close-up';
+      img.hidden=false;img.classList.remove('on','leaving');void img.offsetWidth;img.classList.add('on');};
+    if(!img.hidden&&img.classList.contains('on')){ /* switching areas: fade current perspective out, then walk into the next */
+      img.classList.remove('on');img.classList.add('leaving');setTimeout(arrive,300);}
+    else arrive();}
   function openSection(sec){showSectionScene(sec);curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
     document.getElementById('gtaSection').textContent=sec.toUpperCase()+(curItems.length?' · '+curItems.length+' items':'');
     gtaList.innerHTML='';detail.hidden=true;gtaMenu.hidden=false;
@@ -694,13 +700,23 @@
     'Bags':[66,56,1.9],'Phone Cases':[78,52,1.9],
     'Drinkware':[43,58,1.9],'Home & Living':[43,58,1.9],
     'Kids':[13,78,1.9],'Pets':[13,78,1.9],'Bottoms':[14,50,1.9],'Shoes':[14,50,1.9],'Jackets & Activewear':[66,56,1.9],'Dresses & Swim':[14,34,1.9],'Socks':[72,33,1.9],'Keychains & Pins':[78,78,1.85],'Stationery':[43,58,1.9],'All Merch':[43,30,1.4]};
+  var walkTimer=null;
   function zoomTo(sec){var z=ZOOM[sec]||[50,50,1.8];
+    /* v21 walk-in: pan/zoom the camera toward the section, section
+       perspective drifts in from the opposite side and settles. */
+    var ss=document.getElementById('sectionScene');
+    ss.style.setProperty('--sec-dx',((50-z[0])/5)+'%');
+    storeSceneEl.classList.remove('walking');void storeSceneEl.offsetWidth;
+    storeSceneEl.classList.add('walking');
+    clearTimeout(walkTimer);walkTimer=setTimeout(function(){storeSceneEl.classList.remove('walking');},1300);
     shopWorld.style.transformOrigin=z[0]+'% '+z[1]+'%';
     shopWorld.style.transform='scale('+z[2]+')';
     storeSceneEl.classList.add('zoomed');zoomOutBtn.hidden=false;}
-  function zoomOut(){var ss=document.getElementById('sectionScene');ss.hidden=true;ss.classList.remove('on');
+  function zoomOut(){var ss=document.getElementById('sectionScene'),token=++secToken;curSecGroup=null;
+    ss.classList.remove('on');ss.classList.add('leaving');
+    setTimeout(function(){if(token===secToken){ss.hidden=true;ss.classList.remove('leaving');}},480);
     shopWorld.style.transform='scale(1)';
-    storeSceneEl.classList.remove('zoomed');zoomOutBtn.hidden=true;
+    storeSceneEl.classList.remove('zoomed','walking');zoomOutBtn.hidden=true;
     gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}
   zoomOutBtn.addEventListener('click',zoomOut);
   Array.prototype.forEach.call(document.querySelectorAll('.shop-hot,.dept-btn'),function(h){

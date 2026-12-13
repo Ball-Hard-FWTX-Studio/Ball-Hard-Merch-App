@@ -885,3 +885,26 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 #gtaItemInfo b{color:#ffd54f;font-size:16px}
 #gtaItemInfo small{color:#ffe0b2}
 @media(prefers-reduced-motion:reduce){#sectionScene{transition:none}}
+
+/* ===== v21 WALK-IN CAMERA TRANSITION =====
+   Tap a section = camera walks into that area GTA-style: whole-store
+   world pushes/pans toward the section origin with a subtle walking bob
+   + motion blur, then the section close-up perspective crossfades in
+   from slightly overscaled and settles, menu slides in on arrival.
+   Zoom-out reverses it. Reduced-motion = instant. */
+.shop-world{transition:transform 1.15s cubic-bezier(.22,.75,.25,1),filter 1.15s ease}
+#storeScene.walking .shop-world{filter:blur(2px) brightness(1.07) saturate(1.1)}
+#storeScene.walking .shop-stage{animation:walkBob 1.15s ease-in-out}
+@keyframes walkBob{0%{transform:translateY(0)}25%{transform:translateY(-5px)}55%{transform:translateY(3px)}80%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+#sectionScene{opacity:0;transform:scale(1.16) translate(var(--sec-dx,0%),2%);filter:blur(6px) brightness(1.1);
+  transition:opacity .75s ease .38s,transform 1.25s cubic-bezier(.22,.75,.25,1) .3s,filter .9s ease .35s}
+#sectionScene.on{opacity:1;transform:scale(1) translate(0,0);filter:none}
+#sectionScene.leaving{opacity:0;transform:scale(1.1) translate(var(--sec-dx,0%),1%);filter:blur(5px);
+  transition:opacity .3s ease,transform .45s ease,filter .3s ease}
+#storeScene.walking #gtaMenu{animation:gtaMenuWalkIn .55s cubic-bezier(.2,.9,.25,1) .55s both}
+@keyframes gtaMenuWalkIn{from{opacity:0;transform:translateX(52px)}to{opacity:1;transform:none}}
+#storeScene.walking #zoomOutBtn{animation:gtaMenuWalkIn .5s ease .6s both}
+@media(prefers-reduced-motion:reduce){
+  .shop-world,#sectionScene,#sectionScene.leaving{transition:none}
+  #storeScene.walking .shop-stage,#storeScene.walking #gtaMenu{animation:none}
+  #sectionScene{transform:none;filter:none}}
