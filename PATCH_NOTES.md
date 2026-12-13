@@ -1,3 +1,7 @@
+## v43.0.0 — Derrick likeness + owner office
+- Regenerated GTA scenes: store-scene, membership-desk, arena-scene-a (Derrick flame tee/camo shorts/Jordans), managers-office (black suit, orange tie, logo pin, gold DERRICK OWNER plate). New assets/owner-derrick.jpg.
+- Persistent bhOwner record; owner email session role=owner; office cutscene owner-only, regular door-hold read-only owner wall, owner-editable note. ?v=43. Untamed KG same pattern next version.
+
 ## v42.0.0 — QR poster corner
 - Poster hotspot on tees wall zooms to immersive corner: big scannable QR poster (decoded original = youtube.com/@ball_hard, cleaned square modules + small flame logo, scan-verified), rolled posters, smaller posters browse (YouTube QR/Store QR/logo). Original QR preserved in logo-pack. ?v=42.
 

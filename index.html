@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=42">
+<link rel="stylesheet" href="app.css?v=43">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -383,6 +383,18 @@ window.BALL_HARD_CONFIG = {
           <button id="officeLogout" class="big-btn ghost" hidden>🚪 Log out</button>
         </div>
       </section>
+      <section id="ownerWall"><h3>👑 Owner</h3>
+        <div class="owner-wall">
+          <img src="assets/owner-derrick.jpg" alt="Derrick, Ball Hard owner">
+          <div><b>Derrick Gilliam Sr.</b> <span class="owner-tag">👑 OWNER</span>
+          <p id="ownerNote">Founder of Ball Hard — Fort Worth, Texas. 🔥🏀</p>
+          <div id="ownerEdit" hidden>
+            <input id="ownerNoteInput" type="text" maxlength="120" aria-label="Owner wall note">
+            <button id="ownerNoteSave" class="big-btn ghost">💾 Save owner note</button>
+          </div>
+          <p class="paper-note light" id="ownerWallHint">Owner info is read-only.</p></div>
+        </div>
+      </section>
       <section><h3>🎨 Theme colors</h3>
         <div id="officeThemes" class="office-row wrap"></div>
         <label class="office-check"><input type="checkbox" id="officeTint"> Tint the store scene too</label>
@@ -400,11 +412,17 @@ window.BALL_HARD_CONFIG = {
       <section><h3>🔤 Menu font</h3>
         <button id="officeFont" class="big-btn ghost">Aa — tap for next font</button>
       </section>
-      <p class="paper-note light">Ball Hard Merch v40.0.0 · 62 products · 🔥🏀</p>
+      <p class="paper-note light">Ball Hard Merch v43.0.0 · 62 products · 🔥🏀</p>
     </div>
   </div>
 </div>
 
+<div id="officeCut" hidden aria-hidden="true">
+  <img class="office-bg" src="assets/managers-office.jpg" alt="">
+  <div class="desk-shade"></div>
+  <p id="officeCutSay">🔑 Derrick unlocks the office door…</p>
+  <p class="office-cut-skip">tap to skip</p>
+</div>
 <!-- v40 MUSIC mini controls (side) -->
 <div id="musicMini">
   <button id="musicToggle" data-tip="Store music on/off" aria-label="Toggle store music">🔇</button>
@@ -423,6 +441,6 @@ window.BALL_HARD_CONFIG = {
 </div>
 
 <script src="catalog.js"></script>
-<script src="app.js?v=42"></script>
+<script src="app.js?v=43"></script>
 </body>
 </html>

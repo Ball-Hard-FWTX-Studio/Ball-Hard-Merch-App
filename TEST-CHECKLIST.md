@@ -1,3 +1,14 @@
+# Test Checklist — Ball Hard Merch v43.0.0
+
+- [ ] Store: Derrick in flame tee + silver camo shorts facing you, fitting rooms/logo wall unchanged
+- [ ] Membership desk: Derrick in same outfit, signup form design unchanged, guest still works
+- [ ] Arena: Derrick courtside in same outfit
+- [ ] Sign up/log in with ballhardfwtx@gmail.com: chip shows 👑 OWNER
+- [ ] Owner opens ⚙️ office: unlock-door cutscene plays, tap skips, Derrick in black suit/orange tie at desk, gold OWNER plate
+- [ ] Owner wall shows Derrick photo/name/gold OWNER tag; owner can edit + save note, survives reload
+- [ ] Log out, guest/regular opens office: no cutscene, "holds the door" note, owner wall read-only (no edit box)
+- [ ] QR poster, fonts, music, themes, cart still work; 62 items
+
 # Test Checklist — Ball Hard Merch v42.0.0
 
 - [ ] Store scene: small QR poster visible on left tees wall, hover shows "📷 QR POSTER — scan me" with shaped orange outline

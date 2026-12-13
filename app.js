@@ -1216,6 +1216,12 @@ window.BALL_HARD_MUSIC = {
   var mode = 'signup'; /* or 'login' */
   function session() { return lsGet('bhSession'); }
   function account() { return lsGet('bhMember'); }
+  /* v43 OWNER: persistent owner record, seeded once, survives updates.
+     Owner = Derrick signing in with the Ball Hard owner email. */
+  var OWNER_EMAIL = 'ballhardfwtx@gmail.com';
+  if (!lsGet('bhOwner')) lsSet('bhOwner', { name: 'Derrick Gilliam Sr.', email: OWNER_EMAIL, role: 'owner', note: 'Founder of Ball Hard — Fort Worth, Texas. 🔥🏀' });
+  function isOwner() { var s = session(); return !!(s && (s.role === 'owner' || s.email === OWNER_EMAIL)); }
+  function withRole(sess) { if (sess && sess.email === OWNER_EMAIL) sess.role = 'owner'; return sess; }
   function hashPass(pass, salt) {
     var s = salt + '::' + pass;
     if (window.crypto && crypto.subtle && crypto.subtle.digest) {
@@ -1238,14 +1244,21 @@ window.BALL_HARD_MUSIC = {
   function refreshAccountUI() {
     var s = session(), chip = $('memberChip'), acc = $('officeAccount');
     if (s && s.mode === 'member') {
-      chip.textContent = '👤 ' + s.name;
-      acc.textContent = '🔥 ' + s.name + ' (' + s.email + ') — Ball Hard member';
+      chip.textContent = isOwner() ? '👑 ' + s.name + ' · OWNER' : '👤 ' + s.name;
+      acc.textContent = isOwner()
+        ? '👑 ' + s.name + ' (' + s.email + ') — OWNER of Ball Hard'
+        : '🔥 ' + s.name + ' (' + s.email + ') — Ball Hard member';
       $('officeLogout').hidden = false;
     } else {
       chip.textContent = '👤 Guest';
       acc.textContent = '🚶 Shopping as Guest — join at the membership desk anytime.';
       $('officeLogout').hidden = true;
     }
+    var ow = lsGet('bhOwner') || {};
+    if ($('ownerNote')) $('ownerNote').textContent = ow.note || '';
+    if ($('ownerEdit')) $('ownerEdit').hidden = !isOwner();
+    if ($('ownerWallHint')) $('ownerWallHint').textContent = isOwner()
+      ? '👑 You are the owner — this wall is yours to edit.' : 'Owner info is read-only.';
     /* prefill checkout/cart details for members (only if empty) */
     if (s && s.mode === 'member') {
       var fill = function (id, v) { var el = $(id); if (el && !el.value && v) el.value = v; };
@@ -1367,7 +1380,7 @@ window.BALL_HARD_MUSIC = {
       var salt2 = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
       hashPass(pass, salt2).then(function (h) {
         a.salt = salt2; a.passHash = h; lsSet('bhMember', a);
-        lsSet('bhSession', { mode: 'member', name: a.name, email: a.email });
+        lsSet('bhSession', withRole({ mode: 'member', name: a.name, email: a.email }));
         $('deskPass').value = ''; $('deskPass2').value = '';
         refreshAccountUI(); showCard(a.name, a.joined, true);
       });
@@ -1380,7 +1393,7 @@ window.BALL_HARD_MUSIC = {
       hashPass(pass, salt).then(function (h) {
         var joined = new Date().getFullYear();
         lsSet('bhMember', { name: name, email: email, salt: salt, passHash: h, joined: joined });
-        lsSet('bhSession', { mode: 'member', name: name, email: email });
+        lsSet('bhSession', withRole({ mode: 'member', name: name, email: email }));
         $('deskPass').value = ''; $('deskPass2').value = '';
         refreshAccountUI(); showCard(name, joined, false);
       });
@@ -1389,7 +1402,7 @@ window.BALL_HARD_MUSIC = {
       if (a.email !== email) { msg.textContent = '✏️ That email is not the one on the sheet for this device.'; return; }
       hashPass(pass, a.salt).then(function (h) {
         if (h !== a.passHash) { msg.textContent = '🔑 Wrong password — try again, or continue as guest.'; return; }
-        lsSet('bhSession', { mode: 'member', name: a.name, email: a.email });
+        lsSet('bhSession', withRole({ mode: 'member', name: a.name, email: a.email }));
         $('deskPass').value = ''; refreshAccountUI(); showCard(a.name, a.joined, true);
       });
     }
@@ -1401,7 +1414,33 @@ window.BALL_HARD_MUSIC = {
 
   /* ---------- manager's office (settings) ---------- */
   var office = $('office');
-  function openOffice() { refreshAccountUI(); syncThemeUI(); syncMusicUI(); office.hidden = false; }
+  var officeCutPlayed = false;
+  function openOffice() {
+    refreshAccountUI(); syncThemeUI(); syncMusicUI();
+    if (isOwner() && !officeCutPlayed) {
+      officeCutPlayed = true;
+      var cut = $('officeCut'), say = $('officeCutSay');
+      cut.hidden = false; cut.classList.remove('play'); void cut.offsetWidth; cut.classList.add('play');
+      say.textContent = '🔑 Derrick unlocks the office door…';
+      var steps = [[1100, '🚪 Owner coming through — door swings open…'],
+                   [2200, '🪑 Derrick takes his seat at the desk. 👑']];
+      steps.forEach(function (st) { setTimeout(function () { if (!cut.hidden) say.textContent = st[1]; }, st[0]); });
+      var done = function () { cut.hidden = true; office.hidden = false; };
+      cut.onclick = done;
+      setTimeout(function () { if (!cut.hidden) done(); }, 3400);
+    } else {
+      office.hidden = false;
+      if (!isOwner()) {
+        var h = $('ownerWallHint');
+        if (h) h.textContent = '🚪 Derrick holds the door — “Go ahead.” Owner info is read-only.';
+      }
+    }
+  }
+  if ($('ownerNoteSave')) $('ownerNoteSave').addEventListener('click', function () {
+    if (!isOwner()) return;
+    var ow = lsGet('bhOwner') || {}; ow.note = $('ownerNoteInput').value.trim() || ow.note;
+    lsSet('bhOwner', ow); refreshAccountUI();
+  });
   function closeOffice() { office.hidden = true; }
   window.__bhOpenOffice = openOffice;
   $('officeBtn').addEventListener('click', openOffice);
