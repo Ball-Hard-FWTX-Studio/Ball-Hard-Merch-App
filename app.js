@@ -592,7 +592,8 @@
   var detail=document.getElementById('itemDetail'),curItems=[],curIdx=0;
   var tryOn=document.getElementById('tryOn'),tryImg=document.getElementById('gtaPreviewImg');
   var keyCache={},previewToken=0;
-  function keyOut(url){ /* -> Promise<dataURL|null> transparent, trimmed */
+  function keyOut(url,name){ /* v36: white garments skip keying (clean white card, no glitch) */
+    if(name&&/\bwhite\b/i.test(name))return Promise.resolve(null);
     if(keyCache[url])return keyCache[url];
     keyCache[url]=new Promise(function(resolve){
       var img=new Image();img.crossOrigin='anonymous';
@@ -602,7 +603,7 @@
         var cv=document.createElement('canvas');cv.width=w;cv.height=h;
         var cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
         var d=cx.getImageData(0,0,w,h),px=d.data;
-        var isBg=function(o){return px[o]>236&&px[o+1]>236&&px[o+2]>236;};
+        var isBg=function(o){return px[o]>248&&px[o+1]>248&&px[o+2]>248;}; /* v36 stricter: only true bg white */
         /* flood-fill the connected near-white background from the edges */
         var seen=new Uint8Array(w*h),stack=[];
         function seed(x,y){var i=y*w+x;if(!seen[i]&&isBg(i*4)){seen[i]=1;stack.push(i);}}
@@ -617,8 +618,8 @@
           /* erode the light fringe where garment meets keyed background */
           var m=Math.min(px[o],px[o+1],px[o+2]),jx0=j%w,jy0=(j/w)|0;
           var edge=(jx0>0&&seen[j-1])||(jx0<w-1&&seen[j+1])||(jy0>0&&seen[j-w])||(jy0<h-1&&seen[j+w]);
-          if(edge&&m>185)px[o+3]=Math.round(px[o+3]*Math.max(0,(248-m))/63);
-          else if(m>236)px[o+3]=Math.round(255*(255-m)/19*0.35);
+          if(edge&&m>232)px[o+3]=Math.round(px[o+3]*Math.max(0,(252-m))/20);
+          /* v36: interior whites keep full alpha — no glitch erosion */
           if(px[o+3]>12){var jx=j%w,jy=(j/w)|0;
             if(jx<minX)minX=jx;if(jx>maxX)maxX=jx;if(jy<minY)minY=jy;if(jy>maxY)maxY=jy;}}
         if(maxX<0){resolve(null);return;}
@@ -650,7 +651,7 @@
     var tag=document.getElementById('priceTag');tag.hidden=wear!=='case';tag.textContent='🏷️ '+p.price;
     tryOn.className='wear-'+wear;tryOn.hidden=false;
     var token=++previewToken;
-    keyOut(p.image).then(function(src){
+    keyOut(p.image,p.name).then(function(src){
       if(token!==previewToken)return; /* user already switched items */
       tryImg.classList.toggle('raw',!src);
       tryImg.src=src||p.image;
@@ -698,7 +699,7 @@
       e.innerHTML='🚧 <b>Coming soon</b><br>No Ball Hard '+sec+' in the store yet — check back, new drops land here first! 🔥';
       gtaList.appendChild(e);}
     /* pre-key the rest of the section so switching feels instant */
-    curItems.forEach(function(p){keyOut(p.image);});}
+    curItems.forEach(function(p){keyOut(p.image,p.name);});}
   /* v19 SECTION ZOOM: tap a section (or dept rail) and the camera pushes
      into that part of the store — close-up view, bigger menu, room for way
      more items. Back out to the whole store, then pick another section. */
@@ -1004,5 +1005,87 @@
         else banner.textContent='Payment status: '+(j.status||'unknown')+' — if you were charged, keep this page and contact us.';})
       .catch(function(){banner.textContent='Payment done, but confirmation could not load — keep your Stripe receipt email.';});}
   })();
+
+
+  /* ===== v36 STORE SECTIONS PICKER (replaces cluttered bottom rail) ===== */
+  var SEC_ICONS={'Tees':'👕','Hoodies':'🔥','Long Sleeve':'👔','Bottoms':'🩳','Shoes':'👟','Jackets & Activewear':'🧥','Dresses & Swim':'👗','Socks':'🧦','Beanies & Hats':'🧢','Jewelry':'💎','Accessories':'⌚','Keychains & Pins':'🔑','Bags':'🎒','Phone Cases':'📱','Drinkware':'☕','Home & Living':'🛋️','Stationery':'📓','Kids':'🧒','Pets':'🐾','All Merch':'🏀'};
+  function secSceneSrc(sec){var g=SECTION_SCENES[sec];return g?'assets/section-'+g+'-scene.jpg':'assets/store-scene.jpg';}
+  function goSection(sec){zoomTo(sec);openSection(sec);}
+  (function(){var btn=document.getElementById('sectionsBtn'),pk=document.getElementById('sectionsPicker'),
+    list=document.getElementById('sectionsList'),bg=document.getElementById('sectionsBg');
+    if(!btn||!pk)return;
+    function build(){list.innerHTML='';
+      DEPTS.forEach(function(sec){var n=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;}).length;
+        var b=document.createElement('button');b.className='sec-pick'+(n?'':' empty');
+        b.innerHTML='<span>'+(SEC_ICONS[sec]||'🏀')+' '+sec+'</span><small>'+(n?n+' items':'Coming Soon')+'</small>';
+        var peek=function(){bg.src=secSceneSrc(sec);
+          Array.prototype.forEach.call(list.children,function(el){el.classList.toggle('peek',el===b);});};
+        b.addEventListener('mouseenter',peek);b.addEventListener('focus',peek);
+        b.addEventListener('touchstart',peek,{passive:true});
+        b.addEventListener('click',function(){pk.hidden=true;goSection(sec);});
+        list.appendChild(b);});}
+    btn.addEventListener('click',function(){build();bg.src='assets/store-scene.jpg';pk.hidden=false;});
+    document.getElementById('sectionsClose').addEventListener('click',function(){pk.hidden=true;});
+    pk.addEventListener('click',function(e){if(e.target===pk||e.target.className==='sections-shade')pk.hidden=true;});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pk.hidden)pk.hidden=true;});
+  })();
+  /* ===== v36 MENU FONT PICKER (Aa cycles, remembered) ===== */
+  (function(){var fonts=[['Anton',"'Anton',Impact,sans-serif"],['Bebas Neue',"'Bebas Neue',Impact,sans-serif"],
+    ['Alfa Slab One',"'Alfa Slab One',Georgia,serif"],['Permanent Marker',"'Permanent Marker',cursive"],
+    ['Pacifico (neon cursive)',"'Pacifico',cursive"]];
+    var i=0;try{i=+localStorage.getItem('bhMenuFont')||0;}catch(e){}
+    if(i<0||i>=fonts.length)i=0;
+    function apply(){document.documentElement.style.setProperty('--bh-font',fonts[i][1]);
+      var b=document.getElementById('fontBtn');if(b)b.title='Menu font: '+fonts[i][0]+' — tap for next';}
+    apply();
+    var btn=document.getElementById('fontBtn');
+    if(btn)btn.addEventListener('click',function(){i=(i+1)%fonts.length;
+      try{localStorage.setItem('bhMenuFont',String(i));}catch(e){}apply();});
+  })();
+  /* ===== v36 ADDRESS AUTOCOMPLETE (free Photon, no key, silent offline) ===== */
+  function addrAutocomplete(inputId,fields){
+    var input=document.getElementById(inputId);if(!input)return;
+    input.setAttribute('autocomplete','off');
+    var wrap=document.createElement('span');wrap.className='addr-wrap';
+    input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+    var box=document.createElement('div');box.className='addr-drop';box.hidden=true;wrap.appendChild(box);
+    var timer=null,items=[],sel=-1,seq=0;
+    function hide(){box.hidden=true;sel=-1;}
+    function fill(p){var set=function(id,v){var el=document.getElementById(id);if(el&&v)el.value=v;};
+      set(fields.addr,((p.housenumber?p.housenumber+' ':'')+(p.street||p.name||'')).trim());
+      set(fields.city,p.city||p.town||p.village||p.county||'');
+      set(fields.state,({Texas:'TX',Oklahoma:'OK',Louisiana:'LA',Arkansas:'AR',California:'CA',Florida:'FL',Georgia:'GA',Illinois:'IL',New_York:'NY'})[(p.state||'').replace(/ /g,'_')]||p.state||'');set(fields.zip,p.postcode||'');
+      if(fields.country&&p.countrycode)set(fields.country,p.countrycode.toUpperCase());
+      hide();}
+    function render(){box.innerHTML='';sel=-1;
+      items.forEach(function(p,idx){var d=document.createElement('button');d.type='button';d.className='addr-item';
+        var line=((p.housenumber?p.housenumber+' ':'')+(p.street||p.name||'')).trim();
+        d.textContent='📍 '+(line||p.name||'')+((p.city||p.town)?', '+(p.city||p.town):'')+(p.state?', '+p.state:'')+(p.postcode?' '+p.postcode:'');
+        d.addEventListener('mousedown',function(e){e.preventDefault();fill(p);});
+        box.appendChild(d);});
+      box.hidden=!items.length;}
+    input.addEventListener('input',function(){var q=input.value.trim();clearTimeout(timer);
+      if(q.length<3){hide();return;}
+      timer=setTimeout(function(){var my=++seq;
+        fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=5&lang=en&lat=32.7555&lon=-97.3308')
+        .then(function(r){return r.json();})
+        .then(function(d){if(my!==seq)return;
+          items=(d.features||[]).map(function(f){return f.properties||{};})
+            .filter(function(p){return !p.countrycode||p.countrycode==='US';});
+          render();})
+        .catch(function(){hide();}); /* offline: type normally, no error shown */
+      },300);});
+    input.addEventListener('keydown',function(e){if(box.hidden)return;
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();
+        sel=e.key==='ArrowDown'?Math.min(items.length-1,sel+1):Math.max(0,sel-1);
+        Array.prototype.forEach.call(box.children,function(el,k){el.classList.toggle('sel',k===sel);});}
+      else if(e.key==='Enter'&&sel>-1&&items[sel]){e.preventDefault();fill(items[sel]);}
+      else if(e.key==='Escape')hide();});
+    input.addEventListener('blur',function(){setTimeout(hide,150);});
+  }
+  addrAutocomplete('coAddr',{addr:'coAddr',city:'coCity',state:'coRegion',zip:'coZip',country:'coCountry'});
+  addrAutocomplete('coCity',{addr:'coAddr',city:'coCity',state:'coRegion',zip:'coZip',country:'coCountry'});
+  addrAutocomplete('cfAddress',{addr:'cfAddress',city:'cfCity',state:'cfState',zip:'cfZip'});
+  addrAutocomplete('cfCity',{addr:'cfAddress',city:'cfCity',state:'cfState',zip:'cfZip'});
 
 })();

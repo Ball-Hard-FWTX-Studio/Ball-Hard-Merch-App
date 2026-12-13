@@ -1,5 +1,26 @@
 # Patch Notes
 
+## v36.0.0 (2026-12-13)
+- ADDRESS AUTOCOMPLETE: checkout + cart address/city fields show
+  maps-style suggestions as you type (free Photon, no key, US-biased
+  to Fort Worth). Pick one fills street/city/state/ZIP. Offline it
+  silently does nothing — type normally.
+- WHITE ITEM GLITCH FIXED: white-named products skip background
+  keying and show clean on a white card; keying threshold stricter
+  (248) and interior whites keep full alpha for everything else.
+- NO MORE BLACK BARS: store/section/arena/counter scenes fill the
+  whole window (cover) at any size.
+- "Whole store" button moved to the TOP next to Grid view.
+- "Full store" renamed "Ball Hard Printify".
+- BOTTOM RAIL GONE: one centered "☰ Store Sections" button opens an
+  in-store picker over the blurred store; hover/tap a section to
+  preview its scene behind the list, click to walk in. Counts +
+  Coming Soon kept.
+- MENU HEADER: black bar, orange neon-glow letters, REAL Ball Hard
+  logo aligned with the X, Aa button cycles 5 fonts (Anton, Bebas
+  Neue, Alfa Slab One, Permanent Marker, Pacifico neon cursive),
+  choice remembered.
+
 ## v35.0.0 (2026-12-13)
 - KEYS PASTE-ONCE FOREVER: Setup page now saves keys OUTSIDE the
   app folder (~/.ball-hard-merch/.env), so unzipping a new version never

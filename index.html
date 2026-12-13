@@ -14,6 +14,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" as="image" href="assets/arena-splash.jpg">
 <link rel="preload" as="image" href="assets/entrance.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <script>
 /* ============================================================
@@ -152,7 +154,6 @@ window.BALL_HARD_CONFIG = {
   <button class="shop-hot" data-section="Home & Living" style="left:34%;top:61%;width:32%;height:33%" aria-label="Home and living tables"><span>🛋️ HOME — walk up</span></button>
   <button class="shop-hot" data-section="Kids" style="left:0%;top:56%;width:18%;height:44%" aria-label="Kids and pets corner"><span>🧒 KIDS & PETS</span></button>
   </div>
-  <button id="zoomOutBtn" class="big-btn" hidden>← Whole store</button>
   <!-- v16 TRY-ON: real product image (white bg keyed out in app.js) animates
        from the right-side menu onto the center character: torso for tops,
        head for beanies/hats, big floating preview for pillows/other items.
@@ -168,12 +169,21 @@ window.BALL_HARD_CONFIG = {
  </div>
  <div class="shop-top"><button class="back" data-back>← Ball Hard</button><span class="shop-title">BALL HARD PRO SHOP</span>
  <button class="big-btn ghost" id="shopGridBtn">▦ Grid view</button>
+ <button id="zoomOutBtn" class="big-btn ghost" hidden>← Whole store</button>
  <button class="big-btn" id="cartBtn">🛒 Cart (0)</button>
- <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Full store ↗</a></div>
- <nav id="deptRail" aria-label="Store departments"><button class="dept-btn" data-section="Tees">👕 Tees</button><button class="dept-btn" data-section="Hoodies">🔥 Hoodies</button><button class="dept-btn" data-section="Long Sleeve">👔 Long Sleeve</button><button class="dept-btn" data-section="Bottoms">🩳 Bottoms</button><button class="dept-btn" data-section="Shoes">👟 Shoes</button><button class="dept-btn" data-section="Jackets & Activewear">🧥 Jackets & Activewear</button><button class="dept-btn" data-section="Dresses & Swim">👗 Dresses & Swim</button><button class="dept-btn" data-section="Socks">🧦 Socks</button><button class="dept-btn" data-section="Beanies & Hats">🧢 Beanies & Hats</button><button class="dept-btn" data-section="Jewelry">💎 Jewelry</button><button class="dept-btn" data-section="Accessories">⌚ Accessories</button><button class="dept-btn" data-section="Keychains & Pins">🔑 Keychains & Pins</button><button class="dept-btn" data-section="Bags">🎒 Bags</button><button class="dept-btn" data-section="Phone Cases">📱 Phone Cases</button><button class="dept-btn" data-section="Drinkware">☕ Drinkware</button><button class="dept-btn" data-section="Home & Living">🛋️ Home & Living</button><button class="dept-btn" data-section="Stationery">📓 Stationery</button><button class="dept-btn" data-section="Kids">🧒 Kids</button><button class="dept-btn" data-section="Pets">🐾 Pets</button><button class="dept-btn" data-section="All Merch">🏀 All Merch</button></nav>
+ <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Ball Hard Printify ↗</a></div>
+ <button id="sectionsBtn" class="big-btn" aria-haspopup="dialog">☰ Store Sections</button>
+ <div id="sectionsPicker" hidden role="dialog" aria-label="Pick a store section">
+   <img id="sectionsBg" src="assets/store-scene.jpg" alt="">
+   <div class="sections-shade"></div>
+   <div class="sections-card">
+     <div class="sections-head"><b>☰ STORE SECTIONS</b><small>Hover / tap to peek inside · click to walk in</small><button id="sectionsClose" aria-label="Close sections">✕</button></div>
+     <div id="sectionsList"></div>
+   </div>
+ </div>
  <p class="shop-hint">🚶 Walk the store — tap a section to zoom in close 🎮</p>
  <div id="gtaMenu" hidden role="dialog" aria-label="Shop menu">
-   <div class="gta-head"><img src="assets/flame-logo.png" alt=""><div><b>BALL HARD</b><small id="gtaSection">TEES</small></div><button id="gtaClose" aria-label="Close menu">✕</button></div>
+   <div class="gta-head"><div class="gta-title"><b>BALL HARD</b><small id="gtaSection">TEES</small></div><button id="fontBtn" title="Change menu font" aria-label="Change menu font">Aa</button><img class="gta-logo" src="assets/logo.png" alt="Ball Hard Merch logo"><button id="gtaClose" aria-label="Close menu">✕</button></div>
    <div class="gta-body"><div id="gtaList" role="listbox" aria-label="Items"></div></div>
    <div id="gtaItemInfo" aria-live="polite"></div>
    <div class="gta-foot">↑↓ / scroll to browse · tap = details</div>
@@ -268,7 +278,7 @@ window.BALL_HARD_CONFIG = {
 </section>
 <section id="storeGrid" hidden aria-label="Ball Hard merch storefront">
  <div class="storegrid-top"><button class="back" data-back>← Ball Hard</button><h2>🛍️ BALL HARD MERCH <span id="productCount" class="product-count"></span></h2>
- <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Open full store ↗</a></div>
+ <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Ball Hard Printify ↗</a></div>
  <button class="big-btn ghost" id="gridToShop">🎮 Back to Pro Shop</button><p class="tag">Tap a product to buy it on Printify — thanks for the support! 🔥</p>
  <div id="productGrid" class="product-grid"></div>
 </section>
