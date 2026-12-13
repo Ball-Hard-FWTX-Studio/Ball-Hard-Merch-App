@@ -1,5 +1,16 @@
 # Patch Notes
 
+## v31.0.0 (2026-12-13)
+- Kids & pets section: rainbow rack hoodies replaced with Ball Hard
+  kids hoodies (black/orange/cream/charcoal/grey logo + text styles).
+- Counter scene: main dude (low cut, black/orange logo hoodie) at
+  the counter with the store cashier (orange beanie/apron); old
+  bearded man + blonde woman gone. Neon sign now reads Ball Hard
+  (no fitting-room sign without a real fitting room in view).
+- NOTE: main-store kids star-hoodie fix NOT installed yet — the
+  regenerated scene drifted the room layout and would break hotspot
+  alignment; v28 store scene stays until redone clean.
+
 ## v30.0.0 (2026-12-13)
 - ALL 62 PRODUCTS (Derrick caught the undercount): public snapshot
   catalog expanded 16 -> 62, every product from all 4 Printify
