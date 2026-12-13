@@ -1282,3 +1282,14 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 .logo-overlay-wordmark{left:46.5%;top:3.2%;width:12%}
 .logo-overlay-badge{top:12%}
 .walkin-wordmark{left:3%;top:4%;width:16%}
+
+/* v41: logo beside title word + two independent font cyclers */
+#gtaMenu .title-row{display:flex;align-items:center;gap:8px;min-width:0}
+#gtaMenu .title-logo{position:static!important;width:34px;height:34px;object-fit:contain;flex:none;border-radius:8px}
+#gtaMenu .font-btns{display:flex;gap:5px;flex:none}
+#gtaMenu .font-btn{background:#000;color:#ffd54f;border:1px solid #f57c00;border-radius:8px;width:42px;height:38px;cursor:pointer;font-weight:900;flex:none;line-height:1;padding:2px 0}
+#gtaMenu .font-btn sup{font-size:9px;margin-left:1px}
+#gtaMenu .font-btn small{display:block;font-size:8px;letter-spacing:.5px;text-transform:uppercase;font-weight:800;margin-top:2px}
+#gtaMenu .font-list-btn{border-style:dashed;color:#fff}
+#gtaMenu .gta-item{font-family:var(--bh-list-font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+@media(max-width:640px){#gtaMenu .title-logo{width:28px;height:28px}#gtaMenu .font-btn{width:38px}}

@@ -1,3 +1,9 @@
+# What's Changed — Ball Hard Merch v41.0.0
+
+- Sidebar list header: small logo next to X/Aa removed; logo now sits left of BALL HARD in the title.
+- Two smaller font buttons side by side: **Aa¹ Title** changes the top title font, **Aa² List** changes only the item-list font. Independent, both remembered on the device. List starts on Default (unchanged look).
+- Everything else kept.
+
 # What's Changed — Ball Hard Merch v40.0.0 (2026-12-13)
 
 - 🚪 MEMBERSHIP DESK: first time you walk into the store, the main dude is at the membership desk. Sign the paper (name/email/password), log in if you already joined, or tap Continue as Guest — shopping is never blocked either way.

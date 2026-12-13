@@ -1057,18 +1057,24 @@ window.BALL_HARD_MUSIC = {
     pk.addEventListener('click',function(e){if(e.target===pk||e.target.className==='sections-shade')pk.hidden=true;});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pk.hidden)pk.hidden=true;});
   })();
-  /* ===== v36 MENU FONT PICKER (Aa cycles, remembered) ===== */
+  /* ===== v41 TWO FONT PICKERS: Aa1 title / Aa2 list, independent + remembered ===== */
   (function(){var fonts=[['Anton',"'Anton',Impact,sans-serif"],['Bebas Neue',"'Bebas Neue',Impact,sans-serif"],
     ['Alfa Slab One',"'Alfa Slab One',Georgia,serif"],['Permanent Marker',"'Permanent Marker',cursive"],
     ['Pacifico (neon cursive)',"'Pacifico',cursive"]];
-    var i=0;try{i=+localStorage.getItem('bhMenuFont')||0;}catch(e){}
-    if(i<0||i>=fonts.length)i=0;
-    function apply(){document.documentElement.style.setProperty('--bh-font',fonts[i][1]);
-      var b=document.getElementById('fontBtn');if(b){b.removeAttribute('title');b.setAttribute('data-tip','Menu font: '+fonts[i][0]+' — tap for next');}}
-    apply();
-    var btn=document.getElementById('fontBtn');
-    if(btn)btn.addEventListener('click',function(){i=(i+1)%fonts.length;
-      try{localStorage.setItem('bhMenuFont',String(i));}catch(e){}apply();});
+    var listFonts=[['Default',"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"]].concat(fonts);
+    function picker(btnId,varName,key,options,fallbackKey){
+      var i=0;try{var raw=localStorage.getItem(key);if(raw===null&&fallbackKey)raw=localStorage.getItem(fallbackKey);i=+raw||0;}catch(e){}
+      if(i<0||i>=options.length)i=0;
+      function apply(){document.documentElement.style.setProperty(varName,options[i][1]);
+        var b=document.getElementById(btnId);
+        if(b){b.removeAttribute('title');b.setAttribute('data-tip',(btnId==='fontBtnTitle'?'Title':'List')+' font: '+options[i][0]+' — tap for next');}}
+      apply();
+      var btn=document.getElementById(btnId);
+      if(btn)btn.addEventListener('click',function(){i=(i+1)%options.length;
+        try{localStorage.setItem(key,String(i));}catch(e){}apply();});
+    }
+    picker('fontBtnTitle','--bh-font','bhMenuFontTitle',fonts,'bhMenuFont');
+    picker('fontBtnList','--bh-list-font','bhMenuFontList',listFonts,null);
   })();
   /* ===== v36 ADDRESS AUTOCOMPLETE (free Photon, no key, silent offline) ===== */
   function addrAutocomplete(inputId,fields){
@@ -1403,10 +1409,10 @@ window.BALL_HARD_MUSIC = {
     lsDel('bhSession'); refreshAccountUI(); closeOffice(); openDesk();
   });
   $('officeFont').addEventListener('click', function () {
-    var b = $('fontBtn'); if (b) b.click();
+    var b = $('fontBtnTitle'); if (b) b.click();
     setTimeout(function () {
       var t = b && b.getAttribute('data-tip');
-      $('officeFont').textContent = 'Aa — ' + (t ? t.replace('Menu font: ', '').replace(' — tap for next', '') : 'tap for next font');
+      $('officeFont').textContent = 'Aa — ' + (t ? t.replace('Title font: ', '').replace(' — tap for next', '') : 'tap for next font');
     }, 30);
   });
 

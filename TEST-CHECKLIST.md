@@ -1,3 +1,11 @@
+# Test Checklist — Ball Hard Merch v41.0.0
+
+- [ ] Open store list: logo beside title word (left of BALL HARD), no logo next to X
+- [ ] Aa¹ Title cycles title font only; list unchanged
+- [ ] Aa² List cycles list font only (Default first); title unchanged
+- [ ] Reload: both font choices remembered separately
+- [ ] Header not clogged on phone width; X still closes list
+
 # Test Checklist — v40.0.0
 
 - [ ] Fresh visit: entrance → Merch Shop → splash → MEMBERSHIP DESK appears (main dude, paper form on desk)
