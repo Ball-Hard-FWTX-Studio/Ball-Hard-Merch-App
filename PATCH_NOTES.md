@@ -1,5 +1,17 @@
 # Patch Notes
 
+## v28.0.0 (2026-12-12)
+- BALL HARD GEAR EVERYWHERE (Derrick): main dude foreground now wears
+  a black/burnt-orange Ball Hard hoodie, logo big across the back;
+  everybody in store wears Ball Hard (browser in black logo hoodie,
+  new shopper by fitting rooms in cream logo tee holding a black
+  Ball Hard hoodie, cashier apron). Left wall tees are all Ball Hard
+  logo colorways (black/orange/cream/charcoal) — skeleton/cartoon
+  graphic tees GONE, no evil imagery. Left shelves folded stacks
+  toned to Ball Hard colors (black/orange/cream/grey logo gear);
+  kids hoodies orange/cream. Fitting rooms + logo curtains, torch
+  logo, jewelry, counter all kept.
+
 ## v27.0.0 (2026-12-12)
 - LOGO CURTAINS (Derrick): Ball Hard flaming-basketball logo printed
   centered on each orange fitting room curtain, branded-store style.
