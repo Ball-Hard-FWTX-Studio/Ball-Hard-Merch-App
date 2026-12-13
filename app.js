@@ -26,7 +26,7 @@
   var catalog = window.BALL_HARD_CATALOG || {products:[],videos:[]};
   var DEPTS=['Tees','Hoodies','Long Sleeve','Bottoms','Shoes','Jackets & Activewear','Dresses & Swim','Socks','Beanies & Hats','Jewelry','Accessories','Keychains & Pins','Bags','Phone Cases','Drinkware','Home & Living','Stationery','Kids','Pets','All Merch'];
   var storeGrid=document.getElementById('storeGrid');
-  function renderProducts(){var g0=document.getElementById('productGrid');if(g0)g0.innerHTML='';
+  function renderProducts(){var pc=document.getElementById('productCount');if(pc)pc.textContent='· '+catalog.products.length+' products';var g0=document.getElementById('productGrid');if(g0)g0.innerHTML='';
     var g=document.getElementById('productGrid');
     catalog.products.forEach(function(p){
       var a=document.createElement('a');a.className='product-card';a.href=p.url;a.target='_blank';a.rel='noopener';

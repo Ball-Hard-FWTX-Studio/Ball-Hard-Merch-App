@@ -1,5 +1,10 @@
 # Patch Notes
 
+## v32.0.0 (2026-12-13)
+- PRODUCT COUNT AT TOP: grid header shows total products
+  (e.g. "· 62 products"); department menus already show their
+  item count. Count updates live when API catalog loads.
+
 ## v31.0.0 (2026-12-13)
 - Kids & pets section: rainbow rack hoodies replaced with Ball Hard
   kids hoodies (black/orange/cream/charcoal/grey logo + text styles).
