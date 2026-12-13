@@ -643,7 +643,7 @@
     document.getElementById('detailPrice').textContent=p.price;
     document.getElementById('detailBuy').href=p.url;}
   function openSection(sec){curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
-    document.getElementById('gtaSection').textContent=sec.toUpperCase();
+    document.getElementById('gtaSection').textContent=sec.toUpperCase()+(curItems.length?' · '+curItems.length+' items':'');
     gtaList.innerHTML='';detail.hidden=true;gtaMenu.hidden=false;
     curItems.forEach(function(p,i){var b=document.createElement('button');b.className='gta-item';b.setAttribute('role','option');
       var sp=document.createElement('span');sp.textContent='★ '+p.name.trim();
@@ -655,14 +655,42 @@
       gtaList.appendChild(b);});
     document.getElementById('gtaAdd').disabled=!curItems.length;
     if(curItems.length)preview(0);
-    else{hideTryOn();var e=document.createElement('div');e.className='gta-empty';
+    else{hideTryOn();
+      /* Jewelry/Accessories: switch to the glass-case scene even while
+         the department is still Coming Soon, so the click visibly
+         takes you to the case. */
+      if(sec==='Jewelry'||sec==='Accessories')
+        document.getElementById('jewelCase').hidden=false;
+      var e=document.createElement('div');e.className='gta-empty';
       e.innerHTML='🚧 <b>Coming soon</b><br>No Ball Hard '+sec+' in the store yet — check back, new drops land here first! 🔥';
       gtaList.appendChild(e);}
     /* pre-key the rest of the section so switching feels instant */
     curItems.forEach(function(p){keyOut(p.image);});}
+  /* v19 SECTION ZOOM: tap a section (or dept rail) and the camera pushes
+     into that part of the store — close-up view, bigger menu, room for way
+     more items. Back out to the whole store, then pick another section. */
+  var shopWorld=document.getElementById('shopWorld'),
+      storeSceneEl=document.getElementById('storeScene'),
+      zoomOutBtn=document.getElementById('zoomOutBtn');
+  var ZOOM={'Tees':[14,34,2.05],'Hoodies':[43,42,2.15],
+    'Beanies & Hats':[72,33,2.2],'Long Sleeve':[66,56,2.05],
+    'Jewelry':[78,78,1.85],'Accessories':[78,78,1.85],
+    'Bags':[66,56,1.9],'Phone Cases':[78,52,1.9],
+    'Drinkware':[43,58,1.9],'Home & Living':[43,58,1.9],
+    'Kids':[14,34,1.9],'Pets':[14,34,1.9],'All Merch':[43,30,1.4]};
+  function zoomTo(sec){var z=ZOOM[sec]||[50,50,1.8];
+    shopWorld.style.transformOrigin=z[0]+'% '+z[1]+'%';
+    shopWorld.style.transform='scale('+z[2]+')';
+    storeSceneEl.classList.add('zoomed');zoomOutBtn.hidden=false;}
+  function zoomOut(){shopWorld.style.transform='scale(1)';
+    storeSceneEl.classList.remove('zoomed');zoomOutBtn.hidden=true;
+    gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}
+  zoomOutBtn.addEventListener('click',zoomOut);
   Array.prototype.forEach.call(document.querySelectorAll('.shop-hot,.dept-btn'),function(h){
-    h.addEventListener('click',function(){openSection(h.getAttribute('data-section'));});});
-  document.getElementById('gtaClose').addEventListener('click',function(){gtaMenu.hidden=true;detail.hidden=true;hideTryOn();});
+    h.addEventListener('click',function(){var sec=h.getAttribute('data-section');
+      if(sec==='__counter'){document.getElementById('cartBtn').click();return;}
+      zoomTo(sec);openSection(sec);});});
+  document.getElementById('gtaClose').addEventListener('click',zoomOut);
   document.getElementById('detailClose').addEventListener('click',function(){detail.hidden=true;});
   document.getElementById('shopGridBtn').addEventListener('click',showGrid);
   var g2s=document.getElementById('gridToShop');if(g2s)g2s.addEventListener('click',showShop);
@@ -672,7 +700,7 @@
     if(e.key==='ArrowDown'){e.preventDefault();preview(Math.min(curItems.length-1,curIdx+1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
     if(e.key==='ArrowUp'){e.preventDefault();preview(Math.max(0,curIdx-1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
     if(e.key==='Enter'&&curItems[curIdx])openDetail(curItems[curIdx]);
-    if(e.key==='Escape'){gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}});
+    if(e.key==='Escape'){zoomOut();}});
 
 
   /* ===== v17 CART / COUNTER (no real purchase; pay on Printify) ===== */

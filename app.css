@@ -837,3 +837,40 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 #priceTag{position:absolute;left:52%;top:66%;transform:rotate(-7deg);background:linear-gradient(180deg,#fff8e1,#ffd54f);color:#4e2600;font-weight:900;font-size:clamp(14px,2.2vw,26px);padding:8px 16px;border:2px dashed #bf360c;border-radius:8px;box-shadow:0 12px 24px rgba(0,0,0,.6)}
 #priceTag[hidden]{display:none}
 @media(max-width:640px){#deptRail{bottom:40px}.dept-btn{font-size:11px;padding:6px 9px}}
+
+/* ===== v19 ENTRANCE-ANGLE STORE + SECTION ZOOM ===== */
+/* Character now back center-left (head x~26%, torso/backpack lower-left):
+   try-on tracks him; big/case previews move center-right clear of menu. */
+#gtaPreviewImg{left:26.5%;top:66%;width:19%;max-height:34%}
+#tryOn.wear-head #gtaPreviewImg{left:26.5%;top:49.5%;width:8.5%;max-height:13%}
+#tryOn .tryon-glow{left:26.5%;top:80%}
+.tryon-scan{left:26.5%;top:66%;width:20%}
+#tryOn.wear-head .tryon-scan{left:26.5%;top:48.5%;width:11%}
+.tryon-caption{left:26.5%}
+#tryOn.wear-big #gtaPreviewImg{left:42%;top:47%}
+#tryOn.wear-big .tryon-glow{left:42%}
+#tryOn.wear-big .tryon-scan{left:42%}
+#tryOn.wear-big .tryon-caption{left:42%}
+/* Zoomable world: bg + hotspots scale together; menu/try-on stay put. */
+.shop-stage{overflow:hidden;border-radius:6px}
+.shop-world{position:absolute;inset:0;transform-origin:50% 50%;
+  transition:transform .95s cubic-bezier(.25,.8,.25,1);will-change:transform}
+#storeScene.zoomed .shop-world .shop-hot{pointer-events:none}
+#storeScene.zoomed .shop-hint{display:none}
+#zoomOutBtn{position:absolute;left:12px;bottom:52px;z-index:7;width:auto;
+  padding:11px 18px;font-size:15px;box-shadow:0 12px 34px rgba(0,0,0,.75)}
+#zoomOutBtn[hidden]{display:none}
+/* Section close-up = room for way more items in the menu list. */
+#storeScene.zoomed #gtaMenu{width:min(420px,94vw)}
+#storeScene.zoomed #gtaList{max-height:60vh}
+@media(max-width:640px){#storeScene.zoomed #gtaMenu{width:min(320px,62vw)}
+  #zoomOutBtn{bottom:44px;padding:9px 13px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.shop-world{transition:none}}
+
+/* v19.1 fixes: dept rail fully on-screen at short desktop heights
+   (1920x855), clear of hint/caption/zoom-out button. */
+#deptRail{bottom:64px;z-index:8;padding:6px 4px}
+.shop-hint{bottom:14px;z-index:6}
+#zoomOutBtn{bottom:112px}
+#storeScene.zoomed .tryon-caption{bottom:112px}
+@media(max-height:700px){#deptRail{bottom:56px}.shop-hint{display:none}}
