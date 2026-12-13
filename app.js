@@ -1,4 +1,4 @@
-// Ball Hard Merch v17.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
+// Ball Hard Merch v22.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
 // v2: Arena auto-pulls latest @Ball_Hard uploads via YouTube RSS (no API key).
 // v3: Animated arena splash (spinning ring loader, falling confetti,
 //     jumbotron/crowd shimmer) on initial load AND when entering the store.
@@ -664,7 +664,7 @@
     if(!img.hidden&&img.classList.contains('on')){ /* switching areas: fade current perspective out, then walk into the next */
       img.classList.remove('on');img.classList.add('leaving');setTimeout(arrive,300);}
     else arrive();}
-  function openSection(sec){showSectionScene(sec);curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
+  function openSection(sec){document.getElementById('storeScene').dataset.secGroup=SECTION_SCENES[sec]||'';showSectionScene(sec);curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
     document.getElementById('gtaSection').textContent=sec.toUpperCase()+(curItems.length?' · '+curItems.length+' items':'');
     gtaList.innerHTML='';detail.hidden=true;gtaMenu.hidden=false;
     curItems.forEach(function(p,i){var b=document.createElement('button');b.className='gta-item';b.setAttribute('role','option');
@@ -694,12 +694,13 @@
   var shopWorld=document.getElementById('shopWorld'),
       storeSceneEl=document.getElementById('storeScene'),
       zoomOutBtn=document.getElementById('zoomOutBtn');
-  var ZOOM={'Tees':[14,34,2.05],'Hoodies':[43,42,2.15],
-    'Beanies & Hats':[72,33,2.2],'Long Sleeve':[66,56,2.05],
-    'Jewelry':[78,78,1.85],'Accessories':[78,78,1.85],
-    'Bags':[66,56,1.9],'Phone Cases':[78,52,1.9],
-    'Drinkware':[43,58,1.9],'Home & Living':[43,58,1.9],
-    'Kids':[13,78,1.9],'Pets':[13,78,1.9],'Bottoms':[14,50,1.9],'Shoes':[14,50,1.9],'Jackets & Activewear':[66,56,1.9],'Dresses & Swim':[14,34,1.9],'Socks':[72,33,1.9],'Keychains & Pins':[78,78,1.85],'Stationery':[43,58,1.9],'All Merch':[43,30,1.4]};
+  /* v22: zoom origins remapped to the bigger GTA store layout */
+  var ZOOM={'Tees':[14,42,2.05],'Hoodies':[51,57,2.0],
+    'Beanies & Hats':[80,40,2.1],'Long Sleeve':[90,49,2.05],
+    'Jewelry':[83,86,1.85],'Accessories':[83,86,1.85],
+    'Bags':[50,76,1.9],'Phone Cases':[50,76,1.9],
+    'Drinkware':[50,76,1.9],'Home & Living':[50,76,1.9],
+    'Kids':[9,76,1.9],'Pets':[9,76,1.9],'Bottoms':[35,57,1.9],'Shoes':[35,57,1.9],'Jackets & Activewear':[90,49,1.9],'Dresses & Swim':[14,42,1.9],'Socks':[80,40,1.9],'Keychains & Pins':[83,86,1.85],'Stationery':[50,76,1.9],'All Merch':[53,22,1.4]};
   var walkTimer=null;
   function zoomTo(sec){var z=ZOOM[sec]||[50,50,1.8];
     /* v21 walk-in: pan/zoom the camera toward the section, section
@@ -712,7 +713,7 @@
     shopWorld.style.transformOrigin=z[0]+'% '+z[1]+'%';
     shopWorld.style.transform='scale('+z[2]+')';
     storeSceneEl.classList.add('zoomed');zoomOutBtn.hidden=false;}
-  function zoomOut(){var ss=document.getElementById('sectionScene'),token=++secToken;curSecGroup=null;
+  function zoomOut(){var ss=document.getElementById('sectionScene'),token=++secToken;curSecGroup=null;document.getElementById('storeScene').dataset.secGroup='';
     ss.classList.remove('on');ss.classList.add('leaving');
     setTimeout(function(){if(token===secToken){ss.hidden=true;ss.classList.remove('leaving');}},480);
     shopWorld.style.transform='scale(1)';

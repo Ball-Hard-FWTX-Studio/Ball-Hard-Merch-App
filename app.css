@@ -908,3 +908,30 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
   .shop-world,#sectionScene,#sectionScene.leaving{transition:none}
   #storeScene.walking .shop-stage,#storeScene.walking #gtaMenu{animation:none}
   #sectionScene{transform:none;filter:none}}
+
+/* ===== v22 GTA GAME-ART STORE: per-department try-on alignment =====
+   Bigger store + department close-ups in Derrick's screenshot theme
+   (dark paneled walls, giant Ball Hard logo, swirl carpet). Character
+   spot differs per department scene, so torso/head overlays track it
+   via data-sec-group (set in app.js openSection). Whole-store default
+   stays x26.5%/top66% for the main store character. */
+#storeScene[data-sec-group="apparel"] #tryOn:not(.wear-big):not(.wear-case) #gtaPreviewImg{left:31%;top:40%;width:22%;max-height:52%}
+#storeScene[data-sec-group="apparel"] #tryOn.wear-head #gtaPreviewImg{left:31.5%;top:19.5%;width:10%;max-height:14%}
+#storeScene[data-sec-group="apparel"] .tryon-glow{left:31%;top:66%}
+#storeScene[data-sec-group="apparel"] .tryon-scan{left:31%;top:40%}
+#storeScene[data-sec-group="apparel"] .tryon-caption{left:31%}
+#storeScene[data-sec-group="accessories"] #tryOn:not(.wear-big):not(.wear-case) #gtaPreviewImg{left:13.5%;top:45%;width:20%;max-height:53%}
+#storeScene[data-sec-group="accessories"] #tryOn.wear-head #gtaPreviewImg{left:15%;top:24%;width:9.5%;max-height:14%}
+#storeScene[data-sec-group="accessories"] .tryon-glow{left:13.5%;top:70%}
+#storeScene[data-sec-group="accessories"] .tryon-scan{left:13.5%;top:45%}
+#storeScene[data-sec-group="accessories"] .tryon-caption{left:20%}
+#storeScene[data-sec-group="home"] #tryOn:not(.wear-big):not(.wear-case) #gtaPreviewImg{left:27%;top:44%;width:21%;max-height:50%}
+#storeScene[data-sec-group="home"] #tryOn.wear-head #gtaPreviewImg{left:27.5%;top:24.5%;width:9.5%;max-height:14%}
+#storeScene[data-sec-group="home"] .tryon-glow{left:27%;top:68%}
+#storeScene[data-sec-group="home"] .tryon-scan{left:27%;top:44%}
+#storeScene[data-sec-group="home"] .tryon-caption{left:27%}
+#storeScene[data-sec-group="kids-pets"] #tryOn:not(.wear-big):not(.wear-case) #gtaPreviewImg{left:26.5%;top:48%;width:19%;max-height:44%}
+#storeScene[data-sec-group="kids-pets"] #tryOn.wear-head #gtaPreviewImg{left:26%;top:31.5%;width:9%;max-height:13%}
+#storeScene[data-sec-group="kids-pets"] .tryon-glow{left:26.5%;top:68%}
+#storeScene[data-sec-group="kids-pets"] .tryon-scan{left:26.5%;top:48%}
+#storeScene[data-sec-group="kids-pets"] .tryon-caption{left:26.5%}
