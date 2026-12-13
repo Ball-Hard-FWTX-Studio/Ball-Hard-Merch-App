@@ -113,9 +113,9 @@ async function stripe(p,opts={}){const r=await fetch(STRIPE_API+p,{method:opts.m
   const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j={raw:t}}
   if(!r.ok)throw new Error('Stripe '+r.status+': '+JSON.stringify(j).slice(0,300));return j}
 async function fetchAllRawProducts(shop){let products=[],page=1;
-  while(page<=10){const d=await pf(`/shops/${shop.id}/products.json?limit=100&page=${page}`);
+  while(page<=20){const d=await pf(`/shops/${shop.id}/products.json?limit=50&page=${page}`);
     const rows=d.data||d;if(!rows.length)break;products.push(...rows);
-    if(rows.length<100)break;page++;}return products}
+    if(rows.length<50)break;page++;}return products}
 function variantLabel(p,v){const parts=[v.title||''];
   (p.options||[]).forEach(o=>{(o.values||[]).forEach(val=>{if((v.options||[]).includes(val.id))parts.push(val.title)})});
   return parts.join(' / ')}
@@ -207,9 +207,9 @@ const server=http.createServer(async(req,res)=>{
       if(MOCK)return send(res,200,{source:'mock',shop:{id:'mock',title:'Mock Shop'},products:MOCK_PRODUCTS});
       if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env',fallback:'catalog.js'});
       const shop=await getShop();let products=[],page=1;
-      while(page<=10){const d=await pf(`/shops/${shop.id}/products.json?limit=100&page=${page}`);
+      while(page<=20){const d=await pf(`/shops/${shop.id}/products.json?limit=50&page=${page}`);
         const rows=d.data||d;if(!rows.length)break;products.push(...rows.map(mapProduct));
-        if(rows.length<100)break;page++;}
+        if(rows.length<50)break;page++;}
       const deptCounts={};products.forEach(p=>{deptCounts[p.dept]=(deptCounts[p.dept]||0)+1});
       return send(res,200,{source:'printify-api',shop:{id:shop.id,title:shop.title},count:products.length,deptCounts,products});
     }
