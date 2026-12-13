@@ -1012,3 +1012,9 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 #zoomOutBtn,#sectionsBtn{margin:0}
 .shop-top .big-btn{padding:10px 16px;font-size:14px;margin:0;width:auto;flex:none}
 #gtaPreviewImg.raw{aspect-ratio:1;object-fit:contain}
+
+/* v37: cache-bust + no overlap + neon shop title */
+#sectionsBtn{bottom:16px}
+.shop-hint{bottom:74px}
+.shop-title{font-family:var(--bh-font,'Anton',Impact,sans-serif);color:#ff8a1e;font-size:20px;
+ text-shadow:0 0 5px #fff,0 0 14px rgba(255,138,30,.95),0 0 30px rgba(245,124,0,.8)}
