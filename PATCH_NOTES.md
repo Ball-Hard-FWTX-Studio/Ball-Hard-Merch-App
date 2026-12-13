@@ -1,5 +1,9 @@
 # Patch Notes
 
+## v11.0.0 (2026-12-12)
+- Arena 5v5: 10 animated players on court — 5 Untamed green (left) vs 5 Ball Hard orange (right), each player IS a video. Animated SVG ballers in team jerseys with real motion per role: dribbling (ball bouncing), defense (arms wide, sliding), shooting (jump shot, ball arcs), cutting/running, post play. Diverse skin tones, jersey numbers. Hover/tap a player = thought-memory cloud (thumbnail + title), tap again/cloud = jumbotron player.
+- Animated bench both sidelines: 3 players per team clapping, stretching, towel-waving, bouncing, waiting to sub; bench stands and heads toward the court during a substitution.
+- SUBSTITUTION rotation: 'Sub in next videos' — both teams walk off to their own sidelines, next lineup walks on (5 per team, equal). Rotation advances a full 10 and wraps, cycling through ALL videos (15 baked + RSS refresh) and looping. 'Auto-sub' toggle subs every 25s while arena is showing (pauses during preview/video), remembered between visits.
 ## v10.0.0 (2026-12-12)
 - Arena art final touches: jumbotron displays Derrick's ORIGINAL Ball Hard logo exact (Ball_Hard_Original_logo), same exact logo painted at center court in court perspective, right courtside banner carries the Ball Hard wording pulled from the transparent logo (Ball_Hard_Transparent_Logo_Upright) along the orange banner. Left Untamed green/black/white side unchanged from v9.
 ## v9.0.0 (2026-12-12)

@@ -377,3 +377,170 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 @keyframes personIn{from{transform:translate(60vw,-100%);opacity:0}to{transform:translate(-50%,-100%);opacity:1}}
 .thought-bubble{width:210px;border-radius:38px;padding:12px 14px}
 .thought-bubble b{color:#7a2d00;text-transform:uppercase;letter-spacing:.3px}
+
+/* ---------- v11: 5v5 players = videos, substitution rotation ---------- */
+.bleacher-person{font-size:16px;min-width:0;width:64px;height:104px;padding:0;
+ transform:translate(-50%,-100%) scale(var(--depth,1));transform-origin:50% 100%;
+ transition:transform .65s ease,opacity .65s ease;z-index:4}
+.bleacher-person.selected{z-index:30}
+.player-fig{position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+ display:flex;flex-direction:column;align-items:center;pointer-events:none;
+ animation:playerRun .5s ease-in-out infinite alternate}
+@keyframes playerRun{from{transform:translateX(-50%) translateY(0) rotate(-1.6deg)}
+ to{transform:translateX(-50%) translateY(-4px) rotate(1.6deg)}}
+.p-head{width:21px;height:21px;border-radius:50%;border:2px solid rgba(0,0,0,.45);
+ box-shadow:inset -3px -3px 0 rgba(0,0,0,.18);z-index:2}
+.p-jersey{width:36px;height:38px;margin-top:-3px;border-radius:9px 9px 4px 4px;
+ display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;
+ border:2px solid rgba(0,0,0,.55);box-shadow:0 5px 12px rgba(0,0,0,.5);z-index:1}
+.team-untamed .p-jersey{background:linear-gradient(180deg,#00a651,#006b34);color:#fff;
+ border-color:#0a0a0a;box-shadow:0 0 0 2px #fff inset,0 5px 12px rgba(0,0,0,.5)}
+.team-ballhard .p-jersey{background:linear-gradient(180deg,#ff8a1e,#e65100);color:#111;
+ border-color:#0a0a0a;box-shadow:0 0 0 2px #111 inset,0 5px 12px rgba(0,0,0,.5)}
+.p-shorts{width:34px;height:17px;margin-top:1px;border-radius:3px 3px 7px 7px;
+ border:2px solid rgba(0,0,0,.55)}
+.team-untamed .p-shorts{background:#0d0d0d;box-shadow:inset 0 -4px 0 #00a651}
+.team-ballhard .p-shorts{background:#141414;box-shadow:inset 0 -4px 0 #f57c00}
+.p-legs{width:30px;height:24px;position:relative}
+.p-legs::before,.p-legs::after{content:"";position:absolute;top:0;width:9px;height:24px;
+ border-radius:5px;background:var(--skin,#8d5524);border:1.5px solid rgba(0,0,0,.4)}
+.p-legs::before{left:3px;transform:rotate(9deg)}
+.p-legs::after{right:3px;transform:rotate(-9deg)}
+.p-ball{position:absolute;right:-17px;bottom:26px;font-size:22px;line-height:1;
+ animation:ballBounce .45s ease-in-out infinite alternate}
+@keyframes ballBounce{from{transform:translateY(-7px)}to{transform:translateY(5px)}}
+.bleacher-person .bag{right:-4px;bottom:2px;font-size:17px;z-index:3}
+/* subs: Untamed walks off/on via LEFT sideline, Ball Hard via RIGHT */
+.bleachers.leaving .bleacher-person{opacity:0}
+.bleachers.leaving .team-untamed{transform:translate(-62vw,-100%) scale(var(--depth,1))}
+.bleachers.leaving .team-ballhard{transform:translate(62vw,-100%) scale(var(--depth,1))}
+.bleachers.leaving .bleacher-person .bag{opacity:1}
+.bleachers.entering .team-untamed{animation:subInLeft .7s ease both}
+.bleachers.entering .team-ballhard{animation:subInRight .7s ease both}
+@keyframes subInLeft{from{transform:translate(-62vw,-100%) scale(var(--depth,1));opacity:0}
+ to{transform:translate(-50%,-100%) scale(var(--depth,1));opacity:1}}
+@keyframes subInRight{from{transform:translate(62vw,-100%) scale(var(--depth,1));opacity:0}
+ to{transform:translate(-50%,-100%) scale(var(--depth,1));opacity:1}}
+/* memory cloud stays on-screen for edge players; team-tinted border */
+.bleacher-person.edge-left .thought-bubble{transform:translateX(-16%) scale(.7)}
+.bleacher-person.edge-left:hover .thought-bubble,
+.bleacher-person.edge-left.selected .thought-bubble{transform:translateX(-16%) scale(1)}
+.bleacher-person.edge-right .thought-bubble{transform:translateX(-84%) scale(.7)}
+.bleacher-person.edge-right:hover .thought-bubble,
+.bleacher-person.edge-right.selected .thought-bubble{transform:translateX(-84%) scale(1)}
+.team-untamed .thought-bubble{border-color:#00a651}
+.team-untamed .thought-bubble::before,.team-untamed .thought-bubble::after{border-color:#00a651}
+.team-untamed .thought-bubble b{color:#005c2c}
+.team-untamed.selected{filter:drop-shadow(0 0 14px rgba(0,230,118,.95))}
+.team-ballhard.selected{filter:drop-shadow(0 0 14px rgba(255,150,40,.95))}
+#autoRotate[aria-pressed="true"]{background:#f57c00;color:#fff;border-color:#ffd54f}
+@media (max-width:560px){.bleacher-person{width:50px;height:86px}
+ .p-jersey{width:30px;height:32px;font-size:13px}.thought-bubble{width:168px}}
+@media (prefers-reduced-motion:reduce){.player-fig,.p-ball{animation:none}
+ .bleachers.entering .bleacher-person{animation:none}}
+
+/* ---------- v11b: animated ballers (SVG limbs) + bench ---------- */
+.bleacher-person{width:60px;height:98px}
+.player-fig{position:absolute;left:50%;bottom:0;width:60px;height:92px;
+ transform:translateX(-50%);animation:none;pointer-events:none}
+.player-svg{width:100%;height:100%;overflow:visible;
+ filter:drop-shadow(0 6px 6px rgba(0,0,0,.65))}
+.limb{stroke-width:7;stroke-linecap:round;transform-box:fill-box}
+.arm-l{transform-origin:100% 0}.arm-r{transform-origin:0 0}
+.leg-l{transform-origin:100% 0}.leg-r{transform-origin:0 0}
+.svg-jersey{stroke:#0a0a0a;stroke-width:2}
+.team-untamed .svg-jersey{fill:#008f47}
+.team-ballhard .svg-jersey{fill:#f57c00}
+.svg-shorts{fill:#111;stroke:#000;stroke-width:1.6}
+.team-untamed .svg-shorts{stroke:#00e676}
+.team-ballhard .svg-shorts{stroke:#ffb74d}
+.svg-number{font:900 15px system-ui,sans-serif}
+.team-untamed .svg-number{fill:#fff}
+.team-ballhard .svg-number{fill:#111}
+.svg-head{stroke:rgba(0,0,0,.45);stroke-width:1.6}
+.svg-hair{fill:#14100c}
+.shoe{fill:#f5f5f5;stroke:#222;stroke-width:1.2}
+.team-untamed .shoe{fill:#e8fff2}.team-ballhard .shoe{fill:#fff3e0}
+.ball-body{fill:#e8710a;stroke:#5d2c00;stroke-width:1.6}
+.ball-lines{fill:none;stroke:#5d2c00;stroke-width:1.3}
+.svg-ball{transform-box:fill-box;transform-origin:center}
+/* role motion */
+.role-dribbler{animation:figCrouch .42s ease-in-out infinite alternate}
+.role-dribbler .arm-r{animation:armDribble .42s ease-in-out infinite alternate}
+.role-dribbler .svg-ball{animation:ballDribble .42s ease-in infinite alternate}
+.role-dribbler .leg-l{animation:legStep .84s ease-in-out infinite alternate}
+.role-dribbler .leg-r{animation:legStepR .84s ease-in-out infinite alternate}
+.role-defender{animation:figSlide 1.1s ease-in-out infinite alternate}
+.role-defender .arm-l{animation:armWideL .55s ease-in-out infinite alternate}
+.role-defender .arm-r{animation:armWideR .55s ease-in-out infinite alternate}
+.role-defender .leg-l{animation:legStep .55s ease-in-out infinite alternate}
+.role-defender .leg-r{animation:legStepR .55s ease-in-out infinite alternate}
+.role-shooter{animation:figJump 1.6s ease-in-out infinite}
+.role-shooter .arm-l,.role-shooter .arm-r{animation:armShoot 1.6s ease-in-out infinite}
+.role-shooter .svg-ball{animation:ballShoot 1.6s ease-in-out infinite}
+.role-shooter .leg-l,.role-shooter .leg-r{animation:legTuck 1.6s ease-in-out infinite}
+.role-cutter{animation:figRun .38s ease-in-out infinite alternate}
+.role-cutter .arm-l{animation:armPump .38s ease-in-out infinite alternate}
+.role-cutter .arm-r{animation:armPumpR .38s ease-in-out infinite alternate}
+.role-cutter .leg-l{animation:legRun .38s ease-in-out infinite alternate}
+.role-cutter .leg-r{animation:legRunR .38s ease-in-out infinite alternate}
+.role-post{animation:figCrouch .9s ease-in-out infinite alternate}
+.role-post .arm-l{animation:armWideL .9s ease-in-out infinite alternate}
+.role-post .arm-r{animation:armHold .9s ease-in-out infinite alternate}
+.role-post .svg-ball{animation:ballHold .9s ease-in-out infinite alternate}
+@keyframes figCrouch{from{transform:translateX(-50%) translateY(0)}to{transform:translateX(-50%) translateY(3px)}}
+@keyframes figSlide{from{transform:translateX(calc(-50% - 7px)) translateY(2px)}to{transform:translateX(calc(-50% + 7px)) translateY(2px)}}
+@keyframes figJump{0%,55%,100%{transform:translateX(-50%) translateY(0)}72%{transform:translateX(-50%) translateY(-15px)}}
+@keyframes figRun{from{transform:translateX(calc(-50% - 4px)) translateY(0) rotate(-2deg)}to{transform:translateX(calc(-50% + 4px)) translateY(-4px) rotate(2deg)}}
+@keyframes armDribble{from{transform:rotate(-14deg)}to{transform:rotate(20deg)}}
+@keyframes ballDribble{from{transform:translateY(-13px)}to{transform:translateY(17px) scaleY(.92)}}
+@keyframes armWideL{from{transform:rotate(38deg)}to{transform:rotate(62deg)}}
+@keyframes armWideR{from{transform:rotate(-62deg)}to{transform:rotate(-38deg)}}
+@keyframes armShoot{0%,55%,100%{transform:rotate(0)}72%,85%{transform:rotate(165deg)}}
+@keyframes ballShoot{0%,55%,100%{transform:translate(0,0);opacity:1}72%{transform:translate(-16px,-30px)}88%{transform:translate(-24px,-52px);opacity:0}92%{transform:translate(0,0);opacity:0}}
+@keyframes legTuck{0%,55%,100%{transform:rotate(0)}72%{transform:rotate(16deg)}}
+@keyframes armPump{from{transform:rotate(-34deg)}to{transform:rotate(30deg)}}
+@keyframes armPumpR{from{transform:rotate(30deg)}to{transform:rotate(-34deg)}}
+@keyframes legStep{from{transform:rotate(-9deg)}to{transform:rotate(11deg)}}
+@keyframes legStepR{from{transform:rotate(11deg)}to{transform:rotate(-9deg)}}
+@keyframes legRun{from{transform:rotate(-26deg)}to{transform:rotate(24deg)}}
+@keyframes legRunR{from{transform:rotate(24deg)}to{transform:rotate(-26deg)}}
+@keyframes armHold{from{transform:rotate(-24deg)}to{transform:rotate(-8deg)}}
+@keyframes ballHold{from{transform:translate(-7px,-9px)}to{transform:translate(-5px,-5px)}}
+/* bench */
+#bench{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bench-side{position:absolute;bottom:112px;display:flex;align-items:flex-end;gap:2px;
+ transition:transform .65s ease}
+.bench-untamed{left:8px}.bench-ballhard{right:8px;flex-direction:row-reverse}
+.bench-label{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);
+ white-space:nowrap;font-size:10px;font-weight:900;letter-spacing:1px;
+ background:rgba(0,0,0,.65);border-radius:999px;padding:2px 8px}
+.bench-untamed .bench-label{color:#69f0ae}.bench-ballhard .bench-label{color:#ffcc80}
+.bench-player{position:relative;width:42px;height:66px;transform:translateY(14px)}
+.bench-player .player-fig{width:42px;height:64px}
+.bench-plank{position:absolute;left:-4px;right:-4px;bottom:16px;height:9px;border-radius:4px;
+ background:linear-gradient(180deg,#6d4c2f,#3e2723);box-shadow:0 5px 10px rgba(0,0,0,.6);z-index:-1}
+.bench-anim-0{animation:benchBounce .5s ease-in-out infinite alternate}
+.bench-anim-0 .arm-l{animation:armClapL .32s ease-in-out infinite alternate}
+.bench-anim-0 .arm-r{animation:armClapR .32s ease-in-out infinite alternate}
+.bench-anim-1{animation:benchBounce .72s ease-in-out .2s infinite alternate}
+.bench-anim-1 .arm-l,.bench-anim-1 .arm-r{animation:armStretch 1.8s ease-in-out infinite}
+.bench-anim-2{animation:benchBounce .44s ease-in-out .1s infinite alternate}
+.bench-anim-2 .arm-r{animation:armWave .4s ease-in-out infinite alternate}
+.bench-towel{position:absolute;right:-12px;top:-6px;font-size:17px;
+ animation:towelWave .4s ease-in-out infinite alternate}
+@keyframes benchBounce{from{transform:translateY(14px)}to{transform:translateY(9px)}}
+@keyframes armClapL{from{transform:rotate(24deg)}to{transform:rotate(58deg)}}
+@keyframes armClapR{from{transform:rotate(-58deg)}to{transform:rotate(-24deg)}}
+@keyframes armStretch{0%,100%{transform:rotate(0)}45%,65%{transform:rotate(168deg)}}
+@keyframes armWave{from{transform:rotate(-120deg)}to{transform:rotate(-165deg)}}
+@keyframes towelWave{from{transform:rotate(-22deg)}to{transform:rotate(26deg)}}
+/* during a sub the bench stands and heads toward the court */
+#arenaPage.subbing .bench-untamed{transform:translateX(9vw)}
+#arenaPage.subbing .bench-ballhard{transform:translateX(-9vw)}
+#arenaPage.subbing .bench-player{animation:benchStand .3s ease-in-out infinite alternate}
+@keyframes benchStand{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
+@media (max-width:700px){.bench-player{width:32px;height:52px}.bench-player .player-fig{width:32px;height:50px}
+ .bench-side{bottom:104px}.bleacher-person{width:50px;height:84px}.player-fig{width:50px;height:78px}}
+@media (prefers-reduced-motion:reduce){.player-fig,.bench-player,.bench-towel,
+ .limb,.svg-ball{animation:none!important}}

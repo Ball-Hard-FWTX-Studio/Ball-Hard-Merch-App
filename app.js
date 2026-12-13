@@ -227,7 +227,7 @@
   var arenaStatus = document.getElementById('arenaStatus');
   var bleachers = document.getElementById('bleachers');
   var moreBtn = document.getElementById('moreVideos');
-  var allVideos = [], crowdPage = 0, CROWD = 6;
+  var allVideos = [], crowdPage = 0, CROWD = 10, subOffset = 0, subbing = false, autoSub = false, autoTimer = null;
   var arenaLoaded = false;
 
   function fetchText(url, useProxies) {
@@ -289,18 +289,107 @@
     return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  var PEOPLE = ['⛹🏾','⛹🏻','⛹🏽','⛹🏿','⛹🏼','🧎🏾','🧎🏻','🧎🏽'];
-  var SPOTS=[[36,66],[54,74],[68,62],[30,80],[45,84],[60,86]]; /* court + bench % */
+  /* v11: 5v5 — 5 Untamed (green, left) vs 5 Ball Hard (orange, right).
+     Every player IS a video. Substitution advances the rotation by a full
+     10 (5 per team, equal), wrapping modulo the video count, so repeated
+     subs cycle through ALL videos (15 baked / RSS list) and loop forever. */
+  var SKIN = ['#5c3a21','#7a4a2b','#8d5524','#a0663a','#c68642','#e0ac69','#f1c27d','#ffdbac','#6b4226','#96613d'];
+  /* [x%, y%, team] — Untamed left half, Ball Hard right half, court depth rows */
+  var SPOTS = [
+    [38,60,'untamed'],[45,66,'untamed'],[35,74,'untamed'],[43,81,'untamed'],[47,91,'untamed'],
+    [62,60,'ballhard'],[55,66,'ballhard'],[65,74,'ballhard'],[57,81,'ballhard'],[53,91,'ballhard']
+  ];
+  var JERSEY_NO = [3,7,11,23,32, 1,5,9,24,30];
+  function lineupVideos() {
+    var out = [], n = allVideos.length;
+    for (var i = 0; i < Math.min(CROWD, n); i++) out.push(allVideos[(subOffset + i) % n]);
+    return out;
+  }
+  function updateArenaStatus(prefix) {
+    var n = allVideos.length;
+    arenaStatus.textContent = prefix + ' 5v5 🟢 Untamed vs 🟠 Ball Hard · ' + Math.min(CROWD,n) + '/' + n + ' videos — hover/tap a player';
+  }
+  /* Animated SVG baller: limbs/ball move per role (dribbler, defender,
+     shooter, cutter, post) — CSS keyframes in app.css do the motion. */
+  function makePlayerFigure(team, skin, number, role) {
+    var NS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+    var fig = document.createElement('span');
+    fig.className = 'player-fig role-' + role;
+    fig.setAttribute('aria-hidden', 'true');
+    var svg = el('svg', { viewBox: '0 0 60 92', 'class': 'player-svg' });
+    /* legs (behind shorts) */
+    svg.appendChild(el('line', { x1:26, y1:56, x2:19, y2:84, 'class':'limb leg leg-l', stroke:skin }));
+    svg.appendChild(el('line', { x1:34, y1:56, x2:42, y2:84, 'class':'limb leg leg-r', stroke:skin }));
+    svg.appendChild(el('ellipse', { cx:17, cy:87, rx:7, ry:3.4, 'class':'shoe shoe-l' }));
+    svg.appendChild(el('ellipse', { cx:44, cy:87, rx:7, ry:3.4, 'class':'shoe shoe-r' }));
+    /* arms (behind torso at shoulder) */
+    svg.appendChild(el('line', { x1:20, y1:30, x2:8,  y2:50, 'class':'limb arm arm-l', stroke:skin }));
+    svg.appendChild(el('line', { x1:40, y1:30, x2:52, y2:50, 'class':'limb arm arm-r', stroke:skin }));
+    /* shorts + jersey torso */
+    svg.appendChild(el('rect', { x:19, y:50, width:22, height:14, rx:4, 'class':'svg-shorts' }));
+    svg.appendChild(el('path', { d:'M19 24 Q30 19 41 24 L43 52 L17 52 Z', 'class':'svg-jersey' }));
+    var num = el('text', { x:30, y:44, 'class':'svg-number', 'text-anchor':'middle' });
+    num.textContent = number; svg.appendChild(num);
+    /* head + hair */
+    svg.appendChild(el('circle', { cx:30, cy:13, r:9.5, fill:skin, 'class':'svg-head' }));
+    svg.appendChild(el('path', { d:'M20.5 12 Q21 3.5 30 3.5 Q39 3.5 39.5 12 Q34 7.5 30 7.5 Q26 7.5 20.5 12Z', 'class':'svg-hair' }));
+    /* ball for dribbler / shooter / post */
+    if (role === 'dribbler' || role === 'shooter' || role === 'post') {
+      var g = el('g', { 'class':'svg-ball' });
+      g.appendChild(el('circle', { cx:52, cy:56, r:8, 'class':'ball-body' }));
+      g.appendChild(el('path', { d:'M44 56 H60 M52 48 V64 M46 50 Q52 56 46 62 M58 50 Q52 56 58 62', 'class':'ball-lines' }));
+      svg.appendChild(g);
+    }
+    fig.appendChild(svg);
+    return fig;
+  }
+  /* Bench: animated sideline players waiting to sub (3 per team) —
+     clapping, stretching, towel-waving; they stand and head for the
+     court during a substitution. */
+  function renderBench() {
+    var bench = document.getElementById('bench');
+    if (!bench) return;
+    bench.innerHTML = '';
+    ['untamed','ballhard'].forEach(function (team, ti) {
+      var side = document.createElement('div');
+      side.className = 'bench-side bench-' + team;
+      var plank = document.createElement('div'); plank.className = 'bench-plank';
+      var label = document.createElement('div'); label.className = 'bench-label';
+      label.textContent = team === 'untamed' ? '🟢 BENCH' : '🟠 BENCH';
+      side.appendChild(label);
+      for (var i = 0; i < 3; i++) {
+        var bp = document.createElement('div');
+        bp.className = 'bench-player team-' + team + ' bench-anim-' + i;
+        bp.appendChild(makePlayerFigure(team, SKIN[(ti * 3 + i * 2 + 1) % SKIN.length],
+                                        [4, 8, 15][i], 'bench'));
+        if (i === 2) { var towel = document.createElement('span'); towel.className = 'bench-towel'; towel.textContent = '🏳️'; bp.appendChild(towel); }
+        side.appendChild(bp);
+      }
+      side.appendChild(plank);
+      bench.appendChild(side);
+    });
+  }
   function renderCrowd() {
     bleachers.innerHTML = '';
-    var start = crowdPage * CROWD;
-    var set = allVideos.slice(start, start + CROWD);
-    if (!set.length) { crowdPage = 0; set = allVideos.slice(0, CROWD); }
+    var set = lineupVideos();
     set.forEach(function (v, i) {
+      var spot = SPOTS[i % SPOTS.length], team = spot[2];
       var p = document.createElement('button');
-      p.className = 'bleacher-person'; p.style.left=SPOTS[i%SPOTS.length][0]+'%'; p.style.top=SPOTS[i%SPOTS.length][1]+'%';
-      p.setAttribute('aria-label', 'Video: ' + v.title + '. Tap for preview, tap again to watch on the jumbotron.');
-      var face = document.createElement('span'); face.textContent = PEOPLE[(start + i) % PEOPLE.length];
+      p.className = 'bleacher-person team-' + team + (spot[0] < 40 ? ' edge-left' : spot[0] > 60 ? ' edge-right' : '');
+      p.style.left = spot[0] + '%'; p.style.top = spot[1] + '%';
+      p.style.setProperty('--depth', (0.60 + (spot[1] - 60) / 31 * 0.42).toFixed(2));
+      p.style.transitionDelay = ((i % 5) * 70) + 'ms';
+      p.dataset.team = team; p.dataset.videoId = v.id;
+      p.setAttribute('aria-label', (team === 'untamed' ? 'Untamed' : 'Ball Hard') +
+        ' player, video: ' + v.title + '. Tap for preview, tap again to watch on the jumbotron.');
+      var ROLES = ['dribbler','defender','shooter','cutter','post'];
+      var fig = makePlayerFigure(team, SKIN[(subOffset + i) % SKIN.length],
+                                 JERSEY_NO[i], ROLES[i % 5]);
       var bag = document.createElement('span'); bag.className = 'bag'; bag.textContent = '🎒';
       var bubble = document.createElement('span'); bubble.className = 'thought-bubble';
       var img = document.createElement('img'); img.src = v.thumb; img.alt = ''; img.loading = 'lazy';
@@ -308,35 +397,69 @@
       var d = document.createElement('small');
       d.textContent = (fmtDate(v.published) ? fmtDate(v.published) + ' · ' : '') + '▶ tap again: jumbotron';
       bubble.appendChild(img); bubble.appendChild(t); bubble.appendChild(d);
-      bubble.addEventListener('click',function(e){if(p.classList.contains('selected')){e.stopPropagation();openPlayer(v);}}); p.appendChild(face); p.appendChild(bag); p.appendChild(bubble);
+      bubble.addEventListener('click', function (e) {
+        if (p.classList.contains('selected')) { e.stopPropagation(); openPlayer(v); }
+      });
+      p.appendChild(fig); p.appendChild(bag); p.appendChild(bubble);
       p.addEventListener('click', function () {
+        if (subbing) return;
         if (p.classList.contains('selected')) { openPlayer(v); return; }
         bleachers.querySelectorAll('.selected').forEach(function (x) { x.classList.remove('selected'); });
         p.classList.add('selected');
       });
-      p.addEventListener('mouseenter',function(){bleachers.querySelectorAll('.selected').forEach(function(x){x.classList.remove('selected');});p.classList.add('selected');}); p.addEventListener('mouseleave',function(){p.classList.remove('selected');}); bleachers.appendChild(p);
+      p.addEventListener('mouseenter', function () {
+        if (subbing) return;
+        bleachers.querySelectorAll('.selected').forEach(function (x) { x.classList.remove('selected'); });
+        p.classList.add('selected');
+      });
+      p.addEventListener('mouseleave', function () { p.classList.remove('selected'); });
+      bleachers.appendChild(p);
     });
-    moreBtn.hidden = allVideos.length <= CROWD;
+    renderBench();
+    var canSub = allVideos.length > CROWD;
+    moreBtn.hidden = !canSub;
+    document.getElementById('autoRotate').hidden = !canSub;
   }
-  moreBtn.addEventListener('click', function () {
-    if (bleachers.classList.contains('leaving')) return;
-    bleachers.classList.add('leaving'); /* crowd grabs bags, walks out */
+  function substitute() {
+    if (subbing || allVideos.length <= CROWD) return;
+    subbing = true;
+    bleachers.querySelectorAll('.selected').forEach(function (x) { x.classList.remove('selected'); });
+    bleachers.classList.add('leaving'); /* both teams walk off to their sidelines */
+    arenaPage.classList.add('subbing'); /* bench stands, heads for the court */
+    arenaStatus.textContent = '🔄 Subbing — next videos checking in…';
     setTimeout(function () {
-      crowdPage = (crowdPage + 1) * CROWD >= allVideos.length ? 0 : crowdPage + 1;
+      subOffset = (subOffset + CROWD) % allVideos.length; /* full 10, 5 per team, wraps = loops all */
       bleachers.classList.remove('leaving');
       renderCrowd();
-      bleachers.classList.add('entering'); /* new crowd walks in */
-      setTimeout(function () { bleachers.classList.remove('entering'); }, 600);
-    }, 480);
-  });
+      bleachers.classList.add('entering'); /* new lineup walks on from both sidelines */
+      updateArenaStatus('🔥 New lineup in!');
+      setTimeout(function () { bleachers.classList.remove('entering'); arenaPage.classList.remove('subbing'); subbing = false; }, 750);
+    }, 700);
+  }
+  moreBtn.addEventListener('click', substitute);
+  var autoBtn = document.getElementById('autoRotate');
+  function setAutoSub(on) {
+    autoSub = on;
+    autoBtn.setAttribute('aria-pressed', String(on));
+    autoBtn.textContent = on ? '🔁 Auto-sub: ON' : '🔁 Auto-sub: OFF';
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    if (on) autoTimer = setInterval(function () {
+      /* only while arena is showing, no video playing, nobody mid-preview */
+      if (arenaPage.hidden || !document.getElementById('playerOverlay').hidden) return;
+      if (bleachers.querySelector('.selected')) return;
+      substitute();
+    }, 25000);
+    try { localStorage.setItem('ballHardAutoSub', on ? '1' : '0'); } catch (e) {}
+  }
+  autoBtn.addEventListener('click', function () { setAutoSub(!autoSub); });
+  try { if (localStorage.getItem('ballHardAutoSub') === '1') setAutoSub(true); } catch (e) {}
 
   function loadArena() {
     if (arenaLoaded) return;
     arenaLoaded = true;
     /* Baked-in fallback first: arena works on file:// / RSS-CORS failure. */
     if (catalog.videos && catalog.videos.length) {
-      allVideos = catalog.videos; crowdPage = 0; renderCrowd();
-      arenaStatus.textContent = '🏀 ' + allVideos.length + ' games — hover/tap a player, tap the cloud to watch.';
+      allVideos = catalog.videos; crowdPage = 0; subOffset = 0; renderCrowd(); updateArenaStatus('🏀 Tip-off!');
     }
     if (!cfg.YOUTUBE_CHANNEL_URL) return;
     resolveChannelId()
@@ -348,8 +471,7 @@
         var videos = parseFeed(xml);
         if (!videos.length) return;
         arenaPage.dataset.videoCount = String(videos.length);
-        allVideos = videos; crowdPage = 0; renderCrowd();
-        arenaStatus.textContent = '🔥 ' + videos.length + ' latest games — hover/tap a player, tap the cloud to watch.';
+        allVideos = videos; crowdPage = 0; subOffset = subOffset % videos.length; renderCrowd(); updateArenaStatus('🔥 Latest games!');
       })
       .catch(function () { /* fallback list already showing */ });
   }

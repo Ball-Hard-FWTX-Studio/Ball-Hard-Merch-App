@@ -107,9 +107,11 @@ window.BALL_HARD_CONFIG = {
   </div>
   <p id="arenaStatus" class="arena-status" role="status">Players got next — tap one 🏀</p>
   <div id="bleachers" class="bleachers" aria-live="polite"
-       aria-label="Bleachers — each person is a video. Tap a person for a preview, tap again to watch on the jumbotron."></div>
+       aria-label="5 versus 5 on court — each player is a video. Hover or tap a player for their memory cloud, tap again to watch on the jumbotron."></div>
+  <div id="bench" aria-hidden="true"></div>
   <div class="arena-actions">
-    <button id="moreVideos" class="big-btn" hidden>➡️ More videos — next run</button>
+    <button id="moreVideos" class="big-btn" hidden>🔄 Sub in next videos</button>
+    <button id="autoRotate" class="big-btn ghost" aria-pressed="false" hidden>🔁 Auto-sub: OFF</button>
     <a id="ytLink" class="big-btn ghost" href="https://www.youtube.com/@Ball_Hard"
        target="_blank" rel="noopener">▶️ Open the Ball Hard channel</a>
     <button class="big-btn ghost" id="arenaToStore">🛍️ Shop the merch store →</button>
