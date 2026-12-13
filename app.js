@@ -545,16 +545,28 @@
      trimmed to its bounding box so it fills the body like worn clothing.
      Printify images send CORS *, so canvas keying works on the live
      site; any failure falls back to a clean white product card. */
+  /* v18 departments (Printify catalog kinds) + presentation flow per kind:
+     clothes -> try-on person, jewelry/accessories -> glass case counter,
+     home/drinkware/other -> big preview. Only real catalog items sell;
+     empty departments show Coming Soon. */
   function catOf(p){var n=p.name.toLowerCase();
-    if(wearOf(p)==='big')return 'Home & More'; /* pillows etc: All Merch */
-    if(/beanie|hat|cap/.test(n))return 'Beanies & Hats';
-    if(/hoodie/.test(n))return 'Hoodies';
+    if(/necklace|bracelet|earring|ring|pendant|chain|anklet|jewel/.test(n))return 'Jewelry';
+    if(/watch|sunglasses|glasses|wallet|keychain|pin|patch|belt|scarf|tie|gloves|socks/.test(n))return 'Accessories';
+    if(/phone case|iphone|samsung case|laptop sleeve|airpods/.test(n))return 'Phone Cases';
+    if(/tote|backpack|duffel|handbag|bag/.test(n))return 'Bags';
+    if(/mug|tumbler|bottle|glassware|wine glass|flask|koozie|coaster/.test(n))return 'Drinkware';
+    if(/pillow|blanket|poster|canvas|tapestry|curtain|rug|towel|clock|lamp|candle|ornament|frame|sign|mat|plate|bowl|apron|notebook|journal|sticker|magnet|puzzle|calendar|flag|banner|decal/.test(n))return 'Home & Living';
+    if(/\bkids?\b|youth|toddler|baby|infant/.test(n))return 'Kids';
+    if(/\bpet\b|dog|cat bandana|pet bowl/.test(n))return 'Pets';
+    if(/beanie|hat|cap|headband/.test(n))return 'Beanies & Hats';
+    if(/hoodie|sweatshirt/.test(n))return 'Hoodies';
     if(/long sleeve/.test(n))return 'Long Sleeve';
     return 'Tees';}
-  function wearOf(p){var n=p.name.toLowerCase();
+  function wearOf(p){var c=catOf(p),n=p.name.toLowerCase();
+    if(c==='Jewelry'||c==='Accessories')return 'case';
     if(/beanie|hat|cap|headband/.test(n))return 'head';
-    if(/pillow|mug|poster|blanket|tote|bag|case|sticker|canvas|flag|towel|mouse|clock|lamp|ornament|puzzle|notebook|journal|bottle|tumbler|backpack|shoes|sneaker|socks|shorts|pants|jogger|legging|dress|skirt|swimsuit|bikini|underwear|boxer|apron|pet|dog|cat|phone|wallet|keychain|pin|patch|plush|toy|game|card|book|calendar|tapestry|curtain|rug|mat|coaster|plate|bowl|glass|candle|soap|perfume|watch|necklace|bracelet|earring|ring|sunglasses|glasses|umbrella|chair|table|mirror|frame|sign|banner|decal|magnet|patch/.test(n))return 'big';
-    return 'torso';}
+    if(c==='Tees'||c==='Hoodies'||c==='Long Sleeve'||c==='Kids')return 'torso';
+    return 'big';}
   var gtaMenu=document.getElementById('gtaMenu'),gtaList=document.getElementById('gtaList');
   var detail=document.getElementById('itemDetail'),curItems=[],curIdx=0;
   var tryOn=document.getElementById('tryOn'),tryImg=document.getElementById('gtaPreviewImg');
@@ -608,9 +620,12 @@
     document.getElementById('gtaPreviewPrice').textContent=p.price;
     var wear=wearOf(p);
     document.getElementById('tryOnNote').textContent=
+      wear==='case'?'💎 On the glass counter… tap item for details':
       wear==='head'?'🧢 On your head… tap item for details':
       wear==='big'?'✨ Big preview… tap item for details':
       '👤 Trying it on… tap item for details';
+    document.getElementById('jewelCase').hidden=wear!=='case';
+    var tag=document.getElementById('priceTag');tag.hidden=wear!=='case';tag.textContent='🏷️ '+p.price;
     tryOn.className='wear-'+wear;tryOn.hidden=false;
     var token=++previewToken;
     keyOut(p.image).then(function(src){
@@ -620,7 +635,7 @@
       tryOn.classList.remove('pop');void tryOn.offsetWidth; /* restart anim */
       tryOn.classList.add('pop');
     });}
-  function hideTryOn(){previewToken++;tryOn.hidden=true;tryOn.classList.remove('pop');}
+  function hideTryOn(){previewToken++;tryOn.hidden=true;tryOn.classList.remove('pop');document.getElementById('jewelCase').hidden=true;document.getElementById('priceTag').hidden=true;}
   function openDetail(p){detail.hidden=false;
     document.getElementById('detailImg').src=p.image;
     document.getElementById('detailName').textContent=p.name.trim();
@@ -638,10 +653,14 @@
       b.addEventListener('focus',function(){preview(i);});
       b.addEventListener('click',function(){preview(i);openDetail(p);});
       gtaList.appendChild(b);});
+    document.getElementById('gtaAdd').disabled=!curItems.length;
     if(curItems.length)preview(0);
+    else{hideTryOn();var e=document.createElement('div');e.className='gta-empty';
+      e.innerHTML='🚧 <b>Coming soon</b><br>No Ball Hard '+sec+' in the store yet — check back, new drops land here first! 🔥';
+      gtaList.appendChild(e);}
     /* pre-key the rest of the section so switching feels instant */
     curItems.forEach(function(p){keyOut(p.image);});}
-  Array.prototype.forEach.call(document.querySelectorAll('.shop-hot'),function(h){
+  Array.prototype.forEach.call(document.querySelectorAll('.shop-hot,.dept-btn'),function(h){
     h.addEventListener('click',function(){openSection(h.getAttribute('data-section'));});});
   document.getElementById('gtaClose').addEventListener('click',function(){gtaMenu.hidden=true;detail.hidden=true;hideTryOn();});
   document.getElementById('detailClose').addEventListener('click',function(){detail.hidden=true;});
