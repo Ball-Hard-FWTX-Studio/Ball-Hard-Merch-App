@@ -1354,3 +1354,11 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
  padding:14px 22px;border-radius:16px;text-align:center;max-width:90vw}
 .office-cut-skip{position:absolute;right:16px;bottom:14px;color:#fff;opacity:.75;font-weight:700}
 @media (prefers-reduced-motion:reduce){#officeCut .office-bg{animation:none}}
+
+/* ===== v52 mirrored street entrance: shop LEFT glass, arena RIGHT ===== */
+@media(orientation:landscape){
+ .hotspot-shop{left:2%;top:8%;width:57%;height:72%}
+ .hotspot-arena{left:79%;top:12%;width:20%;height:52%}
+ .entrance-bg{animation:bhWalkUp 7s ease both}
+ @keyframes bhWalkUp{from{transform:scale(1.14) translateY(2.5%)}to{transform:scale(1.01) translateY(0)}}
+}
