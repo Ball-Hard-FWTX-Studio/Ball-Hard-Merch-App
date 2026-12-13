@@ -132,7 +132,7 @@ window.BALL_HARD_CONFIG = {
   </div>
 </div>
 
-<!-- GTA-STYLE PRO SHOP v19: entrance-angle whole store, character back
+<!-- GTA-STYLE PRO SHOP v20: entrance-angle whole store, character back
      center-left, tap a section = camera zooms into that section close-up,
      back out to whole store. Menu card RIGHT, real product try-on. -->
 <section id="storeScene" hidden aria-label="Ball Hard Pro Shop">
@@ -146,12 +146,15 @@ window.BALL_HARD_CONFIG = {
   <button class="shop-hot" data-section="Long Sleeve" style="left:57.5%;top:39%;width:17.5%;height:34%" aria-label="Long sleeve and jackets rack"><span>🧥 LONG SLEEVE</span></button>
   <button class="shop-hot" data-section="__counter" style="left:74%;top:36%;width:26%;height:34%" aria-label="Checkout counter"><span>🧾 COUNTER — checkout</span></button>
   <button class="shop-hot" data-section="Jewelry" style="left:60%;top:58%;width:37%;height:41%" aria-label="Jewelry glass case"><span>💎 JEWELRY — walk up</span></button>
+  <button class="shop-hot" data-section="Home & Living" style="left:29%;top:56%;width:27%;height:34%" aria-label="Home and living tables"><span>🛋️ HOME — walk up</span></button>
+  <button class="shop-hot" data-section="Kids" style="left:0.5%;top:62%;width:26%;height:36%" aria-label="Kids and pets corner"><span>🧒 KIDS & PETS</span></button>
   </div>
   <button id="zoomOutBtn" class="big-btn" hidden>← Whole store</button>
   <!-- v16 TRY-ON: real product image (white bg keyed out in app.js) animates
        from the right-side menu onto the center character: torso for tops,
        head for beanies/hats, big floating preview for pillows/other items.
        Inside .shop-stage so % coords track the scene at every viewport. -->
+  <img id="sectionScene" alt="" hidden>
   <img id="jewelCase" src="assets/jewelry-case-scene.jpg" alt="" hidden>
   <div id="tryOn" hidden aria-hidden="true">
     <div class="tryon-glow"></div>
@@ -164,11 +167,12 @@ window.BALL_HARD_CONFIG = {
  <button class="big-btn ghost" id="shopGridBtn">▦ Grid view</button>
  <button class="big-btn" id="cartBtn">🛒 Cart (0)</button>
  <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Full store ↗</a></div>
- <nav id="deptRail" aria-label="Store departments"><button class="dept-btn" data-section="Tees">👕 Tees</button><button class="dept-btn" data-section="Hoodies">🔥 Hoodies</button><button class="dept-btn" data-section="Beanies & Hats">🧢 Beanies & Hats</button><button class="dept-btn" data-section="Long Sleeve">👔 Long Sleeve</button><button class="dept-btn" data-section="Jewelry">💎 Jewelry</button><button class="dept-btn" data-section="Accessories">⌚ Accessories</button><button class="dept-btn" data-section="Bags">🎒 Bags</button><button class="dept-btn" data-section="Phone Cases">📱 Phone Cases</button><button class="dept-btn" data-section="Drinkware">☕ Drinkware</button><button class="dept-btn" data-section="Home & Living">🛋️ Home & Living</button><button class="dept-btn" data-section="Kids">🧒 Kids</button><button class="dept-btn" data-section="Pets">🐾 Pets</button><button class="dept-btn" data-section="All Merch">🏀 All Merch</button></nav>
+ <nav id="deptRail" aria-label="Store departments"><button class="dept-btn" data-section="Tees">👕 Tees</button><button class="dept-btn" data-section="Hoodies">🔥 Hoodies</button><button class="dept-btn" data-section="Long Sleeve">👔 Long Sleeve</button><button class="dept-btn" data-section="Bottoms">🩳 Bottoms</button><button class="dept-btn" data-section="Shoes">👟 Shoes</button><button class="dept-btn" data-section="Jackets & Activewear">🧥 Jackets & Activewear</button><button class="dept-btn" data-section="Dresses & Swim">👗 Dresses & Swim</button><button class="dept-btn" data-section="Socks">🧦 Socks</button><button class="dept-btn" data-section="Beanies & Hats">🧢 Beanies & Hats</button><button class="dept-btn" data-section="Jewelry">💎 Jewelry</button><button class="dept-btn" data-section="Accessories">⌚ Accessories</button><button class="dept-btn" data-section="Keychains & Pins">🔑 Keychains & Pins</button><button class="dept-btn" data-section="Bags">🎒 Bags</button><button class="dept-btn" data-section="Phone Cases">📱 Phone Cases</button><button class="dept-btn" data-section="Drinkware">☕ Drinkware</button><button class="dept-btn" data-section="Home & Living">🛋️ Home & Living</button><button class="dept-btn" data-section="Stationery">📓 Stationery</button><button class="dept-btn" data-section="Kids">🧒 Kids</button><button class="dept-btn" data-section="Pets">🐾 Pets</button><button class="dept-btn" data-section="All Merch">🏀 All Merch</button></nav>
  <p class="shop-hint">🚶 Walk the store — tap a section to zoom in close 🎮</p>
  <div id="gtaMenu" hidden role="dialog" aria-label="Shop menu">
    <div class="gta-head"><img src="assets/flame-logo.png" alt=""><div><b>BALL HARD</b><small id="gtaSection">TEES</small></div><button id="gtaClose" aria-label="Close menu">✕</button></div>
    <div class="gta-body"><div id="gtaList" role="listbox" aria-label="Items"></div></div>
+   <div id="gtaItemInfo" aria-live="polite"></div>
    <div class="gta-foot">↑↓ / scroll to browse · tap = details</div>
    <button id="gtaAdd" class="cart-add-btn">🛒 Add selected to cart</button>
  </div>

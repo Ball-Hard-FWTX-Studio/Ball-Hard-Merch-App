@@ -549,23 +549,33 @@
      clothes -> try-on person, jewelry/accessories -> glass case counter,
      home/drinkware/other -> big preview. Only real catalog items sell;
      empty departments show Coming Soon. */
+  /* v20: ALL Printify catalog kinds categorized into departments.
+     Empty departments = Coming Soon (no fake items). */
   function catOf(p){var n=p.name.toLowerCase();
+    if(/\bkids?\b|youth|toddler|baby|infant|onesie/.test(n))return 'Kids';
+    if(/\bpet\b|dog|cat bandana|pet bowl|leash|collar/.test(n))return 'Pets';
     if(/necklace|bracelet|earring|ring|pendant|chain|anklet|jewel/.test(n))return 'Jewelry';
-    if(/watch|sunglasses|glasses|wallet|keychain|pin|patch|belt|scarf|tie|gloves|socks/.test(n))return 'Accessories';
-    if(/phone case|iphone|samsung case|laptop sleeve|airpods/.test(n))return 'Phone Cases';
-    if(/tote|backpack|duffel|handbag|bag/.test(n))return 'Bags';
+    if(/keychain|key ring|pin|patch|sticker pack/.test(n))return 'Keychains & Pins';
+    if(/watch|sunglasses|glasses|wallet|belt|scarf|tie|gloves/.test(n))return 'Accessories';
+    if(/phone case|iphone|samsung case|laptop sleeve|airpods|tech case/.test(n))return 'Phone Cases';
+    if(/tote|backpack|duffel|handbag|lunch bag|\bbag\b/.test(n))return 'Bags';
     if(/mug|tumbler|bottle|glassware|wine glass|flask|koozie|coaster/.test(n))return 'Drinkware';
-    if(/pillow|blanket|poster|canvas|tapestry|curtain|rug|towel|clock|lamp|candle|ornament|frame|sign|mat|plate|bowl|apron|notebook|journal|sticker|magnet|puzzle|calendar|flag|banner|decal/.test(n))return 'Home & Living';
-    if(/\bkids?\b|youth|toddler|baby|infant/.test(n))return 'Kids';
-    if(/\bpet\b|dog|cat bandana|pet bowl/.test(n))return 'Pets';
+    if(/notebook|journal|sticker|calendar|greeting card|planner/.test(n))return 'Stationery';
+    if(/pillow|blanket|bedding|poster|canvas|tapestry|curtain|rug|towel|clock|lamp|candle|ornament|frame|sign|mat|plate|bowl|apron|magnet|puzzle|flag|banner|decal|wall art/.test(n))return 'Home & Living';
+    if(/shoe|sneaker|boot|sandal|slide/.test(n))return 'Shoes';
+    if(/sock/.test(n))return 'Socks';
+    if(/shorts|jogger|legging|pants|trouser|skirt/.test(n))return 'Bottoms';
+    if(/dress|swim|bikini|one-piece/.test(n))return 'Dresses & Swim';
+    if(/jacket|coat|windbreaker|activewear|sports bra|tank|polo/.test(n))return 'Jackets & Activewear';
     if(/beanie|hat|cap|headband/.test(n))return 'Beanies & Hats';
     if(/hoodie|sweatshirt/.test(n))return 'Hoodies';
     if(/long sleeve/.test(n))return 'Long Sleeve';
     return 'Tees';}
+  function descOf(p){return 'Official Ball Hard '+catOf(p).toLowerCase()+' — printed to order on Printify. Pick size/color on the product page. Ball Hard or go home! 🔥';}
   function wearOf(p){var c=catOf(p),n=p.name.toLowerCase();
-    if(c==='Jewelry'||c==='Accessories')return 'case';
+    if(c==='Jewelry'||c==='Accessories'||c==='Keychains & Pins')return 'case';
     if(/beanie|hat|cap|headband/.test(n))return 'head';
-    if(c==='Tees'||c==='Hoodies'||c==='Long Sleeve'||c==='Kids')return 'torso';
+    if(['Tees','Hoodies','Long Sleeve','Kids','Bottoms','Shoes','Jackets & Activewear','Dresses & Swim','Socks'].indexOf(c)>-1)return 'torso';
     return 'big';}
   var gtaMenu=document.getElementById('gtaMenu'),gtaList=document.getElementById('gtaList');
   var detail=document.getElementById('itemDetail'),curItems=[],curIdx=0;
@@ -618,6 +628,7 @@
     Array.prototype.forEach.call(gtaList.children,function(el,j){el.classList.toggle('sel',j===i);});
     document.getElementById('gtaPreviewName').textContent=p.name.trim();
     document.getElementById('gtaPreviewPrice').textContent=p.price;
+    document.getElementById('gtaItemInfo').innerHTML='<b>'+p.price+'</b> · 🚚 Shipping calculated at Printify checkout<br><small>'+descOf(p)+'</small>';
     var wear=wearOf(p);
     document.getElementById('tryOnNote').textContent=
       wear==='case'?'💎 On the glass counter… tap item for details':
@@ -639,10 +650,15 @@
   function openDetail(p){detail.hidden=false;
     document.getElementById('detailImg').src=p.image;
     document.getElementById('detailName').textContent=p.name.trim();
-    document.getElementById('detailDesc').textContent='Official Ball Hard '+catOf(p).replace(/s$/,'').toLowerCase()+' — printed to order on Printify. Pick your size/color on the product page. Ball Hard or go home! 🔥';
+    document.getElementById('detailDesc').textContent=descOf(p);
     document.getElementById('detailPrice').textContent=p.price;
     document.getElementById('detailBuy').href=p.url;}
-  function openSection(sec){curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
+  var SECTION_SCENES={'Tees':'apparel','Hoodies':'apparel','Long Sleeve':'apparel','Bottoms':'apparel','Shoes':'apparel','Jackets & Activewear':'apparel','Dresses & Swim':'apparel','Socks':'apparel','Beanies & Hats':'accessories','Jewelry':'accessories','Accessories':'accessories','Keychains & Pins':'accessories','Bags':'home','Phone Cases':'home','Drinkware':'home','Home & Living':'home','Stationery':'home','Kids':'kids-pets','Pets':'kids-pets'};
+  function showSectionScene(sec){var img=document.getElementById('sectionScene'),g=SECTION_SCENES[sec];
+    if(!g){img.hidden=true;img.removeAttribute('src');return;}
+    img.src='assets/section-'+g+'-scene.jpg';img.alt=sec+' department close-up';
+    img.hidden=false;img.classList.remove('on');void img.offsetWidth;img.classList.add('on');}
+  function openSection(sec){showSectionScene(sec);curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
     document.getElementById('gtaSection').textContent=sec.toUpperCase()+(curItems.length?' · '+curItems.length+' items':'');
     gtaList.innerHTML='';detail.hidden=true;gtaMenu.hidden=false;
     curItems.forEach(function(p,i){var b=document.createElement('button');b.className='gta-item';b.setAttribute('role','option');
@@ -659,7 +675,7 @@
       /* Jewelry/Accessories: switch to the glass-case scene even while
          the department is still Coming Soon, so the click visibly
          takes you to the case. */
-      if(sec==='Jewelry'||sec==='Accessories')
+      if(sec==='Jewelry'||sec==='Accessories'||sec==='Keychains & Pins')
         document.getElementById('jewelCase').hidden=false;
       var e=document.createElement('div');e.className='gta-empty';
       e.innerHTML='🚧 <b>Coming soon</b><br>No Ball Hard '+sec+' in the store yet — check back, new drops land here first! 🔥';
@@ -677,19 +693,21 @@
     'Jewelry':[78,78,1.85],'Accessories':[78,78,1.85],
     'Bags':[66,56,1.9],'Phone Cases':[78,52,1.9],
     'Drinkware':[43,58,1.9],'Home & Living':[43,58,1.9],
-    'Kids':[14,34,1.9],'Pets':[14,34,1.9],'All Merch':[43,30,1.4]};
+    'Kids':[13,78,1.9],'Pets':[13,78,1.9],'Bottoms':[14,50,1.9],'Shoes':[14,50,1.9],'Jackets & Activewear':[66,56,1.9],'Dresses & Swim':[14,34,1.9],'Socks':[72,33,1.9],'Keychains & Pins':[78,78,1.85],'Stationery':[43,58,1.9],'All Merch':[43,30,1.4]};
   function zoomTo(sec){var z=ZOOM[sec]||[50,50,1.8];
     shopWorld.style.transformOrigin=z[0]+'% '+z[1]+'%';
     shopWorld.style.transform='scale('+z[2]+')';
     storeSceneEl.classList.add('zoomed');zoomOutBtn.hidden=false;}
-  function zoomOut(){shopWorld.style.transform='scale(1)';
+  function zoomOut(){var ss=document.getElementById('sectionScene');ss.hidden=true;ss.classList.remove('on');
+    shopWorld.style.transform='scale(1)';
     storeSceneEl.classList.remove('zoomed');zoomOutBtn.hidden=true;
     gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}
   zoomOutBtn.addEventListener('click',zoomOut);
   Array.prototype.forEach.call(document.querySelectorAll('.shop-hot,.dept-btn'),function(h){
     h.addEventListener('click',function(){var sec=h.getAttribute('data-section');
       if(sec==='__counter'){document.getElementById('cartBtn').click();return;}
-      zoomTo(sec);openSection(sec);});});
+      h.classList.add('picked'); /* highlight the section first */
+      setTimeout(function(){h.classList.remove('picked');zoomTo(sec);openSection(sec);},240);});});
   document.getElementById('gtaClose').addEventListener('click',zoomOut);
   document.getElementById('detailClose').addEventListener('click',function(){detail.hidden=true;});
   document.getElementById('shopGridBtn').addEventListener('click',showGrid);
