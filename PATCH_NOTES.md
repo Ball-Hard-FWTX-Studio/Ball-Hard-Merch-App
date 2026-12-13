@@ -1,3 +1,7 @@
+## v44.0.0 — Southside store music, loudness-balanced
+
+- First baked-in track: Southside (Prod. by Rambo), assets/music/southside.mp3. Original measured -4.91 LUFS / +5.2 dBTP (hot/clipping); two-pass loudnorm to -14.25 LUFS / -2.78 dBTP. Default background volume 25%, office volume knob + % readout persisted, explicit mute toggle persisted, playlist loops/next/prev. ?v=44.
+
 ## v43.0.0 — Derrick likeness + owner office
 - Regenerated GTA scenes: store-scene, membership-desk, arena-scene-a (Derrick flame tee/camo shorts/Jordans), managers-office (black suit, orange tie, logo pin, gold DERRICK OWNER plate). New assets/owner-derrick.jpg.
 - Persistent bhOwner record; owner email session role=owner; office cutscene owner-only, regular door-hold read-only owner wall, owner-editable note. ?v=43. Untamed KG same pattern next version.

@@ -1,5 +1,5 @@
 /* ============================================================
-   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v40)
+   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v44)
    ------------------------------------------------------------
    Drop MP3 files into the  assets/music/  folder, named:
      track-1.mp3, track-2.mp3, track-3.mp3 ... (your beats/songs)
@@ -10,15 +10,13 @@
    ============================================================ */
 window.BALL_HARD_MUSIC = {
   tracks: [
-    { src: 'assets/music/track-1.mp3', title: 'Track 1' },
-    { src: 'assets/music/track-2.mp3', title: 'Track 2' },
-    { src: 'assets/music/track-3.mp3', title: 'Track 3' },
-    { src: 'assets/music/track-4.mp3', title: 'Track 4' },
-    { src: 'assets/music/track-5.mp3', title: 'Track 5' },
-    { src: 'assets/music/track-6.mp3', title: 'Track 6' }
-    /* add more slots here, e.g.
-    ,{ src: 'assets/music/track-7.mp3', title: 'My Song Name' }
-    */
+    /* v44: Derrick's first baked-in track, loudness-balanced to -14 LUFS
+       (original measured -4.91 LUFS / +5.2 dBTP — way hot). Every future
+       track gets balanced to the same -14 LUFS so none blast louder. */
+    { src: 'assets/music/southside.mp3', title: 'Southside (Prod. by Rambo)' }
+    /* add more balanced tracks here, e.g.
+    ,{ src: 'assets/music/track-2.mp3', title: 'My Song Name' }
+    Playlist loops back to the first track; next/prev wrap around. */
   ],
   ad: 'assets/music/ad-1.mp3',  /* interlude ad (optional, silent if missing) */
   adEvery: 3                    /* play the ad after this many tracks */
@@ -1502,10 +1500,11 @@ window.BALL_HARD_MUSIC = {
   var MUSIC = window.BALL_HARD_MUSIC || { tracks: [], ad: '', adEvery: 3 };
   var prefs = lsGet('bhMusic') || {};
   var musicOn = prefs.on !== false;              /* default on, starts after first tap */
-  var volume = typeof prefs.vol === 'number' ? prefs.vol : 0.25;
-  var audio = new Audio(); audio.preload = 'auto'; audio.volume = volume;
+  var volume = typeof prefs.vol === 'number' ? Math.min(1, Math.max(0, prefs.vol)) : 0.25; /* v44: quiet background default 25% */
+  var muted = prefs.muted === true;
+  var audio = new Audio(); audio.preload = 'auto'; audio.volume = volume; audio.muted = muted; audio.loop = false; /* loop = playlist wraps to first track */
   var idx = 0, played = 0, failures = 0, started = false, playingAd = false, probing = false;
-  function savePrefs() { lsSet('bhMusic', { on: musicOn, vol: volume, hasTracks: !!prefs.hasTracks }); }
+  function savePrefs() { lsSet('bhMusic', { on: musicOn, vol: volume, muted: muted, hasTracks: !!prefs.hasTracks }); }
   function nowText(t) { $('musicNow').textContent = t; }
   function syncMusicUI() {
     $('musicToggle').textContent = musicOn ? '🔊' : '🔇';
@@ -1514,6 +1513,8 @@ window.BALL_HARD_MUSIC = {
     oo.textContent = musicOn ? '🔊 On' : '🔇 Off';
     oo.setAttribute('aria-pressed', String(musicOn));
     $('musicVol').value = volume;
+    var vp = $('musicVolPct'); if (vp) vp.textContent = Math.round(volume * 100) + '%';
+    var mb = $('musicMute'); if (mb) { mb.textContent = muted ? '🔇 Muted' : '🔊 Mute'; mb.setAttribute('aria-pressed', String(muted)); }
     $('musicPlay').textContent = (!audio.paused && started) ? '⏸️ Pause' : '▶️ Play';
   }
   function probe(src) { /* HEAD check so missing files are skipped gracefully */
@@ -1538,8 +1539,8 @@ window.BALL_HARD_MUSIC = {
     (function step() {
       if (i >= MUSIC.tracks.length) return done();
       probe(MUSIC.tracks[i].src).then(function (ok) {
-        if (!ok) return done();
-        found.push(MUSIC.tracks[i]); i++; step();
+        if (ok) found.push(MUSIC.tracks[i]);
+        i++; step(); /* v44: keep checking later slots, skip missing */
       });
     })();
     function done() {
@@ -1558,7 +1559,7 @@ window.BALL_HARD_MUSIC = {
   }
   function noTracks() {
     started = false;
-    nowText('No tracks yet — drop MP3s in assets/music/ (see README-MUSIC.md), then tap 🔊');
+    nowText('No tracks found — see README-MUSIC.md, then tap 🔊');
     syncMusicUI();
   }
   function onTrackFail() {
@@ -1619,13 +1620,19 @@ window.BALL_HARD_MUSIC = {
   $('musicMiniNext').addEventListener('click', function () { if (musicOn) nextTrack(true); });
   $('musicMiniPrev').addEventListener('click', function () { if (musicOn) prevTrack(); });
   $('musicVol').addEventListener('input', function () {
-    volume = parseFloat(this.value); audio.volume = volume; savePrefs();
+    volume = parseFloat(this.value); audio.volume = volume;
+    if (volume > 0 && muted) { muted = false; audio.muted = false; }
+    savePrefs(); syncMusicUI();
+  });
+  var muteBtn = $('musicMute');
+  if (muteBtn) muteBtn.addEventListener('click', function () {
+    muted = !muted; audio.muted = muted; savePrefs(); syncMusicUI();
   });
   /* autoplay only after the first tap/key anywhere */
   function firstGesture() {
     document.removeEventListener('pointerdown', firstGesture, true);
     document.removeEventListener('keydown', firstGesture, true);
-    if (musicOn && !started && prefs.hasTracks) playCurrent();
+    if (musicOn && !started && prefs.hasTracks !== false) playCurrent(); /* v44: Southside ships in-app, starts low after first tap */
   }
   document.addEventListener('pointerdown', firstGesture, true);
   document.addEventListener('keydown', firstGesture, true);

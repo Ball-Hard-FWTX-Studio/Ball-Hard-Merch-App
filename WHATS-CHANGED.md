@@ -1,3 +1,12 @@
+# What's Changed — Ball Hard Merch v44.0.0
+
+- 🎵 SOUTHSIDE IN THE STORE: first real track baked in — "Southside (Prod. by Rambo)" plays lightly in the background after your first tap anywhere (browsers require one tap before sound).
+- 🔊 LOUDNESS BALANCED: Derrick was right, the beat was hot — measured -4.91 LUFS with peaks at +5.2 dB (over the limit). Balanced down to -14.25 LUFS / -2.78 dB peaks, the same -14 target every future song gets, so no track blasts louder than another.
+- 🔉 QUIET BY DEFAULT: starts at 25% volume like music in a real store, not blasting out of anybody's phone.
+- 🎛️ VOLUME KNOB: Manager's office ⚙️ slider with % readout — turn it up/down to your liking, remembered on the device. Explicit Mute button too (also remembered); 🔊 bottom-left still turns music on/off, ⏮️/⏭️ skip, playlist loops back to the start.
+- Everything else kept (v43 Derrick likeness/owner, QR poster, fonts, login, themes, 62 items).
+- Honest flag: only one track so far, so next/prev/loop all come back to Southside until more songs are added (each new one gets balanced to -14 LUFS first).
+
 # What's Changed — Ball Hard Merch v43.0.0
 
 - 🔥 DERRICK LIKENESS: main dude is now Derrick (low cut, mustache/goatee) in his exact outfit — black flaming-basketball BALL HARD tee (gold + outline double text), silver/black/grey camo shorts, black Jordans with a little orange/white, socks barely showing — in the store, membership desk, and arena courtside scenes. GTA style, not photoreal.

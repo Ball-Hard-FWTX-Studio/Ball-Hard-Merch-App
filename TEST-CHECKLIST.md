@@ -1,3 +1,14 @@
+# Test Checklist — Ball Hard Merch v44.0.0
+
+- [ ] Open app, tap anywhere once: Southside starts playing LOW in the background (not blasting)
+- [ ] 🔊 bottom-left turns music off/on; ⏮️/⏭️ work (one track, so it restarts/loops Southside)
+- [ ] ⚙️ Manager's office: now-playing says Southside (Prod. by Rambo)
+- [ ] Volume knob slider moves volume up/down, % number follows; reload app — your volume is remembered
+- [ ] Mute button silences without losing your volume setting; unmute brings it back; reload remembers mute choice
+- [ ] Fresh device/cleared data: default volume is 25%
+- [ ] Let the song finish: it loops back and plays again (or ad slot if added later)
+- [ ] Regression: Derrick likeness, owner office, QR poster, fonts, login, themes, cart, 62 items still work
+
 # Test Checklist — Ball Hard Merch v43.0.0
 
 - [ ] Store: Derrick in flame tee + silver camo shorts facing you, fitting rooms/logo wall unchanged

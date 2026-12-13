@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=43">
+<link rel="stylesheet" href="app.css?v=44">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -400,19 +400,21 @@ window.BALL_HARD_CONFIG = {
         <label class="office-check"><input type="checkbox" id="officeTint"> Tint the store scene too</label>
       </section>
       <section><h3>🎵 Store music</h3>
-        <p id="musicNow">No tracks yet — drop MP3s in <code>assets/music/</code> (see README-MUSIC.md)</p>
+        <p id="musicNow">🎵 Southside (Prod. by Rambo) — plays low in the background after your first tap</p>
         <div class="office-row">
           <button id="musicPrev" class="big-btn ghost" aria-label="Previous track">⏮️</button>
           <button id="musicPlay" class="big-btn">▶️ Play</button>
           <button id="musicNext" class="big-btn ghost" aria-label="Next track">⏭️</button>
           <button id="musicOnOff" class="big-btn ghost" aria-pressed="true">🔊 On</button>
+          <button id="musicMute" class="big-btn ghost" aria-pressed="false">🔊 Mute</button>
         </div>
-        <label class="office-vol">Volume <input type="range" id="musicVol" min="0" max="1" step="0.01" value="0.25"></label>
+        <label class="office-vol">🔉 Volume knob <input type="range" id="musicVol" min="0" max="1" step="0.01" value="0.25" aria-label="Store music volume"> <span id="musicVolPct">25%</span></label>
+        <p class="paper-note light">Starts quiet (25%) like music in a real store. Turn it up or down — your setting is remembered.</p>
       </section>
       <section><h3>🔤 Menu font</h3>
         <button id="officeFont" class="big-btn ghost">Aa — tap for next font</button>
       </section>
-      <p class="paper-note light">Ball Hard Merch v43.0.0 · 62 products · 🔥🏀</p>
+      <p class="paper-note light">Ball Hard Merch v44.0.0 · 62 products · 🔥🏀</p>
     </div>
   </div>
 </div>
@@ -441,6 +443,6 @@ window.BALL_HARD_CONFIG = {
 </div>
 
 <script src="catalog.js"></script>
-<script src="app.js?v=43"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>
