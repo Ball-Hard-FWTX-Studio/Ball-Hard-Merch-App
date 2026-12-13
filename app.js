@@ -1,5 +1,5 @@
 /* ============================================================
-   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v47)
+   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v50)
    ------------------------------------------------------------
    Drop MP3 files into the  assets/music/  folder, named:
      track-1.mp3, track-2.mp3, track-3.mp3 ... (your beats/songs)
@@ -19,7 +19,13 @@ window.BALL_HARD_MUSIC = {
     /* v46: Swagged Up, balanced to -14 LUFS (original -18.32 LUFS / -3.68 dBTP — LOW, Derrick called it) */
     { src: 'assets/music/swagged-up.mp3', title: 'Swagged Up (Prod. by Rambo)' },
     /* v47: 4eva Doin' This, balanced to -14 LUFS (original -9.98 LUFS / +2.07 dBTP hot) */
-    { src: 'assets/music/4eva-doin-this.mp3', title: "4eva Doin' This (Prod. by Rambo)" }
+    { src: 'assets/music/4eva-doin-this.mp3', title: "4eva Doin' This (Prod. by Rambo)" },
+    /* v48: Ain't Done Yet, balanced to -14 LUFS (original -10.89 LUFS / +2.33 dBTP hot) */
+    { src: 'assets/music/aint-done-yet.mp3', title: "Ain't Done Yet (Prod. by Rambo)" },
+    /* v49: Big Bad Actor 2.0, balanced to -14 LUFS (original -21.52 LUFS / -2.95 dBTP — LOW) */
+    { src: 'assets/music/big-bad-actor.mp3', title: 'Big Bad Actor 2.0 (Prod. by Rambo)' },
+    /* v50: Blazed, balanced to -14 LUFS (original -13.92 LUFS / +0.62 dBTP clipping) */
+    { src: 'assets/music/blazed.mp3', title: 'Blazed (Prod. by Rambo)' }
     /* add more balanced tracks here, e.g.
     ,{ src: 'assets/music/track-2.mp3', title: 'My Song Name' }
     Playlist loops back to the first track; next/prev wrap around. */
