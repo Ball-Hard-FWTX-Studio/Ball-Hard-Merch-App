@@ -1,5 +1,12 @@
 # Patch Notes
 
+## v16.0.0 (2026-12-12)
+- TRY-ON UPGRADE: GTA menu card moved to the RIGHT side (slides in from the right, item list + prices as a card); character stays center; detail popup moved left so it never covers the menu.
+- REAL PRODUCT ON THE PERSON: switching items (hover/scroll/arrow keys) animates the actual Printify product image from the menu onto the character with a fade/slide/scale settle + cyan scan sweep + glow. Tops (tees/hoodies/long sleeve) land on the torso, beanies/hats land on the head, pillows/other non-wearable items show BIG as a floating preview. Name + price caption under the character.
+- BACKGROUND KEYING: product photo white background is removed in-browser (edge flood-fill canvas keying + fringe erosion + garment trim, cached + pre-keyed per section for instant switching), so the real garment reads as worn clothing, not a white card. Printify images allow CORS; any keying failure falls back to a clean white product card. Non-wearables auto-file under Home & More (shown in All Merch).
+- Sections/hotspots, detail popup (description/price/shipping/thanks/logo), Buy on Printify, grid fallback all kept. Try-on layer inside the exact 16:9 stage so it tracks the character at every viewport; prefers-reduced-motion respected.
+- Verified headless 1600x900 file:// with real Printify product images served locally: menu right edge (40px margin), tee keyed to transparent PNG on torso (272px wide, centered on character), item switch re-animates, beanie on head, injected pillow = big preview (496px), detail + Printify buy link work, zero page errors. Screenshots: store-v16-menu.png / store-v16-beanie.png / store-v16-big.png.
+
 ## v15.0.0 (2026-12-12)
 - GTA V-STYLE PRO SHOP: Merch Shop now opens inside a zoomed-out Ball Hard Pro Shop interior (generated scene, character from behind center like GTA, racks/sections around walls, Ball Hard logo signage, shoppers). Sections: Tees (left rack), Beanies & Hats (shelves), Hoodies (center racks), Long Sleeve (right rack), All Merch (logo wall). Hover/tap section = electric cyan glow + label.
 - PONSONBYS-STYLE MENU: top-left category menu, orange BALL HARD header with small flame logo in menu corner (not huge), category subheader, ★ item list with prices, white highlighted selected row. Scroll/hover/arrow-keys changes center try-on preview (selected item + name + price over the character). Tap item = detail popup: description, price, shipping (calculated at Printify checkout), thanks-for-support, small logo corner, Buy on Printify link.

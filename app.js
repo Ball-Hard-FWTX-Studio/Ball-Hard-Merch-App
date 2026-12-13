@@ -1,4 +1,4 @@
-// Ball Hard Merch v12.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
+// Ball Hard Merch v16.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
 // v2: Arena auto-pulls latest @Ball_Hard uploads via YouTube RSS (no API key).
 // v3: Animated arena splash (spinning ring loader, falling confetti,
 //     jumbotron/crowd shimmer) on initial load AND when entering the store.
@@ -536,19 +536,91 @@
   })();
 
 
-  /* ===== GTA-STYLE PRO SHOP v15 ===== */
+  /* ===== GTA-STYLE PRO SHOP v15, TRY-ON v16 =====
+     Menu card sits RIGHT; the character stands center. Switching items
+     animates the REAL Printify product image onto the person: tops land
+     on the torso, beanies/hats on the head, pillows/other items show
+     BIG. The product photo's white background is keyed out in-browser
+     (edge flood-fill, so a white shirt stays white) and the garment is
+     trimmed to its bounding box so it fills the body like worn clothing.
+     Printify images send CORS *, so canvas keying works on the live
+     site; any failure falls back to a clean white product card. */
   function catOf(p){var n=p.name.toLowerCase();
+    if(wearOf(p)==='big')return 'Home & More'; /* pillows etc: All Merch */
     if(/beanie|hat|cap/.test(n))return 'Beanies & Hats';
     if(/hoodie/.test(n))return 'Hoodies';
     if(/long sleeve/.test(n))return 'Long Sleeve';
     return 'Tees';}
+  function wearOf(p){var n=p.name.toLowerCase();
+    if(/beanie|hat|cap|headband/.test(n))return 'head';
+    if(/pillow|mug|poster|blanket|tote|bag|case|sticker|canvas|flag|towel|mouse|clock|lamp|ornament|puzzle|notebook|journal|bottle|tumbler|backpack|shoes|sneaker|socks|shorts|pants|jogger|legging|dress|skirt|swimsuit|bikini|underwear|boxer|apron|pet|dog|cat|phone|wallet|keychain|pin|patch|plush|toy|game|card|book|calendar|tapestry|curtain|rug|mat|coaster|plate|bowl|glass|candle|soap|perfume|watch|necklace|bracelet|earring|ring|sunglasses|glasses|umbrella|chair|table|mirror|frame|sign|banner|decal|magnet|patch/.test(n))return 'big';
+    return 'torso';}
   var gtaMenu=document.getElementById('gtaMenu'),gtaList=document.getElementById('gtaList');
   var detail=document.getElementById('itemDetail'),curItems=[],curIdx=0;
+  var tryOn=document.getElementById('tryOn'),tryImg=document.getElementById('gtaPreviewImg');
+  var keyCache={},previewToken=0;
+  function keyOut(url){ /* -> Promise<dataURL|null> transparent, trimmed */
+    if(keyCache[url])return keyCache[url];
+    keyCache[url]=new Promise(function(resolve){
+      var img=new Image();img.crossOrigin='anonymous';
+      img.onload=function(){try{
+        var S=512,sc=Math.min(1,S/Math.max(img.width,img.height));
+        var w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        var cx=cv.getContext('2d');cx.drawImage(img,0,0,w,h);
+        var d=cx.getImageData(0,0,w,h),px=d.data;
+        var isBg=function(o){return px[o]>236&&px[o+1]>236&&px[o+2]>236;};
+        /* flood-fill the connected near-white background from the edges */
+        var seen=new Uint8Array(w*h),stack=[];
+        function seed(x,y){var i=y*w+x;if(!seen[i]&&isBg(i*4)){seen[i]=1;stack.push(i);}}
+        for(var x=0;x<w;x++){seed(x,0);seed(x,h-1);}
+        for(var y=0;y<h;y++){seed(0,y);seed(w-1,y);}
+        while(stack.length){var i=stack.pop(),ix=i%w,iy=(i/w)|0;
+          if(ix>0)seed(ix-1,iy);if(ix<w-1)seed(ix+1,iy);
+          if(iy>0)seed(ix,iy-1);if(iy<h-1)seed(ix,iy+1);}
+        var minX=w,minY=h,maxX=-1,maxY=-1;
+        for(var j=0;j<w*h;j++){var o=j*4;
+          if(seen[j]){px[o+3]=0;continue;}
+          /* erode the light fringe where garment meets keyed background */
+          var m=Math.min(px[o],px[o+1],px[o+2]),jx0=j%w,jy0=(j/w)|0;
+          var edge=(jx0>0&&seen[j-1])||(jx0<w-1&&seen[j+1])||(jy0>0&&seen[j-w])||(jy0<h-1&&seen[j+w]);
+          if(edge&&m>185)px[o+3]=Math.round(px[o+3]*Math.max(0,(248-m))/63);
+          else if(m>236)px[o+3]=Math.round(255*(255-m)/19*0.35);
+          if(px[o+3]>12){var jx=j%w,jy=(j/w)|0;
+            if(jx<minX)minX=jx;if(jx>maxX)maxX=jx;if(jy<minY)minY=jy;if(jy>maxY)maxY=jy;}}
+        if(maxX<0){resolve(null);return;}
+        cx.putImageData(d,0,0);
+        var pad=4;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+        maxX=Math.min(w-1,maxX+pad);maxY=Math.min(h-1,maxY+pad);
+        var out=document.createElement('canvas');
+        out.width=maxX-minX+1;out.height=maxY-minY+1;
+        out.getContext('2d').drawImage(cv,minX,minY,out.width,out.height,0,0,out.width,out.height);
+        resolve(out.toDataURL('image/png'));
+      }catch(e){resolve(null);}};
+      img.onerror=function(){resolve(null);};
+      img.src=url;
+    });
+    return keyCache[url];
+  }
   function preview(i){curIdx=i;var p=curItems[i];if(!p)return;
     Array.prototype.forEach.call(gtaList.children,function(el,j){el.classList.toggle('sel',j===i);});
-    document.getElementById('gtaPreviewImg').src=p.image;
     document.getElementById('gtaPreviewName').textContent=p.name.trim();
-    document.getElementById('gtaPreviewPrice').textContent=p.price;}
+    document.getElementById('gtaPreviewPrice').textContent=p.price;
+    var wear=wearOf(p);
+    document.getElementById('tryOnNote').textContent=
+      wear==='head'?'🧢 On your head… tap item for details':
+      wear==='big'?'✨ Big preview… tap item for details':
+      '👤 Trying it on… tap item for details';
+    tryOn.className='wear-'+wear;tryOn.hidden=false;
+    var token=++previewToken;
+    keyOut(p.image).then(function(src){
+      if(token!==previewToken)return; /* user already switched items */
+      tryImg.classList.toggle('raw',!src);
+      tryImg.src=src||p.image;
+      tryOn.classList.remove('pop');void tryOn.offsetWidth; /* restart anim */
+      tryOn.classList.add('pop');
+    });}
+  function hideTryOn(){previewToken++;tryOn.hidden=true;tryOn.classList.remove('pop');}
   function openDetail(p){detail.hidden=false;
     document.getElementById('detailImg').src=p.image;
     document.getElementById('detailName').textContent=p.name.trim();
@@ -566,10 +638,12 @@
       b.addEventListener('focus',function(){preview(i);});
       b.addEventListener('click',function(){preview(i);openDetail(p);});
       gtaList.appendChild(b);});
-    if(curItems.length)preview(0);}
+    if(curItems.length)preview(0);
+    /* pre-key the rest of the section so switching feels instant */
+    curItems.forEach(function(p){keyOut(p.image);});}
   Array.prototype.forEach.call(document.querySelectorAll('.shop-hot'),function(h){
     h.addEventListener('click',function(){openSection(h.getAttribute('data-section'));});});
-  document.getElementById('gtaClose').addEventListener('click',function(){gtaMenu.hidden=true;detail.hidden=true;});
+  document.getElementById('gtaClose').addEventListener('click',function(){gtaMenu.hidden=true;detail.hidden=true;hideTryOn();});
   document.getElementById('detailClose').addEventListener('click',function(){detail.hidden=true;});
   document.getElementById('shopGridBtn').addEventListener('click',showGrid);
   var g2s=document.getElementById('gridToShop');if(g2s)g2s.addEventListener('click',showShop);
@@ -579,6 +653,6 @@
     if(e.key==='ArrowDown'){e.preventDefault();preview(Math.min(curItems.length-1,curIdx+1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
     if(e.key==='ArrowUp'){e.preventDefault();preview(Math.max(0,curIdx-1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
     if(e.key==='Enter'&&curItems[curIdx])openDetail(curItems[curIdx]);
-    if(e.key==='Escape'){gtaMenu.hidden=true;detail.hidden=true;}});
+    if(e.key==='Escape'){gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}});
 
 })();

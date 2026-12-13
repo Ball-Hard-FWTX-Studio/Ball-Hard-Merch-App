@@ -714,3 +714,67 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 .gta-foot{background:rgba(0,0,0,.72)}
 @media(max-width:640px){.gta-preview{left:auto;right:2%;transform:none;width:42vw;bottom:12%}.gta-preview img{max-height:30vh}}
 .gta-preview img{height:36vh;min-height:180px;width:100%}
+
+/* ===== v16 TRY-ON UPGRADE: menu card RIGHT, character center ===== */
+/* Ponsonbys card moves to the right side; slides in from the right edge. */
+#gtaMenu{left:auto;right:2.5%;top:8%;animation:gtaMenuIn .32s cubic-bezier(.2,.9,.25,1)}
+@keyframes gtaMenuIn{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+/* Detail popup moves left so it never covers the right-side menu card. */
+#itemDetail{right:auto;left:2.5%}
+/* Try-on layer lives inside the 16:9 stage: % coords = scene coords.
+   Character stands center (x~44.6%), head ~53-61%, torso ~61-86%. */
+#tryOn{position:absolute;inset:0;z-index:6;pointer-events:none}
+#tryOn[hidden]{display:none}
+#gtaPreviewImg{position:absolute;left:44.6%;top:59.5%;width:17%;height:auto;max-height:34%;
+  object-fit:contain;transform:translateX(-50%);transform-origin:50% 18%;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+#tryOn.wear-head #gtaPreviewImg{top:52.6%;width:6.9%;max-height:11.5%}
+#tryOn.wear-big #gtaPreviewImg{left:29%;top:47%;width:31%;max-height:52%;transform:translate(-50%,-50%)}
+#tryOn.wear-big .tryon-glow{left:29%;top:47%;width:36%;padding-top:36%}
+.tryon-glow{position:absolute;left:44.6%;top:72%;width:23%;padding-top:23%;border-radius:50%;
+  transform:translate(-50%,-50%);opacity:0;
+  background:radial-gradient(circle,rgba(77,208,225,.34) 0%,rgba(245,124,0,.20) 46%,transparent 68%)}
+#tryOn.pop .tryon-glow{animation:tryGlow .65s ease-out}
+@keyframes tryGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
+  35%{opacity:1}100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}}
+/* Item flies in from the menu (right), scales/fades onto the body, settles. */
+#tryOn.pop #gtaPreviewImg{animation:tryOnIn .52s cubic-bezier(.18,.89,.32,1.18)}
+#tryOn.wear-big.pop #gtaPreviewImg{animation-name:tryBigIn}
+@keyframes tryOnIn{0%{opacity:0;transform:translate(120%,-14%) scale(.38) rotate(5deg)}
+  55%{opacity:1;transform:translateX(-54%) scale(1.07) rotate(-1.5deg)}
+  78%{transform:translateX(-49%) scale(.985)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes tryBigIn{0%{opacity:0;transform:translate(46%,-58%) scale(.4) rotate(4deg)}
+  60%{opacity:1;transform:translate(-52%,-50%) scale(1.05)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* GTA scan sweep down the item as it lands ("digital form" scan). */
+.tryon-scan{position:absolute;left:44.6%;top:59.5%;width:18.5%;height:2px;opacity:0;
+  transform:translateX(-50%);background:linear-gradient(90deg,transparent,#4dd0e1,#fff,#4dd0e1,transparent);
+  box-shadow:0 0 14px #4dd0e1,0 0 34px rgba(77,208,225,.7)}
+#tryOn.wear-head .tryon-scan{top:51.5%;width:9.5%}
+#tryOn.wear-big .tryon-scan{left:29%;top:24%;width:33%}
+#tryOn.pop .tryon-scan{animation:tryScan .52s ease-out}
+#tryOn.wear-big.pop .tryon-scan{animation-name:tryScanBig}
+@keyframes tryScan{0%{opacity:0;margin-top:0}18%{opacity:1}100%{opacity:0;margin-top:24%}}
+@keyframes tryScanBig{0%{opacity:0;margin-top:0}18%{opacity:1}100%{opacity:0;margin-top:46%}}
+/* Fallback if background keying is unavailable: clean white product card. */
+#gtaPreviewImg.raw{background:#fff;border-radius:12px;border:2px solid rgba(255,255,255,.85);padding:4px}
+.tryon-caption{position:absolute;left:44.6%;bottom:1.6%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;max-width:62%;white-space:nowrap;
+  background:rgba(0,0,0,.74);border:1px solid rgba(245,124,0,.75);border-radius:8px;padding:5px 12px}
+.tryon-caption b{color:#fff;font-size:clamp(11px,1.5vw,16px);overflow:hidden;text-overflow:ellipsis}
+.tryon-caption span{color:#ffd54f;font-weight:900;font-size:clamp(12px,1.7vw,19px)}
+.tryon-caption small{color:#ffe0b2;font-size:clamp(10px,1.2vw,13px)}
+@media(max-width:640px){
+  #gtaMenu{right:2%;top:7%;width:min(300px,57vw)}
+  .gta-item{font-size:12.5px;padding:8px 9px}
+  .gta-head b{font-size:19px;letter-spacing:2px}
+  #gtaList{max-height:52vh}
+  #itemDetail{left:2%;width:min(360px,72vw)}
+  .tryon-caption{max-width:56%;bottom:1%}
+  .tryon-caption small{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #gtaMenu,#tryOn.pop #gtaPreviewImg,#tryOn.pop .tryon-glow,#tryOn.pop .tryon-scan{animation:none}
+  .tryon-glow{opacity:.5}
+}
+#storeScene:has(#tryOn:not([hidden])) .shop-hint{display:none}
