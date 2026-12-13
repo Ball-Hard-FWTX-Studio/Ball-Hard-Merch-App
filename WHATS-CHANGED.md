@@ -1,3 +1,9 @@
+# What's Changed — Ball Hard Merch v42.0.0
+
+- 📷 QR POSTER CORNER: little poster on the tees wall (left side of the store) — tap it and the camera zooms into the corner: big taped-up QR poster you can actually scan with your phone, rolled posters in a bin beside it, and smaller posters to flip through (YouTube QR / Store QR / logo poster — tap one to hang it up big). ✕ or tap outside to step back to the whole store.
+- 🔍 Derrick's flaming-basketball QR decoded: it leads to **youtube.com/@ball_hard** (his YouTube). The original file's code was black-on-transparent (invisible on black) with diamond dots, so the poster uses a cleaned-up square-module version of the exact same code with the flame logo small in the center — scan-tested, same destination. Original kept safe in the logo pack (`ball-hard-qr-original.png`), plus clean YouTube + store QRs in the pack too.
+- Everything else kept (v41 fonts/logo, login, music, office, themes, 62 items).
+
 # What's Changed — Ball Hard Merch v41.0.0
 
 - Sidebar list header: small logo next to X/Aa removed; logo now sits left of BALL HARD in the title.

@@ -1,3 +1,13 @@
+# Test Checklist — Ball Hard Merch v42.0.0
+
+- [ ] Store scene: small QR poster visible on left tees wall, hover shows "📷 QR POSTER — scan me" with shaped orange outline
+- [ ] Tap poster: camera zooms to corner, big QR poster opens taped-up with rolled posters beside it, store still behind
+- [ ] Scan big QR with phone camera: opens youtube.com/@ball_hard
+- [ ] Tap "Store QR" small poster: big poster swaps, scanning opens the merch store site
+- [ ] Tap "Logo poster": logo hangs big; tap back to YouTube QR
+- [ ] ✕ / tap outside / Esc: back to whole store, sections still work after
+- [ ] Regression: sections, fitting rooms, cart, login desk, music toggle, office, themes still work
+
 # Test Checklist — Ball Hard Merch v41.0.0
 
 - [ ] Open store list: logo beside title word (left of BALL HARD), no logo next to X

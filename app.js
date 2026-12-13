@@ -740,7 +740,7 @@ window.BALL_HARD_MUSIC = {
     'Jewelry':[83,86,1.85],'Accessories':[83,86,1.85],
     'Bags':[50,76,1.9],'Phone Cases':[50,76,1.9],
     'Drinkware':[50,76,1.9],'Home & Living':[50,76,1.9],
-    'Kids':[9,76,1.9],'Pets':[9,76,1.9],'Bottoms':[35,57,1.9],'Shoes':[35,57,1.9],'Jackets & Activewear':[47,58,1.9],'Dresses & Swim':[14,42,1.9],'Socks':[80,40,1.9],'Keychains & Pins':[83,86,1.85],'Stationery':[50,76,1.9],'All Merch':[39,22,1.4]};
+    'Kids':[9,76,1.9],'Pets':[9,76,1.9],'__posters':[6,45,2.3],'Bottoms':[35,57,1.9],'Shoes':[35,57,1.9],'Jackets & Activewear':[47,58,1.9],'Dresses & Swim':[14,42,1.9],'Socks':[80,40,1.9],'Keychains & Pins':[83,86,1.85],'Stationery':[50,76,1.9],'All Merch':[39,22,1.4]};
   var walkTimer=null;
   function zoomTo(sec){var z=ZOOM[sec]||[50,50,1.8];
     /* v21 walk-in: pan/zoom the camera toward the section, section
@@ -758,6 +758,7 @@ window.BALL_HARD_MUSIC = {
     setTimeout(function(){if(token===secToken){ss.hidden=true;ss.classList.remove('leaving');}},480);
     shopWorld.style.transform='scale(1)';
     storeSceneEl.classList.remove('zoomed','walking');zoomOutBtn.hidden=true;
+    var pc=document.getElementById('posterCorner');if(pc)pc.hidden=true;
     gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}
   zoomOutBtn.addEventListener('click',zoomOut);
   Array.prototype.forEach.call(document.querySelectorAll('.shop-hot,.dept-btn'),function(h){
@@ -765,7 +766,10 @@ window.BALL_HARD_MUSIC = {
       if(sec==='__counter'){document.getElementById('cartBtn').click();return;}
       h.classList.add('picked'); /* highlight the section first */
       setTimeout(function(){h.classList.remove('picked');
-        if(sec==='__fitting'){ /* fitting rooms: zoom to the stalls, try-on menu opens */
+        if(sec==='__posters'){ /* v42 poster corner: zoom to the corner, big QR poster opens */
+          zoomTo('__posters');gtaMenu.hidden=true;detail.hidden=true;hideTryOn();
+          setTimeout(function(){document.getElementById('posterCorner').hidden=false;},420);}
+        else if(sec==='__fitting'){ /* fitting rooms: zoom to the stalls, try-on menu opens */
           zoomTo('__fitting');openSection('All Merch');
           document.getElementById('gtaSection').textContent='🚪 FITTING ROOMS · TRY IT ON';}
         else{zoomTo(sec);openSection(sec);}},240);});});
@@ -1154,6 +1158,7 @@ window.BALL_HARD_MUSIC = {
   'Jewelry':'3,34 40,10 97,18 96,82 55,99 8,90',
   'Home & Living':'4,22 45,6 96,16 93,80 60,98 10,92',
   'Kids':'6,10 60,3 95,26 90,96 25,100 3,70',
+  '__posters':'10,4 88,2 97,30 92,94 48,100 8,92 3,34',
   'Home':'4,22 45,6 96,16 93,80 60,98 10,92',
   'Jackets & Activewear':'3,55 30,30 72,22 98,45 95,95 40,100 5,88'
  };
@@ -1587,4 +1592,30 @@ window.BALL_HARD_MUSIC = {
   document.addEventListener('keydown', firstGesture, true);
 
   refreshAccountUI(); syncMusicUI(); syncThemeUI();
+})();
+
+/* ===== v42 QR poster corner: flip smaller posters up big ===== */
+(function(){
+ var POSTERS={
+  youtube:{img:'assets/qr-youtube.png',title:'📷 SCAN ME — @Ball_Hard on YouTube',sub:'Point your phone camera at the code'},
+  store:{img:'assets/qr-store.png',title:'📷 SCAN ME — Ball Hard Merch Store',sub:'Point your phone camera at the code'},
+  logo:{img:'assets/logo.png',title:'🔥 BALL HARD',sub:'Ball Hard or go home'}
+ };
+ var corner=document.getElementById('posterCorner');if(!corner)return;
+ var big=document.getElementById('posterBigImg'),
+     title=document.getElementById('posterBigTitle'),
+     sub=document.getElementById('posterBigSub');
+ corner.querySelectorAll('.poster-thumb').forEach(function(t){
+  t.addEventListener('click',function(){
+   var p=POSTERS[t.dataset.poster];if(!p)return;
+   big.src=p.img;title.textContent=p.title;sub.textContent=p.sub;
+   corner.querySelectorAll('.poster-thumb').forEach(function(x){x.classList.toggle('on',x===t)});
+  });
+ });
+ function closeCorner(){corner.hidden=true;
+  var z=document.getElementById('zoomOutBtn');if(z&&!z.hidden)z.click();}
+ document.getElementById('posterClose').addEventListener('click',closeCorner);
+ corner.querySelector('.poster-shade').addEventListener('click',closeCorner);
+ document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&!corner.hidden)closeCorner();});
 })();

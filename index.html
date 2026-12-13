@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=41">
+<link rel="stylesheet" href="app.css?v=42">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -156,6 +156,30 @@ window.BALL_HARD_CONFIG = {
   <button class="shop-hot" data-section="Jewelry" style="left:66%;top:76%;width:34%;height:24%" aria-label="Jewelry glass case"><span>💎 JEWELRY — walk up</span></button>
   <button class="shop-hot" data-section="Home & Living" style="left:34%;top:61%;width:32%;height:33%" aria-label="Home and living tables"><span>🛋️ HOME — walk up</span></button>
   <button class="shop-hot" data-section="Kids" style="left:0%;top:56%;width:18%;height:44%" aria-label="Kids and pets corner"><span>🧒 KIDS & PETS</span></button>
+  <button class="shop-hot poster-hot" data-section="__posters" style="left:0.4%;top:34%;width:8.5%;height:21%" aria-label="Poster corner — scan the Ball Hard QR poster"><span>📷 QR POSTER — scan me</span><img class="poster-hot-img" src="assets/qr-youtube.png" alt="" aria-hidden="true"></button>
+  </div>
+  <!-- v42 QR POSTER CORNER: zoom into the little corner by the tees wall —
+       big scannable QR poster, rolled posters in a bin beside it, smaller
+       posters to flip through. Store stays visible behind (immersive). -->
+  <div id="posterCorner" hidden role="dialog" aria-label="Ball Hard poster corner">
+    <div class="poster-shade"></div>
+    <div class="poster-wall">
+      <button id="posterClose" aria-label="Back to the whole store">✕</button>
+      <div class="poster-main">
+        <div class="poster-tape tape-l"></div><div class="poster-tape tape-r"></div>
+        <img id="posterBigImg" src="assets/qr-youtube.png" alt="Ball Hard QR code poster — point your phone camera at it">
+        <b id="posterBigTitle">📷 SCAN ME — @Ball_Hard on YouTube</b>
+        <small id="posterBigSub">Point your phone camera at the code</small>
+      </div>
+      <div class="poster-side">
+        <div class="poster-rolls" aria-hidden="true"><i></i><i></i><i></i><i></i><span>ROLLED POSTERS</span></div>
+        <div class="poster-thumbs" role="listbox" aria-label="Smaller posters — tap to hang one up big">
+          <button class="poster-thumb on" data-poster="youtube"><img src="assets/qr-youtube.png" alt=""><small>YouTube QR</small></button>
+          <button class="poster-thumb" data-poster="store"><img src="assets/qr-store.png" alt=""><small>Store QR</small></button>
+          <button class="poster-thumb" data-poster="logo"><img src="assets/logo.png" alt=""><small>Logo poster</small></button>
+        </div>
+      </div>
+    </div>
   </div>
   <!-- v16 TRY-ON: real product image (white bg keyed out in app.js) animates
        from the right-side menu onto the center character: torso for tops,
@@ -399,6 +423,6 @@ window.BALL_HARD_CONFIG = {
 </div>
 
 <script src="catalog.js"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=42"></script>
 </body>
 </html>
