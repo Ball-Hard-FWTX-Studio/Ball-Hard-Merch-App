@@ -1,5 +1,8 @@
 # Patch Notes
 
+## v8.0.0 (2026-12-12)
+- Arena art redo per Derrick markup: new arena interior — jumbotron shows Ball Hard logo, center-court Ball Hard logo, top flags alternating Ball Hard logo flag / basketball, crowd waving Ball Hard logo flags, courtside banners right=Ball Hard orange, left=Untamed blue lion (KG shoutout), crowd mainly African American in many brown shades + other races scattered. Removed THE ARENA/BALL HARD GYM title + icon overlay from arena top. Players=videos thought clouds unchanged.
+
 ## v7.0.0 (2026-12-12)
 - Splash minimum display +3 seconds (initial 5.1s, store entry 4.8s, hard cap ~6.5s) so the animation reads longer, per Derrick.
 
