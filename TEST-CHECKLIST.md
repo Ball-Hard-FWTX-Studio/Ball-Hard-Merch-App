@@ -1,9 +1,17 @@
-# Test Checklist — v39.0.0
+# Test Checklist — v40.0.0
 
-- [ ] Fitting Rooms sign on back wall, NO black oval plaque
-- [ ] Hover sections: shaped outline traces object, theme color, NO square/blue box; click still opens section
-- [ ] 🎨 theme button: switch Blue/Christmas/Halloween/Gold/back; whole app changes; reload remembers pick
-- [ ] Scene tint toggle on/off works
-- [ ] Fitting rooms try-on opens, all items listed
-- [ ] Sections picker, grid, cart, checkout form + address autocomplete still work
-- [ ] Scrollbar + tooltips themed, buttons pop on hover
+- [ ] Fresh visit: entrance → Merch Shop → splash → MEMBERSHIP DESK appears (main dude, paper form on desk)
+- [ ] Sign up with name/email/password → member card flips in with YOUR name + keychain rips out → Enter the store
+- [ ] Store header chip shows 👤 your name; cart/checkout name+email prefilled
+- [ ] Reload + re-enter store: desk does NOT show again (remembered)
+- [ ] ⚙️ gear (bottom-right) opens MANAGER'S OFFICE scene; Log out → desk returns; Log in with same password → card handed back → walking-in look-around → store; wrong password shows friendly error
+- [ ] Sign up: mismatched confirm password is caught; 👁️ eye shows/hides BOTH password boxes (and on log in)
+- [ ] Forgot password? → confirm email + new password twice → card handed back + walk-in; old password no longer works, new one does
+- [ ] Continue as Guest from desk → straight into store, header shows 👤 Guest, shopping works
+- [ ] Tap 👤 Guest chip → desk reopens; ✕ closes it
+- [ ] Office: theme colors switch whole app (and 🎨 button stays in sync), scene tint toggle, Aa font cycles
+- [ ] 🔊 music toggle bottom-left: with no MP3s added, no errors, office says "No tracks yet"
+- [ ] Drop track-1.mp3 (+ad-1.mp3) into assets/music/, reload, tap once → music plays low; ⏭️/⏮️ skip; volume slider works; ad plays after 3 tracks
+- [ ] Logo wordmark/badge visible on store walls, clicks pass through to sections
+- [ ] 62 products, sections picker, fitting rooms try-on, grid, cart, checkout + autocomplete still work
+- [ ] Hover shapes/theme/scrollbars/tooltips still themed, no square boxes

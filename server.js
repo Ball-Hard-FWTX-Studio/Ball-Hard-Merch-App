@@ -86,7 +86,7 @@ const MOCK_PRODUCTS=[
  {id:'mock2',name:'Mock Fleece Hoodie',dept:catOf('Mock Fleece Hoodie'),price:'$37.58',priceCents:3758,url:STORE_URL,image:'',desc:'Mock',variants:[{id:2,title:'L',price:'$37.58',priceCents:3758}]},
  {id:'mock3',name:'Mock Heavy Cotton Tee',dept:catOf('Mock Heavy Cotton Tee'),price:'$20.51',priceCents:2051,url:STORE_URL,image:'',desc:'Mock',variants:[{id:3,title:'M',price:'$20.51',priceCents:2051}]}];
 function send(res,code,obj){const b=JSON.stringify(obj);res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(b)}
-const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.md':'text/plain'};
+const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.md':'text/plain','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
 
 /* ===== Seamless in-app checkout: Stripe collects payment in-app,
    Printify fulfills via API behind the scenes. SAFETY GATE:

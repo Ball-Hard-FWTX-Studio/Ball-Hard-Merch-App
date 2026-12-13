@@ -1,4 +1,30 @@
-// Ball Hard Merch v23.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
+/* ============================================================
+   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v40)
+   ------------------------------------------------------------
+   Drop MP3 files into the  assets/music/  folder, named:
+     track-1.mp3, track-2.mp3, track-3.mp3 ... (your beats/songs)
+     ad-1.mp3  = short store ad, plays after every 3 tracks
+   Missing files are skipped silently — no errors, no broken app.
+   Rename titles below, add/remove slots freely. Full guide:
+   README-MUSIC.md in the app folder.
+   ============================================================ */
+window.BALL_HARD_MUSIC = {
+  tracks: [
+    { src: 'assets/music/track-1.mp3', title: 'Track 1' },
+    { src: 'assets/music/track-2.mp3', title: 'Track 2' },
+    { src: 'assets/music/track-3.mp3', title: 'Track 3' },
+    { src: 'assets/music/track-4.mp3', title: 'Track 4' },
+    { src: 'assets/music/track-5.mp3', title: 'Track 5' },
+    { src: 'assets/music/track-6.mp3', title: 'Track 6' }
+    /* add more slots here, e.g.
+    ,{ src: 'assets/music/track-7.mp3', title: 'My Song Name' }
+    */
+  ],
+  ad: 'assets/music/ad-1.mp3',  /* interlude ad (optional, silent if missing) */
+  adEvery: 3                    /* play the ad after this many tracks */
+};
+
+// Ball Hard Merch v40.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
 // v2: Arena auto-pulls latest @Ball_Hard uploads via YouTube RSS (no API key).
 // v3: Animated arena splash (spinning ring loader, falling confetti,
 //     jumbotron/crowd shimmer) on initial load AND when entering the store.
@@ -179,7 +205,9 @@
     var node = splashClone.cloneNode(true);
     document.body.appendChild(node);
     showStore();
-    runSplash(node, 4800);
+    runSplash(node, 4800, function () {
+      if (window.__bhMaybeDesk) window.__bhMaybeDesk();
+    });
   }
 
   function showCenter() {
@@ -1158,4 +1186,399 @@
  var saved='default',tint=true;
  try{saved=localStorage.getItem(KEY)||'default';tint=localStorage.getItem(TKEY)!=='off'}catch(e){}
  apply(saved,tint);
+})();
+
+/* ===== v40: MEMBERSHIP DESK + MANAGER'S OFFICE + STORE MUSIC =====
+   Account lives in localStorage on THIS device only. Password is
+   stored as a salted SHA-256 hash (simple-hash fallback) — never
+   plaintext, never sent anywhere. Guest is always one tap away;
+   shopping is never blocked. */
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ---------- account ---------- */
+  var desk = $('memberDesk'), paper = $('paperForm'), cardWrap = $('memberCardWrap');
+  var mode = 'signup'; /* or 'login' */
+  function session() { return lsGet('bhSession'); }
+  function account() { return lsGet('bhMember'); }
+  function hashPass(pass, salt) {
+    var s = salt + '::' + pass;
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('');
+      }).catch(function () { return simpleHash(s); });
+    }
+    return Promise.resolve(simpleHash(s));
+  }
+  function simpleHash(s) { /* fallback only (file:// / old browsers) */
+    var h1 = 5381, h2 = 52711;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      h1 = ((h1 << 5) + h1 + c) >>> 0; h2 = ((h2 << 5) + h2 ^ c) >>> 0;
+    }
+    return 's' + h1.toString(16) + h2.toString(16);
+  }
+  function refreshAccountUI() {
+    var s = session(), chip = $('memberChip'), acc = $('officeAccount');
+    if (s && s.mode === 'member') {
+      chip.textContent = '👤 ' + s.name;
+      acc.textContent = '🔥 ' + s.name + ' (' + s.email + ') — Ball Hard member';
+      $('officeLogout').hidden = false;
+    } else {
+      chip.textContent = '👤 Guest';
+      acc.textContent = '🚶 Shopping as Guest — join at the membership desk anytime.';
+      $('officeLogout').hidden = true;
+    }
+    /* prefill checkout/cart details for members (only if empty) */
+    if (s && s.mode === 'member') {
+      var fill = function (id, v) { var el = $(id); if (el && !el.value && v) el.value = v; };
+      fill('cfCustName', s.name); fill('cfEmail', s.email);
+      fill('coEmail', s.email); fill('coFirst', String(s.name).split(' ')[0]);
+    }
+  }
+  function setMode(m) {
+    mode = m;
+    $('tabSignup').classList.toggle('on', m === 'signup');
+    $('tabLogin').classList.toggle('on', m === 'login');
+    $('deskNameRow').style.display = m === 'signup' ? '' : 'none';
+    /* confirm password on signup AND reset; eye toggles on every password field */
+    $('deskPass2Row').style.display = m === 'login' ? 'none' : '';
+    $('deskForgot').textContent = m === 'reset' ? '← Back to log in' : 'Forgot password?';
+    $('deskSubmit').textContent = m === 'signup' ? '✍️ Join Ball Hard'
+      : m === 'reset' ? '🔑 Reset my password' : '🔑 Log in';
+    $('deskPass').placeholder = m === 'reset' ? 'New password' : 'Pick a password';
+    $('deskPass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+    $('deskMsg').textContent = m === 'reset'
+      ? '📋 This membership lives on this device, so reset happens right here — confirm your email and pick a new password.'
+      : '';
+  }
+  /* 👁️ show/hide eye on ALL password fields */
+  ['deskPass', 'deskPass2'].forEach(function (id) {
+    var input = $(id); if (!input) return;
+    var wrap = document.createElement('span'); wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+    var eye = document.createElement('button');
+    eye.type = 'button'; eye.className = 'pw-eye'; eye.textContent = '👁️';
+    eye.setAttribute('aria-label', 'Show password'); eye.setAttribute('data-tip', 'Show / hide password');
+    eye.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      eye.textContent = show ? '🙈' : '👁️';
+      eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      input.focus();
+    });
+    wrap.appendChild(eye);
+  });
+  $('deskForgot').addEventListener('click', function () {
+    if (mode === 'reset') { setMode('login'); return; }
+    if (!account()) {
+      setMode('signup');
+      $('deskMsg').textContent = '📋 No membership on this device yet — sign up first, it takes 10 seconds.';
+      return;
+    }
+    setMode('reset');
+  });
+  function openDesk() {
+    var a = account();
+    if (a) { $('deskEmail').value = a.email; if (a.name) $('deskName').value = a.name; setMode('login'); }
+    else setMode('signup');
+    $('deskClose').hidden = !(session() || account()); /* reopened later = closable; first time guest btn is the exit */
+    paper.hidden = false; cardWrap.hidden = true;
+    desk.hidden = false;
+  }
+  function closeDesk() { desk.hidden = true; }
+  function showCard(name, joined, returning) {
+    paper.hidden = true; cardWrap.hidden = false;
+    $('cardName').textContent = name; $('kcName').textContent = name;
+    $('cardSince').textContent = 'MEMBER SINCE ' + (joined || new Date().getFullYear());
+    /* signup = card + rip-out keychain; returning login = card handed back, then walk in */
+    $('keychainCard').style.display = returning ? 'none' : '';
+    document.querySelector('.card-say').textContent = returning
+      ? '“Welcome back, ' + name + '! Here\'s your card — come on in.” 🔥'
+      : '“You\'re in! Here\'s your member card — and rip off the keychain, that\'s yours too.” 🔑';
+    $('cardEnter').textContent = returning ? '🚶 Walk in →' : '🛍️ Enter the store →';
+    cardWrap.classList.remove('play'); void cardWrap.offsetWidth; cardWrap.classList.add('play');
+    clearTimeout(showCard._t);
+    showCard._t = setTimeout(function () { finishCard(returning); }, returning ? 3400 : 9000);
+  }
+  function finishCard(returning) {
+    clearTimeout(showCard._t);
+    if (returning) walkIn(); else closeDesk();
+  }
+  /* returning member: cut to walking-in wide view, slow zoom/pan look around */
+  function walkIn() {
+    closeDesk();
+    var w = $('walkIn');
+    w.hidden = false;
+    w.classList.remove('play', 'fade'); void w.offsetWidth; w.classList.add('play');
+    clearTimeout(walkIn._t);
+    walkIn._t = setTimeout(endWalkIn, 3800);
+  }
+  function endWalkIn() {
+    var w = $('walkIn');
+    if (w.hidden) return;
+    clearTimeout(walkIn._t);
+    w.classList.add('fade');
+    setTimeout(function () { w.hidden = true; w.classList.remove('play', 'fade'); }, 650);
+  }
+  $('walkIn').addEventListener('click', endWalkIn); /* tap to skip */
+  window.__bhMaybeDesk = function () { if (!session()) openDesk(); };
+  window.__bhOpenDesk = openDesk;
+
+  $('tabSignup').addEventListener('click', function () { setMode('signup'); });
+  $('tabLogin').addEventListener('click', function () { setMode('login'); });
+  $('deskClose').addEventListener('click', closeDesk);
+  $('cardEnter').addEventListener('click', function () {
+    finishCard($('keychainCard').style.display === 'none');
+  });
+  $('deskGuest').addEventListener('click', function () {
+    lsSet('bhSession', { mode: 'guest' }); refreshAccountUI(); closeDesk();
+  });
+  $('deskForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('deskName').value.trim(), email = $('deskEmail').value.trim().toLowerCase(),
+        pass = $('deskPass').value, pass2 = $('deskPass2').value, msg = $('deskMsg');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = '✏️ That email looks off — check it and try again.'; return; }
+    if (pass.length < 4) { msg.textContent = '✏️ Password needs at least 4 characters.'; return; }
+    if (mode !== 'login' && pass !== pass2) {
+      msg.textContent = '✏️ Passwords don\'t match — type the same one twice (tap 👁️ to check).'; return;
+    }
+    var a = account();
+    if (mode === 'reset') {
+      if (!a) { msg.textContent = '📋 No membership on this device yet — tap Sign up.'; return; }
+      if (a.email !== email) { msg.textContent = '✏️ That email is not the one on the sheet for this device.'; return; }
+      var salt2 = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      hashPass(pass, salt2).then(function (h) {
+        a.salt = salt2; a.passHash = h; lsSet('bhMember', a);
+        lsSet('bhSession', { mode: 'member', name: a.name, email: a.email });
+        $('deskPass').value = ''; $('deskPass2').value = '';
+        refreshAccountUI(); showCard(a.name, a.joined, true);
+      });
+      return;
+    }
+    if (mode === 'signup') {
+      if (!name) { msg.textContent = '✏️ Write your name on the sheet first.'; return; }
+      if (a && a.email === email) { msg.textContent = '🔑 You already joined with that email — tap Log in.'; setMode('login'); return; }
+      var salt = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      hashPass(pass, salt).then(function (h) {
+        var joined = new Date().getFullYear();
+        lsSet('bhMember', { name: name, email: email, salt: salt, passHash: h, joined: joined });
+        lsSet('bhSession', { mode: 'member', name: name, email: email });
+        $('deskPass').value = ''; $('deskPass2').value = '';
+        refreshAccountUI(); showCard(name, joined, false);
+      });
+    } else {
+      if (!a) { msg.textContent = '📋 No membership on this device yet — tap Sign up, it takes 10 seconds.'; return; }
+      if (a.email !== email) { msg.textContent = '✏️ That email is not the one on the sheet for this device.'; return; }
+      hashPass(pass, a.salt).then(function (h) {
+        if (h !== a.passHash) { msg.textContent = '🔑 Wrong password — try again, or continue as guest.'; return; }
+        lsSet('bhSession', { mode: 'member', name: a.name, email: a.email });
+        $('deskPass').value = ''; refreshAccountUI(); showCard(a.name, a.joined, true);
+      });
+    }
+  });
+  $('memberChip').addEventListener('click', function () {
+    var s = session();
+    if (s && s.mode === 'member') openOffice(); else openDesk();
+  });
+
+  /* ---------- manager's office (settings) ---------- */
+  var office = $('office');
+  function openOffice() { refreshAccountUI(); syncThemeUI(); syncMusicUI(); office.hidden = false; }
+  function closeOffice() { office.hidden = true; }
+  window.__bhOpenOffice = openOffice;
+  $('officeBtn').addEventListener('click', openOffice);
+  $('officeClose').addEventListener('click', closeOffice);
+  office.addEventListener('click', function (e) { if (e.target === office) closeOffice(); });
+  desk.addEventListener('keydown', function (e) { if (e.key === 'Escape' && session()) closeDesk(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !office.hidden) closeOffice(); });
+  $('officeLogin').addEventListener('click', function () { closeOffice(); openDesk(); });
+  $('officeLogout').addEventListener('click', function () {
+    lsDel('bhSession'); refreshAccountUI(); closeOffice(); openDesk();
+  });
+  $('officeFont').addEventListener('click', function () {
+    var b = $('fontBtn'); if (b) b.click();
+    setTimeout(function () {
+      var t = b && b.getAttribute('data-tip');
+      $('officeFont').textContent = 'Aa — ' + (t ? t.replace('Menu font: ', '').replace(' — tap for next', '') : 'tap for next font');
+    }, 30);
+  });
+
+  /* theme controls mirrored into the office (🎨 button still works too) */
+  var THEMES = [['default', '🔥 Ball Hard Orange'], ['blue', '🔵 Blue'], ['christmas', '🎄 Christmas'],
+                ['halloween', '🎃 Halloween'], ['gold', '👑 Gold']];
+  var themeBox = $('officeThemes');
+  THEMES.forEach(function (t) {
+    var b = document.createElement('button');
+    b.className = 'big-btn ghost'; b.textContent = t[1]; b.dataset.theme = t[0];
+    b.addEventListener('click', function () { applyTheme(t[0], $('officeTint').checked); });
+    themeBox.appendChild(b);
+  });
+  function applyTheme(t, tint) {
+    if (t && t !== 'default') document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+    document.documentElement.dataset.sceneTint = tint ? 'on' : 'off';
+    try {
+      localStorage.setItem('ballHardTheme', t || 'default');
+      localStorage.setItem('ballHardThemeTint', tint ? 'on' : 'off');
+    } catch (e) {}
+    var panel = $('themePanel');
+    if (panel) {
+      panel.querySelectorAll('button[data-theme]').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.theme === (t || 'default'));
+      });
+      var tc = panel.querySelector('#themeTint'); if (tc) tc.checked = !!tint;
+    }
+    syncThemeUI();
+  }
+  function syncThemeUI() {
+    var t = document.documentElement.dataset.theme || 'default';
+    themeBox.querySelectorAll('button[data-theme]').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.theme === t);
+    });
+    $('officeTint').checked = document.documentElement.dataset.sceneTint !== 'off';
+  }
+  $('officeTint').addEventListener('change', function () {
+    applyTheme(document.documentElement.dataset.theme || 'default', this.checked);
+  });
+
+  /* ---------- store music ---------- */
+  var MUSIC = window.BALL_HARD_MUSIC || { tracks: [], ad: '', adEvery: 3 };
+  var prefs = lsGet('bhMusic') || {};
+  var musicOn = prefs.on !== false;              /* default on, starts after first tap */
+  var volume = typeof prefs.vol === 'number' ? prefs.vol : 0.25;
+  var audio = new Audio(); audio.preload = 'auto'; audio.volume = volume;
+  var idx = 0, played = 0, failures = 0, started = false, playingAd = false, probing = false;
+  function savePrefs() { lsSet('bhMusic', { on: musicOn, vol: volume, hasTracks: !!prefs.hasTracks }); }
+  function nowText(t) { $('musicNow').textContent = t; }
+  function syncMusicUI() {
+    $('musicToggle').textContent = musicOn ? '🔊' : '🔇';
+    $('musicMiniBtns').hidden = !musicOn;
+    var oo = $('musicOnOff');
+    oo.textContent = musicOn ? '🔊 On' : '🔇 Off';
+    oo.setAttribute('aria-pressed', String(musicOn));
+    $('musicVol').value = volume;
+    $('musicPlay').textContent = (!audio.paused && started) ? '⏸️ Pause' : '▶️ Play';
+  }
+  function probe(src) { /* HEAD check so missing files are skipped gracefully */
+    if (location.protocol === 'file:') return Promise.resolve(true);
+    return fetch(src, { method: 'HEAD' }).then(function (r) {
+      if (r.ok) return true;
+      if (r.status === 405) return fetch(src).then(function (r2) { return r2.ok; }).catch(function () { return false; });
+      return false;
+    }).catch(function () { return false; });
+  }
+  /* Discover dropped-in tracks once: probe track-1, track-2, ... in order
+     and stop at the first missing slot (numbered files are contiguous).
+     Result cached for the session; auto-start on later visits only if
+     tracks were found before, so a music-less store stays silent with
+     zero failed requests. Pressing play/🔊 always re-checks. */
+  var available = null, discovering = false;
+  function discover(cb) {
+    if (available) { cb(available); return; }
+    if (discovering) return;
+    discovering = true;
+    var found = [], i = 0;
+    (function step() {
+      if (i >= MUSIC.tracks.length) return done();
+      probe(MUSIC.tracks[i].src).then(function (ok) {
+        if (!ok) return done();
+        found.push(MUSIC.tracks[i]); i++; step();
+      });
+    })();
+    function done() {
+      discovering = false; available = found;
+      prefs.hasTracks = found.length > 0; savePrefs();
+      cb(found);
+    }
+  }
+  function playSrc(src, label, isAd) {
+    playingAd = !!isAd;
+    audio.src = src;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { onTrackFail(); });
+    nowText(isAd ? '📣 Store ad…' : '🎵 Now playing: ' + label);
+    syncMusicUI();
+  }
+  function noTracks() {
+    started = false;
+    nowText('No tracks yet — drop MP3s in assets/music/ (see README-MUSIC.md), then tap 🔊');
+    syncMusicUI();
+  }
+  function onTrackFail() {
+    if (!musicOn || !available || !available.length) return;
+    failures++;
+    if (failures > available.length) { available = null; noTracks(); return; }
+    idx = (idx + 1) % available.length;
+    playCurrent();
+  }
+  function playCurrent() {
+    if (!musicOn) { syncMusicUI(); return; }
+    discover(function (tracks) {
+      if (!musicOn) return;
+      if (!tracks.length) { noTracks(); return; }
+      failures = 0; started = true;
+      var track = tracks[idx % tracks.length];
+      playSrc(track.src, track.title, false);
+    });
+  }
+  function nextTrack(manual) {
+    if (!available || !available.length) { playCurrent(); return; }
+    if (!manual && !playingAd) {
+      played++;
+      if (MUSIC.ad && MUSIC.adEvery > 0 && played % MUSIC.adEvery === 0) {
+        probe(MUSIC.ad).then(function (ok) {
+          if (ok && musicOn) { playSrc(MUSIC.ad, 'Store ad', true); }
+          else { idx = (idx + 1) % available.length; playCurrent(); }
+        });
+        return;
+      }
+    }
+    idx = (idx + 1) % available.length;
+    failures = 0; playCurrent();
+  }
+  function prevTrack() {
+    if (!available || !available.length) { playCurrent(); return; }
+    idx = (idx - 1 + available.length) % available.length;
+    failures = 0; playCurrent();
+  }
+  audio.addEventListener('ended', function () { if (musicOn) nextTrack(false); });
+  audio.addEventListener('error', function () { if (musicOn && started) onTrackFail(); }, true);
+  function setMusic(on) {
+    musicOn = on; savePrefs();
+    if (on) { if (!started) { available = null; playCurrent(); } else audio.play().catch(function () {}); }
+    else audio.pause();
+    syncMusicUI();
+  }
+  $('musicToggle').addEventListener('click', function () { setMusic(!musicOn); });
+  $('musicOnOff').addEventListener('click', function () { setMusic(!musicOn); });
+  $('musicPlay').addEventListener('click', function () {
+    if (!musicOn) { setMusic(true); return; }
+    if (audio.paused) { if (!started) playCurrent(); else audio.play().catch(function () {}); }
+    else audio.pause();
+    setTimeout(syncMusicUI, 60);
+  });
+  $('musicNext').addEventListener('click', function () { if (musicOn) nextTrack(true); });
+  $('musicPrev').addEventListener('click', function () { if (musicOn) prevTrack(); });
+  $('musicMiniNext').addEventListener('click', function () { if (musicOn) nextTrack(true); });
+  $('musicMiniPrev').addEventListener('click', function () { if (musicOn) prevTrack(); });
+  $('musicVol').addEventListener('input', function () {
+    volume = parseFloat(this.value); audio.volume = volume; savePrefs();
+  });
+  /* autoplay only after the first tap/key anywhere */
+  function firstGesture() {
+    document.removeEventListener('pointerdown', firstGesture, true);
+    document.removeEventListener('keydown', firstGesture, true);
+    if (musicOn && !started && prefs.hasTracks) playCurrent();
+  }
+  document.addEventListener('pointerdown', firstGesture, true);
+  document.addEventListener('keydown', firstGesture, true);
+
+  refreshAccountUI(); syncMusicUI(); syncThemeUI();
 })();

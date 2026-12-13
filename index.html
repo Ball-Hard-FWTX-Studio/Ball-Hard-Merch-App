@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=39">
+<link rel="stylesheet" href="app.css?v=40">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -143,6 +143,8 @@ window.BALL_HARD_CONFIG = {
  <div class="shop-stage" id="shopStage">
   <div class="shop-world" id="shopWorld">
   <img class="shop-bg" src="assets/store-scene.jpg" alt="Inside the Ball Hard Pro Shop from the entrance — whole store, racks, tables, real fitting rooms with orange curtains, jewelry case and counter">
+  <img class="logo-overlay logo-overlay-wordmark" src="assets/logo-wordmark.png" alt="" aria-hidden="true">
+  <img class="logo-overlay logo-overlay-badge" src="assets/logo-badge.png" alt="" aria-hidden="true">
   <button class="shop-hot" data-section="Tees" style="left:3%;top:28%;width:22%;height:36%" aria-label="Tops and tees section"><span>👕 TOPS — walk up</span></button>
   <button class="shop-hot" data-section="All Merch" style="left:31%;top:7%;width:17%;height:31%" aria-label="All merch, Ball Hard sign"><span>🏀 ALL MERCH</span></button>
   <button class="shop-hot" data-section="Hoodies" style="left:31%;top:46%;width:13%;height:28%" aria-label="Hoodies section"><span>🔥 HOODIES — walk up</span></button>
@@ -171,6 +173,7 @@ window.BALL_HARD_CONFIG = {
  <div class="shop-top"><button class="back" data-back>← Ball Hard</button><span class="shop-title">BALL HARD PRO SHOP</span>
  <button class="big-btn ghost" id="shopGridBtn">▦ Grid view</button>
  <button id="zoomOutBtn" class="big-btn ghost" hidden>← Whole store</button>
+ <button class="big-btn ghost" id="memberChip" data-tip="Your membership — tap to log in / settings">👤 Guest</button>
  <button class="big-btn" id="cartBtn">🛒 Cart (0)</button>
  <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Ball Hard Printify ↗</a></div>
  <button id="sectionsBtn" class="big-btn" aria-haspopup="dialog">☰ Store Sections</button>
@@ -299,7 +302,103 @@ window.BALL_HARD_CONFIG = {
   <a id="storeOpen" href="#" target="_blank" rel="noopener">Open ↗</a>
 </div>
 
+
+<!-- v40 MEMBERSHIP DESK: first store entry = sign up / log in / guest.
+     Paper form on the desk, then membership card + rip-out keychain. -->
+<div id="memberDesk" hidden role="dialog" aria-label="Ball Hard membership desk">
+  <img class="desk-bg" src="assets/membership-desk.jpg" alt="">
+  <div class="desk-shade" aria-hidden="true"></div>
+  <p class="desk-say">“Welcome to Ball Hard! Sign the sheet, get your member card — or just walk in as a guest.” 🔥</p>
+  <div class="paper-form" id="paperForm">
+    <button id="deskClose" aria-label="Close" hidden>✕</button>
+    <img class="paper-logo" src="assets/flame-logo.png" alt="">
+    <h2>📋 BALL HARD MEMBERSHIP</h2>
+    <div class="desk-tabs" role="tablist">
+      <button id="tabSignup" class="on" role="tab">✍️ Sign up</button>
+      <button id="tabLogin" role="tab">🔑 Log in</button>
+    </div>
+    <form id="deskForm" autocomplete="on">
+      <label id="deskNameRow">Name <input id="deskName" type="text" placeholder="Your name" autocomplete="name"></label>
+      <label>Email <input id="deskEmail" type="email" placeholder="you@email.com" autocomplete="email"></label>
+      <label>Password <input id="deskPass" type="password" placeholder="Pick a password" autocomplete="current-password"></label>
+      <label id="deskPass2Row">Confirm password <input id="deskPass2" type="password" placeholder="Type it again" autocomplete="new-password"></label>
+      <p id="deskMsg" role="status"></p>
+      <button type="button" id="deskForgot" class="desk-forgot">Forgot password?</button>
+      <button type="submit" id="deskSubmit" class="big-btn cart-add-btn">✍️ Join Ball Hard</button>
+    </form>
+    <button id="deskGuest" class="big-btn ghost">🚶 Continue as Guest →</button>
+    <p class="paper-note">Your membership lives on this device only — nothing is sent anywhere. Shopping is never blocked.</p>
+  </div>
+  <div id="memberCardWrap" hidden>
+    <div class="member-card" id="memberCard">
+      <img src="assets/logo-badge.png" alt="Ball Hard">
+      <b id="cardName">Member</b>
+      <span id="cardSince">MEMBER</span>
+      <small>BALL HARD PRO SHOP · 🔥🏀</small>
+    </div>
+    <div class="keychain" id="keychainCard" aria-hidden="true">
+      <i class="kc-hole"></i><img src="assets/flame-logo.png" alt=""><b>BALL HARD</b><span id="kcName">Member</span>
+    </div>
+    <p class="card-say">“You're in! Here's your member card — and rip off the keychain, that's yours too.” 🔑</p>
+    <button id="cardEnter" class="big-btn cart-add-btn">🛍️ Enter the store →</button>
+  </div>
+</div>
+
+<!-- v40 MANAGER'S OFFICE = settings (theme, music, account, font) -->
+<button id="officeBtn" data-tip="Manager's office — settings" aria-label="Open settings, the manager's office">⚙️</button>
+<div id="office" hidden role="dialog" aria-label="Manager's office settings">
+  <img class="office-bg" src="assets/managers-office.jpg" alt="">
+  <div class="desk-shade" aria-hidden="true"></div>
+  <div class="office-panel">
+    <div class="office-head"><b>⚙️ MANAGER'S OFFICE</b><button id="officeClose" aria-label="Close settings">✕</button></div>
+    <div class="office-body">
+      <section><h3>👤 Account</h3>
+        <p id="officeAccount">Guest</p>
+        <div class="office-row">
+          <button id="officeLogin" class="big-btn ghost">🔑 Log in / Sign up</button>
+          <button id="officeLogout" class="big-btn ghost" hidden>🚪 Log out</button>
+        </div>
+      </section>
+      <section><h3>🎨 Theme colors</h3>
+        <div id="officeThemes" class="office-row wrap"></div>
+        <label class="office-check"><input type="checkbox" id="officeTint"> Tint the store scene too</label>
+      </section>
+      <section><h3>🎵 Store music</h3>
+        <p id="musicNow">No tracks yet — drop MP3s in <code>assets/music/</code> (see README-MUSIC.md)</p>
+        <div class="office-row">
+          <button id="musicPrev" class="big-btn ghost" aria-label="Previous track">⏮️</button>
+          <button id="musicPlay" class="big-btn">▶️ Play</button>
+          <button id="musicNext" class="big-btn ghost" aria-label="Next track">⏭️</button>
+          <button id="musicOnOff" class="big-btn ghost" aria-pressed="true">🔊 On</button>
+        </div>
+        <label class="office-vol">Volume <input type="range" id="musicVol" min="0" max="1" step="0.01" value="0.25"></label>
+      </section>
+      <section><h3>🔤 Menu font</h3>
+        <button id="officeFont" class="big-btn ghost">Aa — tap for next font</button>
+      </section>
+      <p class="paper-note light">Ball Hard Merch v40.0.0 · 62 products · 🔥🏀</p>
+    </div>
+  </div>
+</div>
+
+<!-- v40 MUSIC mini controls (side) -->
+<div id="musicMini">
+  <button id="musicToggle" data-tip="Store music on/off" aria-label="Toggle store music">🔇</button>
+  <div id="musicMiniBtns" hidden>
+    <button id="musicMiniPrev" aria-label="Previous track">⏮️</button>
+    <button id="musicMiniNext" aria-label="Next track">⏭️</button>
+  </div>
+</div>
+
+
+<!-- v40 returning member: card hand-back, then walking-in wide look around -->
+<div id="walkIn" hidden aria-hidden="true">
+  <img class="walkin-bg" src="assets/store-scene.jpg" alt="">
+  <img class="logo-overlay logo-overlay-wordmark walkin-wordmark" src="assets/logo-wordmark.png" alt="">
+  <p class="walkin-say">🚶 Walking in… look around, it's all yours 🔥</p>
+</div>
+
 <script src="catalog.js"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=40"></script>
 </body>
 </html>

@@ -1126,3 +1126,159 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 #themePanel button{text-align:left;background:#14141c;color:#fff;border:1.5px solid #333;border-radius:10px;padding:9px 12px;font-weight:800;cursor:pointer}
 #themePanel button.on{border-color:var(--theme2);box-shadow:0 0 12px var(--theme-soft)}
 #themePanel label{color:#ccc;font-size:12px;font-weight:700;display:flex;gap:8px;align-items:center}
+
+/* ===== v40: membership desk, manager's office, music, logo overlays ===== */
+.logo-overlay{position:absolute;z-index:2;pointer-events:none;opacity:.92;
+ filter:drop-shadow(0 0 8px rgba(245,124,0,.65))}
+.logo-overlay-wordmark{left:2.5%;top:3%;width:15%;transform:rotate(-2deg)}
+.logo-overlay-badge{right:2%;top:9%;width:7.5%;border-radius:10px;opacity:.88}
+#memberChip{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* --- membership desk --- */
+#memberDesk,#office{position:fixed;inset:0;z-index:400;overflow:hidden}
+#memberDesk[hidden],#office[hidden]{display:none}
+.desk-bg,.office-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.desk-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(0,0,0,.55) 100%)}
+.desk-say{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);
+ z-index:3;width:min(680px,92vw);text-align:center;color:#fff;font-weight:800;font-size:clamp(15px,2.4vw,21px);
+ text-shadow:0 2px 10px #000,0 0 18px rgba(245,124,0,.8);margin:0}
+.paper-form{position:absolute;z-index:4;left:50%;bottom:max(18px,env(safe-area-inset-bottom));
+ transform:translateX(-50%) rotate(-1.1deg);width:min(430px,93vw);max-height:82dvh;overflow-y:auto;
+ background:repeating-linear-gradient(#fffdf4,#fffdf4 30px,#e8e2cc 31px);
+ color:#221a10;border-radius:6px;padding:20px 24px 16px;
+ box-shadow:0 30px 70px rgba(0,0,0,.85),0 0 34px rgba(245,124,0,.35)}
+.paper-form::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;background:rgba(211,47,47,.45)}
+.paper-logo{position:absolute;right:16px;top:12px;width:44px;opacity:.9}
+.paper-form h2{font-family:'Permanent Marker',cursive;font-size:24px;margin:2px 0 10px 14px;color:#b34a00;letter-spacing:.5px}
+#deskClose{position:absolute;right:8px;bottom:8px;background:none;border:none;font-size:17px;cursor:pointer;color:#8a7a5c}
+.desk-tabs{display:flex;gap:8px;margin:0 0 12px 14px}
+.desk-tabs button{flex:1;padding:10px;border:2px solid #b34a00;border-radius:10px;background:#fff8ea;
+ font-weight:900;cursor:pointer;color:#7a3200;font-size:15px}
+.desk-tabs button.on{background:linear-gradient(180deg,#ff8a1e,#f57c00);color:#000;box-shadow:0 0 14px rgba(245,124,0,.6)}
+.paper-form form label{display:block;margin:0 0 12px 14px;font-family:'Permanent Marker',cursive;font-size:15px;color:#5a4632}
+.paper-form input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:9px 10px;font-size:16px;
+ border:none;border-bottom:2px solid #8a7a5c;background:rgba(255,255,255,.55);border-radius:6px 6px 0 0;color:#221a10}
+.paper-form input:focus{outline:2px solid #f57c00;background:#fff}
+#deskMsg{min-height:20px;margin:2px 0 8px 14px;color:#b3261e;font-weight:800;font-size:14px}
+.paper-form .big-btn{width:calc(100% - 14px);margin:6px 0 6px 14px;padding:13px;font-size:16px}
+#deskGuest{background:#2a1c0e!important;color:#ffd54f!important;border:2px solid #f57c00}
+.paper-note{margin:10px 0 2px 14px;font-size:12.5px;color:#7a6a50;line-height:1.45}
+.paper-note.light{color:#cbb99a}
+
+/* membership card + rip-out keychain */
+#memberCardWrap{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(560px,94vw);text-align:center}
+#memberCardWrap[hidden]{display:none}
+.member-card{position:relative;margin:0 auto;width:min(420px,88vw);aspect-ratio:1.586;border-radius:18px;
+ background:linear-gradient(135deg,#1a0f06,#000 55%,#3a1c04);border:2px solid #f57c00;color:#fff;
+ box-shadow:0 30px 80px #000,0 0 40px rgba(245,124,0,.55);display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:4px;padding:14px;box-sizing:border-box}
+.member-card img{width:62%;border-radius:8px}
+.member-card b{font-family:var(--bh-font,'Anton',Impact,sans-serif);font-size:clamp(20px,4.5vw,30px);
+ letter-spacing:2px;color:#ffb74d;text-shadow:0 0 14px rgba(245,124,0,.9)}
+.member-card span{font-weight:900;letter-spacing:3px;font-size:12px;color:#ffd54f}
+.member-card small{opacity:.85;font-weight:700}
+#memberCardWrap.play .member-card{animation:cardHand .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cardHand{0%{transform:translateY(46vh) rotateX(72deg) rotate(-6deg) scale(.7);opacity:0}
+ 60%{opacity:1}100%{transform:none;opacity:1}}
+.keychain{position:absolute;right:2%;bottom:64px;width:104px;padding:16px 6px 10px;border-radius:14px;
+ background:linear-gradient(160deg,#221206,#000);border:2px dashed #ffb74d;color:#fff;text-align:center;
+ box-shadow:0 18px 44px rgba(0,0,0,.8);transform:rotate(7deg)}
+.keychain img{width:40px;display:block;margin:0 auto}
+.keychain b{display:block;font-family:var(--bh-font,'Anton',Impact,sans-serif);letter-spacing:1px;color:#ff8a1e;font-size:15px}
+.keychain span{font-size:12px;font-weight:800;color:#ffd54f;word-break:break-word}
+.kc-hole{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;
+ background:#0a0503;border:3px solid #c0c0c0}
+#memberCardWrap.play .keychain{animation:kcRip 1.1s .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes kcRip{0%{transform:translate(-160px,-30px) rotate(-14deg);opacity:0}
+ 55%{opacity:1}100%{transform:rotate(7deg);opacity:1}}
+.card-say{color:#fff;font-weight:800;text-shadow:0 2px 10px #000,0 0 16px rgba(245,124,0,.85);
+ font-size:clamp(15px,2.6vw,20px);margin:20px auto 14px;width:min(520px,92vw)}
+#cardEnter{padding:14px 30px;font-size:17px}
+
+/* --- manager's office / settings --- */
+#officeBtn{position:fixed;right:12px;bottom:70px;z-index:300;width:48px;height:48px;border-radius:50%;
+ font-size:24px;background:rgba(0,0,0,.85);border:2px dashed var(--theme2);
+ box-shadow:0 0 14px var(--theme-soft);cursor:pointer;color:#fff;transition:transform .35s ease,box-shadow .2s}
+#officeBtn:hover,#officeBtn:focus-visible{transform:rotate(90deg) scale(1.1);
+ box-shadow:0 0 22px var(--theme-soft),0 0 30px var(--theme-soft);outline:none}
+.office-panel{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(520px,94vw);max-height:88dvh;display:flex;flex-direction:column;
+ background:rgba(8,4,2,.9);border:2px solid var(--theme);border-radius:18px;
+ box-shadow:0 30px 90px #000,0 0 36px var(--theme-soft);color:#fff;overflow:hidden}
+.office-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+ background:#000;border-bottom:2px solid var(--theme)}
+.office-head b{font-family:var(--bh-font,'Anton',Impact,sans-serif);letter-spacing:2px;font-size:22px;
+ color:var(--theme2);text-shadow:0 0 14px var(--theme-soft)}
+#officeClose{background:#000;color:#fff;border:1px solid var(--theme);border-radius:8px;width:38px;height:38px;cursor:pointer;font-size:17px}
+.office-body{padding:8px 18px 18px;overflow-y:auto}
+.office-body section{border-bottom:1px solid rgba(255,255,255,.14);padding:12px 0}
+.office-body h3{margin:0 0 10px;font-size:16px;letter-spacing:1px}
+.office-body p{margin:0 0 10px;line-height:1.5}
+.office-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.office-row .big-btn{padding:10px 16px;font-size:14px;margin:0;width:auto}
+.office-row button.on{border-color:var(--theme2)!important;box-shadow:0 0 14px var(--theme-soft)}
+.office-check{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;cursor:pointer}
+.office-vol{display:flex;gap:12px;align-items:center;margin-top:12px;font-weight:800}
+.office-vol input{flex:1;accent-color:var(--theme)}
+#musicNow{color:#ffe0b2;font-weight:700}
+#musicNow code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:5px}
+
+/* --- music mini (side) --- */
+#musicMini{position:fixed;left:12px;bottom:12px;z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+#musicToggle{width:48px;height:48px;border-radius:50%;font-size:22px;background:rgba(0,0,0,.85);
+ border:2px solid var(--theme2);box-shadow:0 0 14px var(--theme-soft);cursor:pointer}
+#musicMiniBtns{display:flex;gap:6px}
+#musicMiniBtns[hidden]{display:none}
+#musicMiniBtns button{width:38px;height:38px;border-radius:50%;font-size:15px;background:rgba(0,0,0,.85);
+ border:1.5px solid var(--theme);cursor:pointer;color:#fff}
+@media(max-width:640px){
+ .paper-form{bottom:10px;padding:16px 18px 12px}
+ .desk-say{top:8px}
+ .keychain{right:0;bottom:118px;width:92px}
+ .logo-overlay-wordmark{width:22%}
+ .logo-overlay-badge{display:none}
+ #officeBtn{bottom:66px}
+}
+@media(prefers-reduced-motion:reduce){
+ #memberCardWrap.play .member-card,#memberCardWrap.play .keychain{animation:none}
+ #officeBtn:hover{transform:none}
+}
+
+/* v40 add-on: eye toggles, forgot link, returning walk-in */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:44px!important}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;
+ font-size:19px;cursor:pointer;padding:6px;line-height:1}
+.pw-eye:hover{transform:translateY(-50%) scale(1.15)}
+.desk-forgot{display:block;margin:2px 0 4px 14px;background:none;border:none;cursor:pointer;
+ color:#b34a00;font-weight:800;font-size:14px;text-decoration:underline;padding:4px 0}
+#walkIn{position:fixed;inset:0;z-index:390;overflow:hidden;background:#000;cursor:pointer;
+ transition:opacity .65s ease}
+#walkIn[hidden]{display:none}
+#walkIn.fade{opacity:0}
+.walkin-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#walkIn.play .walkin-bg{animation:walkLook 3.8s ease-in-out both}
+@keyframes walkLook{0%{transform:scale(1.28) translateX(-3.5%)}
+ 45%{transform:scale(1.16) translateX(2.5%)}
+ 100%{transform:scale(1.04) translateX(0)}}
+.walkin-wordmark{left:3%;top:4%;width:16%}
+.walkin-say{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);
+ z-index:3;width:min(640px,92vw);text-align:center;color:#fff;font-weight:900;
+ font-size:clamp(17px,3vw,26px);margin:0;
+ text-shadow:0 2px 12px #000,0 0 22px rgba(245,124,0,.9)}
+@media(prefers-reduced-motion:reduce){#walkIn.play .walkin-bg{animation:none}}
+
+/* v40 polish: paper beside the worker, title clear of logo, keychain clear of text */
+.paper-form h2{font-size:21px;padding-right:52px}
+@media(min-width:900px){
+ .paper-form{left:auto;right:3.5%;transform:rotate(-1.1deg);width:min(410px,42vw)}
+ .desk-say{left:38%}
+}
+.keychain{bottom:auto;top:-14px;right:0}
+.card-say{padding:0 12px}
+@media(max-width:640px){.keychain{top:-44px;bottom:auto}}
+/* wordmark as wall sign between logo and fitting rooms (clear of header) */
+.logo-overlay-wordmark{left:46.5%;top:3.2%;width:12%}
+.logo-overlay-badge{top:12%}
+.walkin-wordmark{left:3%;top:4%;width:16%}
