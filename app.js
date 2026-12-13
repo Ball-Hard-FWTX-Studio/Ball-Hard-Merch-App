@@ -1,5 +1,5 @@
 /* ============================================================
-   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v44)
+   🎵 BALL HARD STORE MUSIC — PLAYLIST CONFIG (v47)
    ------------------------------------------------------------
    Drop MP3 files into the  assets/music/  folder, named:
      track-1.mp3, track-2.mp3, track-3.mp3 ... (your beats/songs)
@@ -13,7 +13,13 @@ window.BALL_HARD_MUSIC = {
     /* v44: Derrick's first baked-in track, loudness-balanced to -14 LUFS
        (original measured -4.91 LUFS / +5.2 dBTP — way hot). Every future
        track gets balanced to the same -14 LUFS so none blast louder. */
-    { src: 'assets/music/southside.mp3', title: 'Southside (Prod. by Rambo)' }
+    { src: 'assets/music/southside.mp3', title: 'Southside (Prod. by Rambo)' },
+    /* v45: Strait Up, balanced to -14 LUFS (original -7.41 LUFS / +4.63 dBTP hot) */
+    { src: 'assets/music/strait-up.mp3', title: 'Strait Up (Prod. by Rambo)' },
+    /* v46: Swagged Up, balanced to -14 LUFS (original -18.32 LUFS / -3.68 dBTP — LOW, Derrick called it) */
+    { src: 'assets/music/swagged-up.mp3', title: 'Swagged Up (Prod. by Rambo)' },
+    /* v47: 4eva Doin' This, balanced to -14 LUFS (original -9.98 LUFS / +2.07 dBTP hot) */
+    { src: 'assets/music/4eva-doin-this.mp3', title: "4eva Doin' This (Prod. by Rambo)" }
     /* add more balanced tracks here, e.g.
     ,{ src: 'assets/music/track-2.mp3', title: 'My Song Name' }
     Playlist loops back to the first track; next/prev wrap around. */
