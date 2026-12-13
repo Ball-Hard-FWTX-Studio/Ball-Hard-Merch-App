@@ -1,5 +1,8 @@
 # Patch Notes
 
+## v9.0.0 (2026-12-12)
+- Arena = Untamed vs Ball Hard game: left/Untamed side recolored to Untamed Fit green/black/white — left hanging banner with exact Untamed Fit lion logo, neighboring basketball banners green/black/white, white dripping UNTAMED text along left courtside. Right side stays Ball Hard orange. Players on court in bold team jerseys: Untamed green/black/white vs Ball Hard orange/black, mid-action.
+
 ## v8.0.0 (2026-12-12)
 - Arena art redo per Derrick markup: new arena interior — jumbotron shows Ball Hard logo, center-court Ball Hard logo, top flags alternating Ball Hard logo flag / basketball, crowd waving Ball Hard logo flags, courtside banners right=Ball Hard orange, left=Untamed blue lion (KG shoutout), crowd mainly African American in many brown shades + other races scattered. Removed THE ARENA/BALL HARD GYM title + icon overlay from arena top. Players=videos thought clouds unchanged.
 
