@@ -132,7 +132,7 @@ window.BALL_HARD_CONFIG = {
   </div>
 </div>
 
-<!-- GTA-STYLE PRO SHOP v16: menu card RIGHT, character center, real product try-on -->
+<!-- GTA-STYLE PRO SHOP v17: menu card RIGHT, character center, real product try-on -->
 <section id="storeScene" hidden aria-label="Ball Hard Pro Shop">
  <div class="shop-stage" id="shopStage">
   <img class="shop-bg" src="assets/store-scene.jpg" alt="Inside the Ball Hard Pro Shop — clothing racks and sections">
@@ -155,12 +155,14 @@ window.BALL_HARD_CONFIG = {
  </div>
  <div class="shop-top"><button class="back" data-back>← Ball Hard</button><span class="shop-title">BALL HARD PRO SHOP</span>
  <button class="big-btn ghost" id="shopGridBtn">▦ Grid view</button>
+ <button class="big-btn" id="cartBtn">🛒 Cart (0)</button>
  <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Full store ↗</a></div>
  <p class="shop-hint">Walk the store — hover/tap a section to shop it 🎮</p>
  <div id="gtaMenu" hidden role="dialog" aria-label="Shop menu">
    <div class="gta-head"><img src="assets/flame-logo.png" alt=""><div><b>BALL HARD</b><small id="gtaSection">TEES</small></div><button id="gtaClose" aria-label="Close menu">✕</button></div>
    <div class="gta-body"><div id="gtaList" role="listbox" aria-label="Items"></div></div>
-   <div class="gta-foot">↑↓ / scroll to browse · tap = details · thanks for the support! 🔥</div>
+   <div class="gta-foot">↑↓ / scroll to browse · tap = details</div>
+   <button id="gtaAdd" class="cart-add-btn">🛒 Add selected to cart</button>
  </div>
  <div id="itemDetail" hidden role="dialog" aria-label="Item details">
    <img class="detail-logo" src="assets/logo.png" alt="Ball Hard Merch logo">
@@ -168,9 +170,67 @@ window.BALL_HARD_CONFIG = {
    <img id="detailImg" alt=""><h3 id="detailName"></h3><p id="detailDesc"></p>
    <p class="detail-price" id="detailPrice"></p>
    <p class="detail-ship">🚚 Shipping: calculated at Printify checkout (by location/speed)</p>
-   <a id="detailBuy" class="big-btn" href="#" target="_blank" rel="noopener">🛒 Buy on Printify ↗</a>
+   <button id="detailAdd" class="big-btn cart-add-btn">🛒 Add to Cart</button>
+   <a id="detailBuy" class="big-btn ghost" href="#" target="_blank" rel="noopener">Buy now on Printify ↗</a>
    <p class="detail-thanks">Thanks for the support! 🔥🏀 Ball Hard or go home.</p>
  </div>
+</section>
+
+<!-- v17 CART / COUNTER: in-app cart, details form, GTA checkout counter.
+     NO real purchase here — final payment completes on Printify. -->
+<div id="cartToast" hidden role="status"></div>
+<div id="cartForm" hidden role="dialog" aria-label="Add to cart details">
+  <div class="cart-card">
+    <div class="gta-head"><img src="assets/flame-logo.png" alt=""><div><b>ADD TO CART</b><small>Ball Hard Pro Shop</small></div><button id="cartFormClose" aria-label="Close">✕</button></div>
+    <div class="cart-form-body">
+      <div class="cart-form-item"><img id="cfImg" alt=""><div><b id="cfName"></b><span id="cfPrice"></span></div></div>
+      <label>Size <select id="cfSize"></select></label>
+      <label>Color <select id="cfColor"><option>As shown</option><option>Black</option><option>White</option><option>Orange</option><option>Other (pick on Printify)</option></select></label>
+      <label>Quantity <span class="qty-row"><button type="button" id="cfMinus">−</button><b id="cfQty">1</b><button type="button" id="cfPlus">+</button></span></label>
+      <p class="cart-note">Your details (optional — saved only on this device, never sent anywhere; you'll confirm them on Printify):</p>
+      <label>Name <input id="cfCustName" type="text" placeholder="Your name" autocomplete="name"></label>
+      <label>Email <input id="cfEmail" type="email" placeholder="you@email.com" autocomplete="email"></label>
+      <label>Address <input id="cfAddress" type="text" placeholder="Street address" autocomplete="street-address"></label>
+      <div class="cart-form-row">
+        <label>City <input id="cfCity" type="text" placeholder="City" autocomplete="address-level2"></label>
+        <label>State <input id="cfState" type="text" placeholder="TX" autocomplete="address-level1"></label>
+        <label>ZIP <input id="cfZip" type="text" placeholder="ZIP" autocomplete="postal-code"></label>
+      </div>
+      <button id="cfConfirm" class="big-btn cart-add-btn">🛒 Put it in my cart</button>
+      <p class="cart-note">Size/color confirmed on the Printify product page at checkout.</p>
+    </div>
+  </div>
+</div>
+<div id="cartDrawer" hidden role="dialog" aria-label="Your cart">
+  <div class="cart-card">
+    <div class="gta-head"><img src="assets/flame-logo.png" alt=""><div><b>YOUR CART</b><small>Ball Hard Pro Shop</small></div><button id="cartClose" aria-label="Close cart">✕</button></div>
+    <div id="cartItems"></div>
+    <div class="cart-totals">
+      <p><span>Subtotal</span><b id="cartSubtotal">$0.00</b></p>
+      <p><span>Shipping</span><b>Calculated on Printify</b></p>
+      <p class="cart-grand"><span>Estimated total</span><b id="cartTotal">$0.00</b></p>
+    </div>
+    <button id="goCounter" class="big-btn cart-add-btn">🧾 Go to the counter →</button>
+    <button id="keepShopping" class="big-btn ghost">Keep shopping</button>
+    <p class="cart-note">No charge here — payment finishes securely on Printify.</p>
+  </div>
+</div>
+<section id="counterPage" hidden aria-label="Checkout counter">
+  <div class="counter-stage"><img class="counter-bg" src="assets/counter-scene.jpg" alt="Ball Hard checkout counter with cashier"></div>
+  <div class="counter-top"><button class="back" id="counterBack">← Back to shop</button><span class="shop-title">🧾 CHECKOUT COUNTER</span></div>
+  <p class="counter-say">“Got you! Review your order, then finish up on Printify.” 🔥</p>
+  <div id="counterCard">
+    <div class="gta-head"><img src="assets/flame-logo.png" alt=""><div><b>ORDER SUMMARY</b><small>Ball Hard Pro Shop</small></div></div>
+    <div id="counterItems"></div>
+    <div id="counterCustomer" class="cart-note"></div>
+    <div class="cart-totals">
+      <p><span>Subtotal</span><b id="counterSubtotal">$0.00</b></p>
+      <p><span>Shipping + tax</span><b>Calculated on Printify</b></p>
+      <p class="cart-grand"><span>Estimated total</span><b id="counterTotal">$0.00</b></p>
+    </div>
+    <div id="counterBuyLinks"></div>
+    <p class="cart-note">Tap an item to open it on Printify — pick the same size/color, add to their cart, and pay there. <b>Payment completes on Printify; nothing is charged in this app.</b> Thanks for the support! 🔥🏀</p>
+  </div>
 </section>
 <section id="storeGrid" hidden aria-label="Ball Hard merch storefront">
  <div class="storegrid-top"><button class="back" data-back>← Ball Hard</button><h2>🛍️ BALL HARD MERCH</h2>

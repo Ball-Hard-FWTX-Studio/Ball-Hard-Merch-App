@@ -1,4 +1,4 @@
-// Ball Hard Merch v16.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
+// Ball Hard Merch v17.0.0 — master workflow: HTML splash, NO service worker, NO redirect.
 // v2: Arena auto-pulls latest @Ball_Hard uploads via YouTube RSS (no API key).
 // v3: Animated arena splash (spinning ring loader, falling confetti,
 //     jumbotron/crowd shimmer) on initial load AND when entering the store.
@@ -654,5 +654,103 @@
     if(e.key==='ArrowUp'){e.preventDefault();preview(Math.max(0,curIdx-1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
     if(e.key==='Enter'&&curItems[curIdx])openDetail(curItems[curIdx]);
     if(e.key==='Escape'){gtaMenu.hidden=true;detail.hidden=true;hideTryOn();}});
+
+
+  /* ===== v17 CART / COUNTER (no real purchase; pay on Printify) ===== */
+  var cart=[];try{cart=JSON.parse(localStorage.getItem('ballHardCart')||'[]');}catch(e){cart=[];}
+  var customer={};try{customer=JSON.parse(localStorage.getItem('ballHardCustomer')||'{}');}catch(e){}
+  var pendingProduct=null,pendingQty=1,detailProduct=null;
+  function money(n){return '$'+n.toFixed(2);}
+  function priceNum(p){return parseFloat(String(p.price).replace(/[^0-9.]/g,''))||0;}
+  function cartCount(){return cart.reduce(function(a,i){return a+i.qty;},0);}
+  function cartSubtotal(){return cart.reduce(function(a,i){return a+priceNum(i)*i.qty;},0);}
+  function saveCart(){try{localStorage.setItem('ballHardCart',JSON.stringify(cart));}catch(e){}
+    document.getElementById('cartBtn').textContent='🛒 Cart ('+cartCount()+')'+(cart.length?' · '+money(cartSubtotal()):'');}
+  function toast(msg){var t=document.getElementById('cartToast');t.textContent=msg;t.hidden=false;
+    clearTimeout(t._h);t._h=setTimeout(function(){t.hidden=true;},2600);}
+  function openCartForm(prod){if(!prod)return;pendingProduct=prod;pendingQty=1;
+    document.getElementById('cfImg').src=prod.image;
+    document.getElementById('cfName').textContent=prod.name.trim();
+    document.getElementById('cfPrice').textContent=prod.price;
+    document.getElementById('cfQty').textContent='1';
+    var wear=wearOf(prod),sizes=wear==='torso'?['S','M','L','XL','2XL','3XL']:['One size'];
+    var sel=document.getElementById('cfSize');sel.innerHTML='';
+    sizes.forEach(function(z){var o=document.createElement('option');o.textContent=z;if(z==='L')o.selected=true;sel.appendChild(o);});
+    ['CustName','Email','Address','City','State','Zip'].forEach(function(k){
+      var el=document.getElementById('cf'+k);if(el&&customer[k])el.value=customer[k];});
+    document.getElementById('cartForm').hidden=false;}
+  document.getElementById('cfMinus').addEventListener('click',function(){pendingQty=Math.max(1,pendingQty-1);document.getElementById('cfQty').textContent=pendingQty;});
+  document.getElementById('cfPlus').addEventListener('click',function(){pendingQty=Math.min(99,pendingQty+1);document.getElementById('cfQty').textContent=pendingQty;});
+  document.getElementById('cartFormClose').addEventListener('click',function(){document.getElementById('cartForm').hidden=true;});
+  document.getElementById('cfConfirm').addEventListener('click',function(){
+    if(!pendingProduct)return;
+    var size=document.getElementById('cfSize').value,color=document.getElementById('cfColor').value;
+    ['CustName','Email','Address','City','State','Zip'].forEach(function(k){customer[k]=document.getElementById('cf'+k).value.trim();});
+    try{localStorage.setItem('ballHardCustomer',JSON.stringify(customer));}catch(e){}
+    var found=null;cart.forEach(function(i){if(i.url===pendingProduct.url&&i.size===size&&i.color===color)found=i;});
+    if(found)found.qty+=pendingQty;
+    else cart.push({name:pendingProduct.name.trim(),price:pendingProduct.price,url:pendingProduct.url,image:pendingProduct.image,size:size,color:color,qty:pendingQty});
+    saveCart();document.getElementById('cartForm').hidden=true;detail.hidden=true;
+    toast('🛒 Added to cart — '+pendingProduct.name.trim()+' ('+size+') × '+pendingQty);});
+  function cartLineHTML(i,idx,editable){
+    var d=document.createElement('div');d.className='cart-line';
+    var img=document.createElement('img');img.src=i.image;img.alt='';
+    var mid=document.createElement('div');
+    var b=document.createElement('b');b.textContent=i.name;
+    var sm=document.createElement('small');sm.textContent='Size '+i.size+' · '+i.color+' · Qty '+i.qty;
+    mid.appendChild(b);mid.appendChild(sm);
+    var pr=document.createElement('span');pr.className='line-price';pr.textContent=money(priceNum(i)*i.qty);
+    d.appendChild(img);d.appendChild(mid);d.appendChild(pr);
+    if(editable){
+      var minus=document.createElement('button');minus.textContent='−';minus.setAttribute('aria-label','One less');
+      minus.addEventListener('click',function(){i.qty--;if(i.qty<1)cart.splice(idx,1);saveCart();renderCart();});
+      var plus=document.createElement('button');plus.textContent='+';plus.setAttribute('aria-label','One more');
+      plus.addEventListener('click',function(){i.qty=Math.min(99,i.qty+1);saveCart();renderCart();});
+      var del=document.createElement('button');del.textContent='✕';del.setAttribute('aria-label','Remove item');
+      del.addEventListener('click',function(){cart.splice(idx,1);saveCart();renderCart();});
+      d.appendChild(minus);d.appendChild(plus);d.appendChild(del);}
+    return d;}
+  function renderCart(){
+    var box=document.getElementById('cartItems');box.innerHTML='';
+    if(!cart.length){var e=document.createElement('p');e.className='cart-empty';
+      e.textContent='Your cart is empty — go grab some Ball Hard gear! 🔥';box.appendChild(e);}
+    cart.forEach(function(i,idx){box.appendChild(cartLineHTML(i,idx,true));});
+    document.getElementById('cartSubtotal').textContent=money(cartSubtotal());
+    document.getElementById('cartTotal').textContent=money(cartSubtotal())+' + shipping';
+    document.getElementById('goCounter').disabled=!cart.length;}
+  function openCart(){renderCart();document.getElementById('cartDrawer').hidden=false;}
+  document.getElementById('cartBtn').addEventListener('click',openCart);
+  document.getElementById('cartClose').addEventListener('click',function(){document.getElementById('cartDrawer').hidden=true;});
+  document.getElementById('keepShopping').addEventListener('click',function(){document.getElementById('cartDrawer').hidden=true;});
+  document.getElementById('gtaAdd').addEventListener('click',function(){openCartForm(curItems[curIdx]);});
+  document.getElementById('detailAdd').addEventListener('click',function(){openCartForm(detailProduct||curItems[curIdx]);});
+  /* remember which product the detail popup is showing */
+  var _openDetail=openDetail;openDetail=function(p){detailProduct=p;_openDetail(p);};
+  function renderCounter(){
+    var box=document.getElementById('counterItems');box.innerHTML='';
+    cart.forEach(function(i,idx){box.appendChild(cartLineHTML(i,idx,false));});
+    var cust=[];
+    if(customer.CustName)cust.push('👤 '+customer.CustName);
+    var addr=[customer.Address,customer.City,customer.State,customer.Zip].filter(Boolean).join(', ');
+    if(addr)cust.push('📦 Ship to: '+addr);
+    if(customer.Email)cust.push('✉️ '+customer.Email);
+    document.getElementById('counterCustomer').textContent=cust.length?cust.join('  ·  '):'';
+    document.getElementById('counterSubtotal').textContent=money(cartSubtotal());
+    document.getElementById('counterTotal').textContent=money(cartSubtotal())+' + shipping/tax';
+    var links=document.getElementById('counterBuyLinks');links.innerHTML='';
+    cart.forEach(function(i){
+      var a=document.createElement('a');a.className='big-btn cart-add-btn';a.href=i.url;a.target='_blank';a.rel='noopener';
+      a.textContent='💳 Finish & pay on Printify — '+i.name+' ('+i.size+', ×'+i.qty+') ↗';
+      links.appendChild(a);});
+    var store=document.createElement('a');store.className='big-btn ghost';
+    store.href=cfg.STORE_URL||'https://ball-hard.printify.me/';store.target='_blank';store.rel='noopener';
+    store.textContent='Open the full Ball Hard store ↗';links.appendChild(store);}
+  document.getElementById('goCounter').addEventListener('click',function(){
+    if(!cart.length)return;
+    document.getElementById('cartDrawer').hidden=true;
+    renderCounter();document.getElementById('counterPage').hidden=false;});
+  document.getElementById('counterBack').addEventListener('click',function(){
+    document.getElementById('counterPage').hidden=true;showShop();});
+  saveCart();
 
 })();

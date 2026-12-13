@@ -1,5 +1,12 @@
 # Patch Notes
 
+## v17.0.0 (2026-12-12)
+- IN-APP CART + GTA CHECKOUT COUNTER (no real purchase in app): GTA menu gets 'Add selected to cart' button; item detail gets 'Add to Cart' (Buy now on Printify kept). Add opens a Ball Hard menu form: size (S-3XL / One size), color, quantity stepper, optional name/email/address/city/state/ZIP (saved only on this device, never sent; confirmed on Printify).
+- CART: header Cart button with count + subtotal, toast on add, cart drawer with item lines (thumb/size/color/qty, +/-/remove), subtotal, shipping calculated on Printify, estimated total, Keep shopping / Go to the counter. Cart persists in localStorage; same item+size+color merges quantities.
+- COUNTER: 'Go to the counter' opens a GTA Suburban-style checkout scene (generated Ball Hard version: counter in back with cashier + customer, racks and folded-clothes tables foreground, hoodie mannequin, neon Fitting Rooms sign, beanie shelves, Ball Hard logo signage) with order summary card (items, customer details if entered, subtotal, shipping/tax on Printify, estimated total) and per-item 'Finish & pay on Printify' buttons linking to the real Printify product pages + full store link. Honest copy throughout: payment completes on Printify, nothing charged in the app; re-pick same size/color there.
+- Try-on/sections/grid/arena unchanged.
+- Verified headless 1600x900 file://: Hoodies menu -> Add -> form (XL, qty 2, name/city) -> toast + Cart (2) $75.16; second item via detail Add; cart drawer 2 lines subtotal $112.74; counter scene + summary + 2 Printify product links + store link; zero page errors. Screenshots: store-v17-cart.png / store-v17-counter.png. (Product thumbs blank in offline test only; load live.)
+
 ## v16.0.0 (2026-12-12)
 - TRY-ON UPGRADE: GTA menu card moved to the RIGHT side (slides in from the right, item list + prices as a card); character stays center; detail popup moved left so it never covers the menu.
 - REAL PRODUCT ON THE PERSON: switching items (hover/scroll/arrow keys) animates the actual Printify product image from the menu onto the character with a fade/slide/scale settle + cyan scan sweep + glow. Tops (tees/hoodies/long sleeve) land on the torso, beanies/hats land on the head, pillows/other non-wearable items show BIG as a floating preview. Name + price caption under the character.

@@ -778,3 +778,45 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
   .tryon-glow{opacity:.5}
 }
 #storeScene:has(#tryOn:not([hidden])) .shop-hint{display:none}
+
+/* ===== v17 CART / COUNTER ===== */
+.cart-add-btn{background:linear-gradient(180deg,#fb8c00,#e65100)!important;color:#fff!important;border:2px solid #ffd54f!important;font-weight:900;cursor:pointer;width:100%}
+#gtaAdd{border-radius:0;padding:13px;font-size:16px}
+#cartBtn{margin:0;padding:10px 16px;font-size:14px;width:auto}
+#cartToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:#1b5e20;color:#fff;border:2px solid #69f0ae;border-radius:999px;padding:12px 22px;font-weight:800;box-shadow:0 14px 40px #000;animation:gtaMenuIn .3s}
+#cartToast[hidden]{display:none}
+#cartForm,#cartDrawer{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center;padding:14px}
+#cartForm[hidden],#cartDrawer[hidden]{display:none}
+.cart-card{width:min(460px,96vw);max-height:92vh;overflow-y:auto;background:rgba(10,6,3,.98);border:2px solid #f57c00;border-radius:14px;color:#fff;box-shadow:0 22px 70px #000;animation:gtaMenuIn .3s}
+.cart-card .gta-head button{margin-left:auto;background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer}
+.cart-form-body{padding:16px;display:flex;flex-direction:column;gap:11px}
+.cart-form-body label{display:flex;flex-direction:column;gap:5px;font-weight:700;color:#ffe0b2;font-size:14px}
+.cart-form-body select,.cart-form-body input{background:#1a120a;color:#fff;border:1px solid #f57c00;border-radius:9px;padding:11px;font-size:16px;width:100%;box-sizing:border-box}
+.cart-form-item{display:flex;gap:12px;align-items:center}
+.cart-form-item img{width:74px;height:74px;object-fit:contain;background:#fff;border-radius:10px}
+.cart-form-item b{display:block}.cart-form-item span{color:#ffd54f;font-weight:900;font-size:19px}
+.cart-form-row{display:grid;grid-template-columns:1.4fr .7fr .9fr;gap:9px}
+.qty-row{display:flex;align-items:center;gap:14px}
+.qty-row button{width:40px;height:40px;border-radius:10px;background:#f57c00;color:#000;border:0;font-size:21px;font-weight:900;cursor:pointer}
+.cart-note{color:#ffcc80;font-size:13px;line-height:1.45;margin:4px 0}
+#cartItems,#counterItems{padding:10px 14px;display:flex;flex-direction:column;gap:10px}
+.cart-line{display:flex;gap:11px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(245,124,0,.5);border-radius:11px;padding:9px}
+.cart-line img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:8px}
+.cart-line div{flex:1;min-width:0}.cart-line b{display:block;font-size:14px}.cart-line small{color:#ffcc80}
+.cart-line .line-price{color:#ffd54f;font-weight:900;white-space:nowrap}
+.cart-line button{background:#000;color:#fff;border:1px solid #f57c00;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.cart-empty{text-align:center;color:#ffe0b2;padding:22px}
+.cart-totals{padding:6px 16px;border-top:1px solid rgba(245,124,0,.5)}
+.cart-totals p{display:flex;justify-content:space-between;margin:8px 0}
+.cart-grand{font-size:19px;color:#ffd54f;font-weight:900}
+#cartDrawer .big-btn,#counterCard .big-btn{width:calc(100% - 28px);margin:8px 14px}
+#counterPage{position:fixed;inset:0;z-index:60;background:#0a0503;display:flex;align-items:center;justify-content:center}
+#counterPage[hidden]{display:none}
+.counter-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.counter-bg{width:min(100vw,177.78vh);aspect-ratio:16/9;object-fit:contain}
+.counter-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;display:flex;gap:12px;align-items:center;z-index:3}
+.counter-top .back{background:rgba(0,0,0,.6);border:2px solid rgba(245,124,0,.7);border-radius:999px;padding:8px 14px;cursor:pointer}
+.counter-say{position:absolute;left:3%;bottom:5%;z-index:3;background:rgba(0,0,0,.78);color:#ffe0b2;border:1px solid #f57c00;border-radius:14px;padding:12px 16px;font-weight:700;max-width:min(420px,60vw)}
+#counterCard{position:absolute;right:2.5%;top:9%;width:min(430px,94vw);max-height:86vh;overflow-y:auto;background:rgba(10,6,3,.96);border:2px solid #ffd54f;border-radius:14px;color:#fff;z-index:4;box-shadow:0 22px 70px #000;animation:gtaMenuIn .35s}
+#counterCustomer{padding:0 16px}
+@media(max-width:700px){.counter-say{display:none}#counterCard{right:50%;transform:translateX(50%);top:auto;bottom:2%;max-height:62vh}}
