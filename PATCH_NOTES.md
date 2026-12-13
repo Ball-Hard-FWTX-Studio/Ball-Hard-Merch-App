@@ -1,5 +1,7 @@
 # Patch Notes
 
+## v10.0.0 (2026-12-12)
+- Arena art final touches: jumbotron displays Derrick's ORIGINAL Ball Hard logo exact (Ball_Hard_Original_logo), same exact logo painted at center court in court perspective, right courtside banner carries the Ball Hard wording pulled from the transparent logo (Ball_Hard_Transparent_Logo_Upright) along the orange banner. Left Untamed green/black/white side unchanged from v9.
 ## v9.0.0 (2026-12-12)
 - Arena = Untamed vs Ball Hard game: left/Untamed side recolored to Untamed Fit green/black/white — left hanging banner with exact Untamed Fit lion logo, neighboring basketball banners green/black/white, white dripping UNTAMED text along left courtside. Right side stays Ball Hard orange. Players on court in bold team jerseys: Untamed green/black/white vs Ball Hard orange/black, mid-action.
 
