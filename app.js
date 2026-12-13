@@ -35,7 +35,9 @@
       a.appendChild(img);a.appendChild(b);a.appendChild(s);g.appendChild(a);
     });
   })();
-  function showGrid(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeGrid.hidden=false;}
+  var storeScene=document.getElementById('storeScene');
+  function showGrid(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeScene.hidden=true;storeGrid.hidden=false;}
+  function showShop(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeGrid.hidden=true;storeScene.hidden=false;}
   function iframeBlocked(){
     try{var d=frame.contentDocument;return !d||d.URL==='about:blank';}catch(e){return false;} /* cross-origin throw = really loaded */
   }
@@ -178,24 +180,10 @@
 
   function showCenter() {
     document.body.classList.remove('shopping', 'door-open');
-    arenaPage.hidden = true; storeBar.hidden = true; storeGate.hidden = true; storeGrid.hidden = true;
+    arenaPage.hidden = true; storeBar.hidden = true; storeGate.hidden = true; storeGrid.hidden = true; storeScene.hidden = true;
     center.style.display = '';
   }
-  function showStore() {
-    document.body.classList.remove('door-open');
-    arenaPage.hidden = true;
-    if (!cfg.STORE_URL) { center.style.display = 'none'; storeGate.hidden = false; return; }
-    /* Printify blocks framing (grey broken-doc, esp. file://): local file = grid
-       straight away; hosted = try iframe, poll for blocked about:blank -> grid. */
-    if (location.protocol === 'file:') { showGrid(); return; }
-    document.body.classList.add('shopping');
-    storeGate.hidden = true; storeGrid.hidden = true; center.style.display = 'none'; storeBar.hidden = false;
-    var tries=0, poll=setInterval(function(){
-      if(!document.body.classList.contains('shopping')){clearInterval(poll);return;}
-      if(frameLoaded && !iframeBlocked()){clearInterval(poll);return;}
-      if(++tries>=10){clearInterval(poll);showGrid();}
-    },500);
-  }
+  function showStore() { showShop(); }
   document.getElementById('arenaChoice').addEventListener('click', function () {
     arenaPage.hidden = false; center.style.display = 'none';
   });
@@ -546,5 +534,51 @@
     resize();
     requestAnimationFrame(tick);
   })();
+
+
+  /* ===== GTA-STYLE PRO SHOP v15 ===== */
+  function catOf(p){var n=p.name.toLowerCase();
+    if(/beanie|hat|cap/.test(n))return 'Beanies & Hats';
+    if(/hoodie/.test(n))return 'Hoodies';
+    if(/long sleeve/.test(n))return 'Long Sleeve';
+    return 'Tees';}
+  var gtaMenu=document.getElementById('gtaMenu'),gtaList=document.getElementById('gtaList');
+  var detail=document.getElementById('itemDetail'),curItems=[],curIdx=0;
+  function preview(i){curIdx=i;var p=curItems[i];if(!p)return;
+    Array.prototype.forEach.call(gtaList.children,function(el,j){el.classList.toggle('sel',j===i);});
+    document.getElementById('gtaPreviewImg').src=p.image;
+    document.getElementById('gtaPreviewName').textContent=p.name.trim();
+    document.getElementById('gtaPreviewPrice').textContent=p.price;}
+  function openDetail(p){detail.hidden=false;
+    document.getElementById('detailImg').src=p.image;
+    document.getElementById('detailName').textContent=p.name.trim();
+    document.getElementById('detailDesc').textContent='Official Ball Hard '+catOf(p).replace(/s$/,'').toLowerCase()+' — printed to order on Printify. Pick your size/color on the product page. Ball Hard or go home! 🔥';
+    document.getElementById('detailPrice').textContent=p.price;
+    document.getElementById('detailBuy').href=p.url;}
+  function openSection(sec){curItems=catalog.products.filter(function(p){return sec==='All Merch'||catOf(p)===sec;});
+    document.getElementById('gtaSection').textContent=sec.toUpperCase();
+    gtaList.innerHTML='';detail.hidden=true;gtaMenu.hidden=false;
+    curItems.forEach(function(p,i){var b=document.createElement('button');b.className='gta-item';b.setAttribute('role','option');
+      var sp=document.createElement('span');sp.textContent='★ '+p.name.trim();
+      var pr=document.createElement('b');pr.textContent=p.price;
+      b.appendChild(sp);b.appendChild(pr);
+      b.addEventListener('mouseenter',function(){preview(i);});
+      b.addEventListener('focus',function(){preview(i);});
+      b.addEventListener('click',function(){preview(i);openDetail(p);});
+      gtaList.appendChild(b);});
+    if(curItems.length)preview(0);}
+  Array.prototype.forEach.call(document.querySelectorAll('.shop-hot'),function(h){
+    h.addEventListener('click',function(){openSection(h.getAttribute('data-section'));});});
+  document.getElementById('gtaClose').addEventListener('click',function(){gtaMenu.hidden=true;detail.hidden=true;});
+  document.getElementById('detailClose').addEventListener('click',function(){detail.hidden=true;});
+  document.getElementById('shopGridBtn').addEventListener('click',showGrid);
+  var g2s=document.getElementById('gridToShop');if(g2s)g2s.addEventListener('click',showShop);
+  gtaList.addEventListener('scroll',function(){ /* scrolling menu changes preview to top visible item */
+    var kids=gtaList.children;for(var i=0;i<kids.length;i++){if(kids[i].offsetTop+kids[i].offsetHeight>gtaList.scrollTop+8){if(i!==curIdx)preview(i);break;}}});
+  document.addEventListener('keydown',function(e){if(gtaMenu.hidden)return;
+    if(e.key==='ArrowDown'){e.preventDefault();preview(Math.min(curItems.length-1,curIdx+1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
+    if(e.key==='ArrowUp'){e.preventDefault();preview(Math.max(0,curIdx-1));gtaList.children[curIdx].scrollIntoView({block:'nearest'});}
+    if(e.key==='Enter'&&curItems[curIdx])openDetail(curItems[curIdx]);
+    if(e.key==='Escape'){gtaMenu.hidden=true;detail.hidden=true;}});
 
 })();

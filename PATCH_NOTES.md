@@ -1,5 +1,11 @@
 # Patch Notes
 
+## v15.0.0 (2026-12-12)
+- GTA V-STYLE PRO SHOP: Merch Shop now opens inside a zoomed-out Ball Hard Pro Shop interior (generated scene, character from behind center like GTA, racks/sections around walls, Ball Hard logo signage, shoppers). Sections: Tees (left rack), Beanies & Hats (shelves), Hoodies (center racks), Long Sleeve (right rack), All Merch (logo wall). Hover/tap section = electric cyan glow + label.
+- PONSONBYS-STYLE MENU: top-left category menu, orange BALL HARD header with small flame logo in menu corner (not huge), category subheader, ★ item list with prices, white highlighted selected row. Scroll/hover/arrow-keys changes center try-on preview (selected item + name + price over the character). Tap item = detail popup: description, price, shipping (calculated at Printify checkout), thanks-for-support, small logo corner, Buy on Printify link.
+- Products auto-categorized from catalog.js (16 products). Grid view kept as fallback button (+ back to Pro Shop), full-store link kept. Hotspots on exact 16:9 contain stage (never cropped, align all viewports).
+- Verified headless 1600x900 file://: shop scene opens, 6 hotspots, hover glow, Hoodies menu 4 items, arrow changes preview, detail popup + Printify buy link, grid fallback 16 cards, zero page errors. (Remote product images don't load in offline headless test; load on live site.)
+
 ## v14.0.0 (2026-12-12)
 - ARENA SCENE FIX per Derrick: LOWER sideline/bleacher camera angle, NO top balcony/mezzanine layer, single-level gym. Black Ball Hard banner brought DOWN low on the wall behind the right basketball goal; Untamed Fit lion banner kept on the left glass wall. Bleachers visible in the foreground, glass entrance doors visible far left.
 - EXACTLY 10 players on court, 5v5 (5 Untamed green vs 5 Ball Hard orange, counted in both court scenes + door scene), TWO basketball goals — one at each end, full-court game. Camera tripod ~6ft (player height) on the floor in the near right corner with Derrick behind it filming. Sideline people spaced out with backpacks/gym bags; framed past packed-game photos on the right wall. Door scene = same lower angle, guys walking in/out the left glass doors.
