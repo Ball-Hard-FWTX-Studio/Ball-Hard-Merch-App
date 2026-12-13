@@ -544,3 +544,75 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
  .bench-side{bottom:104px}.bleacher-person{width:50px;height:84px}.player-fig{width:50px;height:78px}}
 @media (prefers-reduced-motion:reduce){.player-fig,.bench-player,.bench-towel,
  .limb,.svg-ball{animation:none!important}}
+
+/* ---------- v12: STILL players (easy hover), bench = videos, sub fade/walk ----------
+   Court + bench players are still figures with only a subtle 2px idle bob
+   on the inner figure (button itself never moves = stable hover target).
+   Poses are fixed per slot. Bench players are real video buttons with the
+   same thought-memory cloud + tap-to-play as court players. Substitution:
+   stills fade + walk a short step toward their own sideline, new stills
+   fade + walk in from the sidelines. */
+.player-fig{animation:idleBob 3.4s ease-in-out infinite alternate}
+@keyframes idleBob{from{transform:translateX(-50%) translateY(0)}
+ to{transform:translateX(-50%) translateY(-2px)}}
+.limb,.svg-ball{animation:none!important}
+/* fixed poses (no playing motion) */
+.pose-dribbler .arm-r{transform:rotate(14deg)}
+.pose-dribbler .arm-l{transform:rotate(-18deg)}
+.pose-dribbler .svg-ball{transform:translateY(10px)}
+.pose-defender .arm-l{transform:rotate(52deg)}
+.pose-defender .arm-r{transform:rotate(-52deg)}
+.pose-defender .leg-l{transform:rotate(-8deg)}
+.pose-defender .leg-r{transform:rotate(8deg)}
+.pose-shooter .arm-l{transform:rotate(128deg)}
+.pose-shooter .arm-r{transform:rotate(-128deg)}
+.pose-shooter .svg-ball{transform:translate(-14px,-26px)}
+.pose-cutter .arm-l{transform:rotate(-26deg)}
+.pose-cutter .arm-r{transform:rotate(24deg)}
+.pose-cutter .leg-l{transform:rotate(-16deg)}
+.pose-cutter .leg-r{transform:rotate(14deg)}
+.pose-post .arm-l{transform:rotate(40deg)}
+.pose-post .arm-r{transform:rotate(-16deg)}
+.pose-post .svg-ball{transform:translate(-6px,-7px)}
+.pose-bench .arm-l{transform:rotate(10deg)}
+.pose-bench .arm-r{transform:rotate(-10deg)}
+/* bench players are buttons now */
+#bench{z-index:6}
+.bench-player{background:none;border:0;cursor:pointer;padding:0;
+ pointer-events:auto;animation:none;transform:translateY(12px);
+ transition:transform .55s ease,opacity .55s ease}
+.bench-player .player-fig{animation:idleBob 3.8s ease-in-out infinite alternate}
+.bench-player.selected{z-index:30;filter:drop-shadow(0 0 12px rgba(255,213,79,.95))}
+.bench-untamed .bench-player.selected{filter:drop-shadow(0 0 12px rgba(0,230,118,.95))}
+.bench-ballhard .bench-player.selected{filter:drop-shadow(0 0 12px rgba(255,150,40,.95))}
+.bench-player .thought-bubble{width:190px;bottom:calc(100% + 16px)}
+.bench-untamed .bench-player .thought-bubble{transform:translateX(-8%) scale(.7)}
+.bench-untamed .bench-player:hover .thought-bubble,
+.bench-untamed .bench-player:focus-visible .thought-bubble,
+.bench-untamed .bench-player.selected .thought-bubble{transform:translateX(-8%) scale(1);opacity:1}
+.bench-ballhard .bench-player .thought-bubble{transform:translateX(-92%) scale(.7)}
+.bench-ballhard .bench-player:hover .thought-bubble,
+.bench-ballhard .bench-player:focus-visible .thought-bubble,
+.bench-ballhard .bench-player.selected .thought-bubble{transform:translateX(-92%) scale(1);opacity:1}
+.bleacher-person:focus-visible .thought-bubble{opacity:1;transform:translateX(-50%) scale(1)}
+.bleacher-person.edge-left:focus-visible .thought-bubble{transform:translateX(-16%) scale(1)}
+.bleacher-person.edge-right:focus-visible .thought-bubble{transform:translateX(-84%) scale(1)}
+/* substitution: fade + short walk to/from own sideline (stills, not running) */
+.bleacher-person{transition:transform .55s ease,opacity .55s ease}
+#arenaPage.sub-out .bleacher-person.team-untamed{transform:translate(calc(-50% - 7vw),-100%) scale(var(--depth,1));opacity:0}
+#arenaPage.sub-out .bleacher-person.team-ballhard{transform:translate(calc(-50% + 7vw),-100%) scale(var(--depth,1));opacity:0}
+#arenaPage.sub-out .bench-player{opacity:0}
+#arenaPage.sub-out .bench-untamed .bench-player{transform:translate(-4vw,12px)}
+#arenaPage.sub-out .bench-ballhard .bench-player{transform:translate(4vw,12px)}
+#arenaPage.sub-in .bleacher-person.team-untamed{animation:subFadeInLeft .6s ease both}
+#arenaPage.sub-in .bleacher-person.team-ballhard{animation:subFadeInRight .6s ease both}
+@keyframes subFadeInLeft{from{transform:translate(calc(-50% - 7vw),-100%) scale(var(--depth,1));opacity:0}
+ to{transform:translate(-50%,-100%) scale(var(--depth,1));opacity:1}}
+@keyframes subFadeInRight{from{transform:translate(calc(-50% + 7vw),-100%) scale(var(--depth,1));opacity:0}
+ to{transform:translate(-50%,-100%) scale(var(--depth,1));opacity:1}}
+#arenaPage.sub-in .bench-untamed .bench-player{animation:benchFadeInLeft .6s ease both}
+#arenaPage.sub-in .bench-ballhard .bench-player{animation:benchFadeInRight .6s ease both}
+@keyframes benchFadeInLeft{from{transform:translate(-4vw,12px);opacity:0}to{transform:translate(0,12px);opacity:1}}
+@keyframes benchFadeInRight{from{transform:translate(4vw,12px);opacity:0}to{transform:translate(0,12px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.player-fig,.bench-player .player-fig{animation:none}
+ #arenaPage.sub-in .bleacher-person,#arenaPage.sub-in .bench-player{animation:none}}

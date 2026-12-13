@@ -1,5 +1,11 @@
 # Patch Notes
 
+## v12.0.0 (2026-12-12)
+- Arena players STILL for easy hovering: court 5v5 (5 Untamed green vs 5 Ball Hard orange) are still figures in fixed poses (dribbler/defender/shooter/cutter/post) with only a subtle 2px idle bob — no more full playing motion, button itself never moves.
+- BENCH PLAYERS ARE VIDEOS TOO: bench (up to 3 per team) are real video players with the same hover/tap thought-memory cloud (thumbnail + title + team/jersey) and tap-again jumbotron play as court players — not decoration.
+- Team rosters: videos split alternately/evenly into Untamed and Ball Hard rosters (~15-per-team capacity as catalog grows; currently 8 vs 7 from 15 videos, so bench shows 3 green + 2 orange — never a duplicated video). Each video-player keeps a permanent jersey number + skin tone across court/bench/subs; numbers change as different players rotate in.
+- Substitution = bench checks in: 'Sub in next videos' fades/walks court+bench stills a short step toward their own sideline, advances each roster by 3 (bench enters the game, starters sit, next roster players take the bench), new stills fade/walk in. Repeated subs cycle EVERY video through the court on both teams equally and loop. Auto-sub toggle unchanged (pauses while any court/bench preview is open or a video plays).
+
 ## v11.0.0 (2026-12-12)
 - Arena 5v5: 10 animated players on court — 5 Untamed green (left) vs 5 Ball Hard orange (right), each player IS a video. Animated SVG ballers in team jerseys with real motion per role: dribbling (ball bouncing), defense (arms wide, sliding), shooting (jump shot, ball arcs), cutting/running, post play. Diverse skin tones, jersey numbers. Hover/tap a player = thought-memory cloud (thumbnail + title), tap again/cloud = jumbotron player.
 - Animated bench both sidelines: 3 players per team clapping, stretching, towel-waving, bouncing, waiting to sub; bench stands and heads toward the court during a substitution.
