@@ -1,5 +1,17 @@
 # Patch Notes
 
+## v23.0.0 (2026-12-12)
+- STRICT DEPARTMENTS: every catalog product carries an explicit
+  "dept" matching its Printify type (Tees 8, Hoodies 4, Long Sleeve 3,
+  Beanies & Hats 1). app.js catOf() uses dept when present and
+  auto-categorizes new products by strict type keywords — shorts/
+  joggers/leggings/pants -> Bottoms, hoodie/sweatshirt -> Hoodies,
+  tee/tank/polo -> Tees, long sleeve -> Long Sleeve, etc. (25/25
+  rule tests pass, incl. "Ball Hard Basketball Shorts" -> Bottoms;
+  current 16-product snapshot has no shorts yet, they file correctly
+  when added). Dept label shows on grid cards + menu info. Bottoms/
+  Shoes/Socks preview big instead of torso try-on.
+
 ## v22.0.0 (2026-12-12)
 - GTA GAME-ART REDO per Derrick: scenes were photorealistic/real-life — now ALL 14 scene images are GTA V animated video-game art style (stylized 3D game render, animated-but-realistic GTA people, clean game textures/lighting), NOT photorealistic. Same filenames: store, 4 department sections, counter, jewelry case, arena A/B/door/gym (5v5 Untamed green vs Ball Hard orange, black Ball Hard banner, tripod camera + Derrick, sideline people), entrance, entrance-landscape, arena-splash. Scenes 2048x1152 (arena-gym 1920x1280, entrance 1024x1024, entrance-landscape 1376x768, arena-splash 768x1376).
 - BIGGER STORE, DERRICK'S SCREENSHOT THEME: main store + all 4 department close-ups rebuilt from his screenshot store — same room/walls (dark charcoal paneled walls, orange spotlights, orange/black swirl carpet, giant torch/fire Ball Hard wall logo center back wall — flaming basketball torch bowl over bold Ball Hard lettering — colorful graphic tees left, hoodies center, hat shelves both sides of the logo, man in black puffer right) but BIGGER with more sections and way more products packed in: tees + folded stacks left, kids & pets corner bottom-left (pet beds), logo + hat shelves + shopping bags back wall, two hoodie racks center, home tables (blankets/mugs/bags) center-bottom, hats + long-sleeve/jackets + checkout counter right, glass jewelry case bottom-right. Department scenes match the same room: apparel (tees/hoodies/shoe wall), accessories (beanies/caps, sunglasses, keychains, jewelry case), home (pillows/blankets/mugs/bags/phone cases), kids-pets (kids tees/hoodies, pet beds, dogs).
