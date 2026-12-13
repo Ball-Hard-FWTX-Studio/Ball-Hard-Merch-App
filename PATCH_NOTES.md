@@ -1,5 +1,19 @@
 # Patch Notes
 
+## v29.0.0 (2026-12-12)
+- SAME MAIN DUDE EVERY SECTION (Derrick): apparel, accessories, home
+  and kids-pets section scenes now all show the same guy from the
+  whole-store view — low cut, black hoodie with burnt-orange
+  sleeves/hood, Ball Hard logo big on the back — like he's shopping
+  around as you cut between sections. Old box-hair/orange-cream
+  hoodie guy gone. Same positions/poses so try-on overlays align.
+- BALL HARD ONLY ON CLOTHES: apparel + kids walls are Ball Hard logo
+  and Ball Hard text designs in different styles/colorways
+  (black/orange/cream/charcoal/grey). Skeletons/skulls/evil graphics
+  and Cowboys-style star logos banned from all scenes.
+- Derrick confirmed on his PC: .env key FOUND, Printify API server
+  setup works (localhost run, not double-click HTML).
+
 ## v28.0.0 (2026-12-12)
 - BALL HARD GEAR EVERYWHERE (Derrick): main dude foreground now wears
   a black/burnt-orange Ball Hard hoodie, logo big across the back;
