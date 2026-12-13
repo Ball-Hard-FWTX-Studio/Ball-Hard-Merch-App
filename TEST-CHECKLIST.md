@@ -1,12 +1,9 @@
-# Test Checklist — Ball Hard Merch v38.0.0
+# Test Checklist — v39.0.0
 
-- [ ] Hover an item in a department list: orange gradient + silver sheen, black text, neon glow, slow pulse, slight pop
-- [ ] Hover sections in Store Sections picker: same orange glow treatment
-- [ ] Hover buttons (Grid, Cart, Sections, Aa): grow a tad, neon orange outline glow
-- [ ] Scroll a long list (All Merch): scrollbar dark/orange glowing, never plain white/gray
-- [ ] Hover Aa font button: dark tooltip, orange neon border, app font — no plain gray box
-- [ ] Whole store: neon cursive "Fitting Rooms" sign neat above the stalls; tapping stalls still opens try-on
-- [ ] Fitting rooms try-on still works, 62 items
-- [ ] Checkout address autocomplete still drops down and fills
-- [ ] White item preview clean; store fills window, no black bars
-- [ ] Cart + Pay in app form still work
+- [ ] Fitting Rooms sign on back wall, NO black oval plaque
+- [ ] Hover sections: shaped outline traces object, theme color, NO square/blue box; click still opens section
+- [ ] 🎨 theme button: switch Blue/Christmas/Halloween/Gold/back; whole app changes; reload remembers pick
+- [ ] Scene tint toggle on/off works
+- [ ] Fitting rooms try-on opens, all items listed
+- [ ] Sections picker, grid, cart, checkout form + address autocomplete still work
+- [ ] Scrollbar + tooltips themed, buttons pop on hover

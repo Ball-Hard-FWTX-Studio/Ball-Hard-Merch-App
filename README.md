@@ -1,4 +1,4 @@
-# Ball Hard Merch App v7.0.0
+# Ball Hard Merch App v39.0.0
 PWA cloned from Untamed Merch structure. Dark smoke/ember theme, final Ball Hard Merch logo icon.
 - Entrance artwork (assets/entrance.jpg portrait/square + assets/entrance-landscape.jpg landscape, auto-switch by orientation) with Arena + Merch Shop hotspots and animated plaza life.
 - Animated arena splash (assets/arena-splash.jpg) on initial load and store entry: spinning ring loader around the flaming basketball, falling confetti, jumbotron/crowd shimmer. Fades on store iframe load or ~6.5s, removed from DOM.

@@ -1,3 +1,9 @@
+# Patch Notes v39.0.0 (2026-12-13)
+- Fitting Rooms neon cursive ON back wall over baked sign, black oval plaque DELETED, smaller/integrated.
+- Square hover boxes GONE: shaped polygon outlines trace sections (stalls/racks/counter/jewelry), orange neon, pop+brightness, invisible until hover. Entrance arena/shop outlines orange (not blue).
+- Theme switcher 🎨 bottom-right: Ball Hard Orange / Blue / Christmas / Halloween / Gold, whole app + optional scene tint, remembered.
+- 62 items, checkout/autocomplete/sections picker intact. Cache-bust ?v=39.
+
 # Patch Notes
 
 ## v38.0.0 (2026-12-13)
