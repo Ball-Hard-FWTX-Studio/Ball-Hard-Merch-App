@@ -289,201 +289,105 @@
     return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
-  /* v12: STILL 5v5 + bench, every player (court AND bench) IS a video.
-     Videos split alternately into two team rosters (Untamed / Ball Hard,
-     equal +/-1; roster capacity ~15 per team as the catalog grows).
-     Each video-player keeps a permanent jersey number + skin tone.
-     A team shows 5 on court + up to 3 on the bench = a window into its
-     roster. SUB advances the window by 3: the bench checks into the game,
-     3 starters sit, next roster players take the bench — repeated subs
-     cycle EVERY video through court and bench on both teams equally. */
-  var SKIN = ['#5c3a21','#7a4a2b','#8d5524','#a0663a','#c68642','#e0ac69','#f1c27d','#ffdbac','#6b4226','#96613d'];
-  /* [x%, y%, team] — Untamed left half, Ball Hard right half, court depth rows */
-  var SPOTS = [
-    [38,60,'untamed'],[45,66,'untamed'],[35,74,'untamed'],[43,81,'untamed'],[47,91,'untamed'],
-    [62,60,'ballhard'],[55,66,'ballhard'],[65,74,'ballhard'],[57,81,'ballhard'],[53,91,'ballhard']
+  /* v13: REALISTIC SCENES — tiny SVG guys REMOVED. Generated scene stills
+     (arena-scene-a/b = two moments of same run, arena-scene-door = guys
+     walking in/out) fill a 16:9 stage; invisible hotspots sit over the
+     realistic court (10) + sideline (10) people. Hover/tap person =
+     thought-memory cloud; tap again = jumbotron. DOOR hotspot (invisible,
+     electric neon glow on hover) or Sub button = fade to door scene,
+     fade to the other court scene, videos advance by only 5 (partial,
+     realistic rotation — not everybody changes; sideline guys check in,
+     some sit, new guys arrive over rotations). Cycles all videos, loops;
+     as catalog/RSS grows toward 100+, same rotation covers them. */
+  var sceneIdx = 0; /* 0=A 1=B */
+  var SCENES = [
+   {cls:'scene-a', spots:[
+     /* court 5 green + 5 orange */[32,74],[43,69],[49,69],[41,55],[53,47],
+     [62,80],[65,58],[52,55],[56,50],[64,49],
+     /* sideline */[14,69],[24,61],[27,60],[32,53],[35,52],[39,45],[43,43],[75,47],[78,51],[82,72]]},
+   {cls:'scene-b', spots:[
+     [36,59],[53,63],[57,48],[47,45],[29,81],
+     [69,56],[63,46],[56,38],[35,83],[54,79],
+     [9,78],[18,71],[2,85],[61,93],[82,52],[83,56],[84,61],[87,31],[22,96],[95,80]]}
   ];
-  var COURT = 5, BENCH = 3;
-  var JERSEY_NUMBERS = {
-    untamed:  [3,7,11,23,32,4,8,15,21,30,1,5,9,24,34],
-    ballhard: [1,5,9,24,30,6,10,13,22,33,2,7,11,23,32]
-  };
-  function teamRosters() {
-    var rosters = { untamed: [], ballhard: [] };
-    allVideos.forEach(function (v, i) {
-      var team = (i % 2 === 0) ? 'untamed' : 'ballhard';
-      var rosterIdx = Math.floor(i / 2);
-      rosters[team].push({
-        video: v, team: team, rosterIdx: rosterIdx,
-        number: JERSEY_NUMBERS[team][rosterIdx % JERSEY_NUMBERS[team].length],
-        skin: SKIN[(i * 3 + 1) % SKIN.length]
-      });
-    });
-    return rosters;
-  }
-  /* Window of COURT+BENCH players for a team at the current sub offset.
-     If a roster is smaller than the window (e.g. 7), show only real
-     players — never duplicate a video to fill a bench seat. */
-  function teamWindow(roster) {
-    var out = [], n = roster.length;
-    for (var k = 0; k < Math.min(COURT + BENCH, n); k++)
-      out.push(roster[(subOffset + k) % n]);
-    return out;
-  }
   function updateArenaStatus(prefix) {
-    var r = teamRosters();
-    arenaStatus.textContent = prefix + ' 5v5+bench · 🟢 Untamed roster ' + r.untamed.length +
-      ' vs 🟠 Ball Hard ' + r.ballhard.length + ' · ' + allVideos.length +
-      ' videos — hover/tap any player';
+    arenaStatus.textContent = prefix + ' ' + allVideos.length +
+      ' games — hover/tap a player or sideline guy, tap the cloud to watch · tap a 🚪 door for next run';
   }
-  /* Still SVG baller (v12): fixed pose per slot (dribbler, defender,
-     shooter, cutter, post) + only a subtle idle bob in CSS, so players
-     are easy to hover. Ball shown for dribbler/shooter/post poses. */
-  function makePlayerFigure(team, skin, number, role) {
-    var NS = 'http://www.w3.org/2000/svg';
-    function el(tag, attrs) {
-      var e = document.createElementNS(NS, tag);
-      for (var k in attrs) e.setAttribute(k, attrs[k]);
-      return e;
-    }
-    var fig = document.createElement('span');
-    fig.className = 'player-fig pose-' + role;
-    fig.setAttribute('aria-hidden', 'true');
-    var svg = el('svg', { viewBox: '0 0 60 92', 'class': 'player-svg' });
-    /* legs (behind shorts) */
-    svg.appendChild(el('line', { x1:26, y1:56, x2:19, y2:84, 'class':'limb leg leg-l', stroke:skin }));
-    svg.appendChild(el('line', { x1:34, y1:56, x2:42, y2:84, 'class':'limb leg leg-r', stroke:skin }));
-    svg.appendChild(el('ellipse', { cx:17, cy:87, rx:7, ry:3.4, 'class':'shoe shoe-l' }));
-    svg.appendChild(el('ellipse', { cx:44, cy:87, rx:7, ry:3.4, 'class':'shoe shoe-r' }));
-    /* arms (behind torso at shoulder) */
-    svg.appendChild(el('line', { x1:20, y1:30, x2:8,  y2:50, 'class':'limb arm arm-l', stroke:skin }));
-    svg.appendChild(el('line', { x1:40, y1:30, x2:52, y2:50, 'class':'limb arm arm-r', stroke:skin }));
-    /* shorts + jersey torso */
-    svg.appendChild(el('rect', { x:19, y:50, width:22, height:14, rx:4, 'class':'svg-shorts' }));
-    svg.appendChild(el('path', { d:'M19 24 Q30 19 41 24 L43 52 L17 52 Z', 'class':'svg-jersey' }));
-    var num = el('text', { x:30, y:44, 'class':'svg-number', 'text-anchor':'middle' });
-    num.textContent = number; svg.appendChild(num);
-    /* head + hair */
-    svg.appendChild(el('circle', { cx:30, cy:13, r:9.5, fill:skin, 'class':'svg-head' }));
-    svg.appendChild(el('path', { d:'M20.5 12 Q21 3.5 30 3.5 Q39 3.5 39.5 12 Q34 7.5 30 7.5 Q26 7.5 20.5 12Z', 'class':'svg-hair' }));
-    /* ball for dribbler / shooter / post */
-    if (role === 'dribbler' || role === 'shooter' || role === 'post') {
-      var g = el('g', { 'class':'svg-ball' });
-      g.appendChild(el('circle', { cx:52, cy:56, r:8, 'class':'ball-body' }));
-      g.appendChild(el('path', { d:'M44 56 H60 M52 48 V64 M46 50 Q52 56 46 62 M58 50 Q52 56 58 62', 'class':'ball-lines' }));
-      svg.appendChild(g);
-    }
-    fig.appendChild(svg);
-    return fig;
-  }
-  /* Shared player button: court and bench players behave identically —
-     hover/tap = thought-memory cloud (thumbnail + title), tap again or
-     tap the cloud = jumbotron player. */
-  function clearSelected() {
-    arenaPage.querySelectorAll('.selected').forEach(function (x) { x.classList.remove('selected'); });
-  }
-  function makePlayerButton(entry, pose, extraClass) {
-    var v = entry.video, team = entry.team;
-    var p = document.createElement('button');
-    p.className = extraClass + ' team-' + team;
-    p.dataset.team = team; p.dataset.videoId = v.id;
-    p.dataset.jersey = String(entry.number);
-    p.setAttribute('aria-label', (team === 'untamed' ? 'Untamed' : 'Ball Hard') +
-      ' #' + entry.number + ', video: ' + v.title +
-      '. Tap for preview, tap again to watch on the jumbotron.');
-    var fig = makePlayerFigure(team, entry.skin, entry.number, pose);
-    fig.style.animationDelay = ((entry.rosterIdx % 5) * 0.45) + 's';
-    var bubble = document.createElement('span'); bubble.className = 'thought-bubble';
-    var img = document.createElement('img'); img.src = v.thumb; img.alt = ''; img.loading = 'lazy';
-    var t = document.createElement('b'); t.textContent = v.title;
-    var d = document.createElement('small');
-    d.textContent = (team === 'untamed' ? '🟢 Untamed' : '🟠 Ball Hard') + ' #' + entry.number +
-      (fmtDate(v.published) ? ' · ' + fmtDate(v.published) : '') + ' · ▶ tap again: jumbotron';
-    bubble.appendChild(img); bubble.appendChild(t); bubble.appendChild(d);
-    p.appendChild(fig); p.appendChild(bubble);
-    p.addEventListener('click', function () {
-      if (subbing) return;
-      if (p.classList.contains('selected')) { openPlayer(v); return; }
-      clearSelected(); p.classList.add('selected');
-    });
-    p.addEventListener('mouseenter', function () {
-      if (subbing) return;
-      clearSelected(); p.classList.add('selected');
-    });
-    p.addEventListener('mouseleave', function () { p.classList.remove('selected'); });
-    p.addEventListener('focus', function () { if (!subbing) { clearSelected(); p.classList.add('selected'); } });
-    p.addEventListener('blur', function () { p.classList.remove('selected'); });
+  function clearSelected(){arenaPage.querySelectorAll('.selected').forEach(function(x){x.classList.remove('selected')});}
+  function makePersonButton(v,i,spot){
+    var team=i<5?'untamed':(i<10?'ballhard':'sideline');
+    var p=document.createElement('button');
+    p.className='person-hotspot team-'+team+(spot[0]<22?' edge-left':spot[0]>78?' edge-right':'')+(spot[1]<52?' cloud-below':'');
+    p.dataset.videoId=v.id; p.dataset.spot=String(i);
+    p.style.left=spot[0]+'%'; p.style.top=spot[1]+'%';
+    p.setAttribute('aria-label','Video: '+v.title+'. Tap for memory preview, tap again to watch.');
+    var bubble=document.createElement('span'); bubble.className='thought-bubble';
+    var img=document.createElement('img'); img.src=v.thumb; img.alt=''; img.loading='lazy';
+    var t=document.createElement('b'); t.textContent=v.title;
+    var d=document.createElement('small');
+    d.textContent=(team==='untamed'?'🟢 Untamed':team==='ballhard'?'🟠 Ball Hard':'🏀 Got next')+
+      (fmtDate(v.published)?' · '+fmtDate(v.published):'')+' · ▶ tap again: watch';
+    bubble.appendChild(img);bubble.appendChild(t);bubble.appendChild(d);
+    p.appendChild(bubble);
+    p.addEventListener('click',function(){if(subbing)return;
+      if(p.classList.contains('selected')){openPlayer(v);return;}
+      clearSelected();p.classList.add('selected');});
+    p.addEventListener('mouseenter',function(){if(!subbing){clearSelected();p.classList.add('selected');}});
+    p.addEventListener('mouseleave',function(){p.classList.remove('selected');});
+    p.addEventListener('focus',function(){if(!subbing){clearSelected();p.classList.add('selected');}});
+    p.addEventListener('blur',function(){p.classList.remove('selected');});
     return p;
   }
-  var POSES = ['dribbler','defender','shooter','cutter','post'];
-  function renderCrowd() {
-    bleachers.innerHTML = '';
-    var bench = document.getElementById('bench');
-    bench.innerHTML = '';
-    var rosters = teamRosters();
-    ['untamed','ballhard'].forEach(function (team, ti) {
-      var win = teamWindow(rosters[team]);
-      /* court: first 5 of the window */
-      win.slice(0, COURT).forEach(function (entry, i) {
-        var spot = SPOTS[ti * COURT + i];
-        var p = makePlayerButton(entry, POSES[i % POSES.length],
-          'bleacher-person' + (spot[0] < 40 ? ' edge-left' : spot[0] > 60 ? ' edge-right' : ''));
-        p.style.left = spot[0] + '%'; p.style.top = spot[1] + '%';
-        p.style.setProperty('--depth', (0.60 + (spot[1] - 60) / 31 * 0.42).toFixed(2));
-        bleachers.appendChild(p);
-      });
-      /* bench: next players in the window — real videos, hoverable */
-      var side = document.createElement('div');
-      side.className = 'bench-side bench-' + team;
-      var label = document.createElement('div'); label.className = 'bench-label';
-      label.textContent = team === 'untamed' ? '🟢 BENCH' : '🟠 BENCH';
-      side.appendChild(label);
-      win.slice(COURT, COURT + BENCH).forEach(function (entry, i) {
-        var bp = makePlayerButton(entry, 'bench', 'bench-player');
-        side.appendChild(bp);
-      });
-      var plank = document.createElement('div'); plank.className = 'bench-plank';
-      side.appendChild(plank);
-      bench.appendChild(side);
-    });
-    var canSub = rosters.untamed.length > COURT || rosters.ballhard.length > COURT;
-    moreBtn.hidden = !canSub;
-    document.getElementById('autoRotate').hidden = !canSub;
+  function showScene(cls){
+    arenaPage.querySelectorAll('.arena-scene').forEach(function(im){
+      im.classList.toggle('on',im.classList.contains(cls));});
   }
-  function substitute() {
-    var rosters = teamRosters();
-    if (subbing || (rosters.untamed.length <= COURT && rosters.ballhard.length <= COURT)) return;
-    subbing = true;
-    clearSelected();
-    /* stills fade + walk toward their own sideline (court and bench) */
-    arenaPage.classList.add('sub-out');
-    arenaStatus.textContent = '🔄 Subbing — bench checking in…';
-    setTimeout(function () {
-      subOffset += BENCH; /* bench (3) checks in; window wraps per-roster = loops all */
-      arenaPage.classList.remove('sub-out');
+  function renderCrowd(){
+    bleachers.innerHTML='';
+    if(!allVideos.length)return;
+    var spots=SCENES[sceneIdx].spots;
+    var n=Math.min(spots.length,allVideos.length); /* never duplicate a video */
+    for(var i=0;i<n;i++){
+      var v=allVideos[(subOffset+i)%allVideos.length];
+      bleachers.appendChild(makePersonButton(v,i,spots[i]));
+    }
+    var canSub=allVideos.length>5;
+    moreBtn.hidden=!canSub;
+    document.getElementById('autoRotate').hidden=!canSub;
+  }
+  function substitute(){
+    if(subbing||allVideos.length<=5)return;
+    subbing=true; clearSelected();
+    arenaStatus.textContent='🚪 Next run coming in the door…';
+    bleachers.classList.add('fading');
+    showScene('scene-door'); /* guys walking in/out */
+    setTimeout(function(){
+      subOffset=(subOffset+5)%allVideos.length; /* partial rotation */
+      sceneIdx=1-sceneIdx;
       renderCrowd();
-      arenaPage.classList.add('sub-in'); /* new stills fade + walk in from sidelines */
-      updateArenaStatus('🔥 Subs in!');
-      setTimeout(function () { arenaPage.classList.remove('sub-in'); subbing = false; }, 650);
-    }, 600);
+      showScene(SCENES[sceneIdx].cls);
+      bleachers.classList.remove('fading');
+      updateArenaStatus('🔥 New run on court!');
+      setTimeout(function(){subbing=false;},700);
+    },1700);
   }
-  moreBtn.addEventListener('click', substitute);
-  var autoBtn = document.getElementById('autoRotate');
-  function setAutoSub(on) {
-    autoSub = on;
-    autoBtn.setAttribute('aria-pressed', String(on));
-    autoBtn.textContent = on ? '🔁 Auto-sub: ON' : '🔁 Auto-sub: OFF';
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    if (on) autoTimer = setInterval(function () {
-      /* only while arena is showing, no video playing, nobody mid-preview */
-      if (arenaPage.hidden || !document.getElementById('playerOverlay').hidden) return;
-      if (arenaPage.querySelector('.selected')) return;
-      substitute();
-    }, 25000);
-    try { localStorage.setItem('ballHardAutoSub', on ? '1' : '0'); } catch (e) {}
+  moreBtn.addEventListener('click',substitute);
+  ['doorLeft','doorRight'].forEach(function(id){
+    document.getElementById(id).addEventListener('click',substitute);});
+  var autoBtn=document.getElementById('autoRotate');
+  function setAutoSub(on){
+    autoSub=on; autoBtn.setAttribute('aria-pressed',String(on));
+    autoBtn.textContent=on?'🔁 Auto-sub: ON':'🔁 Auto-sub: OFF';
+    if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+    if(on)autoTimer=setInterval(function(){
+      if(arenaPage.hidden||!document.getElementById('playerOverlay').hidden)return;
+      if(arenaPage.querySelector('.selected'))return;
+      substitute();},30000);
+    try{localStorage.setItem('ballHardAutoSub',on?'1':'0');}catch(e){}
   }
-  autoBtn.addEventListener('click', function () { setAutoSub(!autoSub); });
-  try { if (localStorage.getItem('ballHardAutoSub') === '1') setAutoSub(true); } catch (e) {}
+  autoBtn.addEventListener('click',function(){setAutoSub(!autoSub);});
+  try{if(localStorage.getItem('ballHardAutoSub')==='1')setAutoSub(true);}catch(e){}
 
   function loadArena() {
     if (arenaLoaded) return;

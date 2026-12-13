@@ -1,5 +1,10 @@
 # Patch Notes
 
+## v13.0.0 (2026-12-12)
+- REALISTIC ARENA: tiny orange SVG jersey guys REMOVED entirely. Three generated photorealistic scene stills (arena-scene-a/b = two moments of same run, arena-scene-door = guys walking in/out) in a 16:9 stage: glass-wall rec gym, 10 realistic players 5v5 (Untamed green vs Ball Hard orange, mainly African American various brown shades + others), ~10-12 people spaced around sidelines/bleachers with backpacks, bench guys, camera on tripod far top-right with Derrick behind it (neat side beard, smaller narrower goatee), BLACK banner with Ball Hard logo high on far wall (not white), Untamed banner, framed past packed-game photos on right wall.
+- Invisible hotspots over realistic court (10) + sideline (10) people: hover/tap = thought-memory cloud (thumbnail+title), tap again = jumbotron player. With current 15 videos, 15 people are active (never duplicate a video); all 20 spots activate as catalog grows.
+- DOOR sub sequence: invisible door hotspots (left glass doors + right door), hover = electric cyan neon glow around door. Tap door (or Sub button / auto-sub) = fade to door scene (guys walking in/out), fade to other court scene, videos advance by only 5 — partial realistic rotation, not everybody changes; sideline guys check in, some sit, new guys arrive over rotations. Cycles all videos and loops; rotation scales to 100+ as catalog/RSS expands (RSS currently returns latest 15).
+
 ## v12.0.0 (2026-12-12)
 - Arena players STILL for easy hovering: court 5v5 (5 Untamed green vs 5 Ball Hard orange) are still figures in fixed poses (dribbler/defender/shooter/cutter/post) with only a subtle 2px idle bob — no more full playing motion, button itself never moves.
 - BENCH PLAYERS ARE VIDEOS TOO: bench (up to 3 per team) are real video players with the same hover/tap thought-memory cloud (thumbnail + title + team/jersey) and tap-again jumbotron play as court players — not decoration.

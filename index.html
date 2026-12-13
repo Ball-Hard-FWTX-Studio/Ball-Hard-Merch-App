@@ -95,25 +95,26 @@ window.BALL_HARD_CONFIG = {
   </div>
 </main>
 
-<!-- ARENA v5: inside the arena — jumbotron + bleacher people are the videos.
-     Hover/tap a person = thought-bubble memory preview; tap again = zoom into
-     the jumbotron player. More videos = crowd walks out, new crowd walks in. -->
+<!-- ARENA v13: realistic scene stills, people hotspots = videos, door = sub -->
 <section id="arenaPage" hidden aria-label="Ball Hard Arena">
-  <img class="arena-bg" src="assets/arena-gym.jpg" alt="">
+  <div class="arena-stage" id="arenaStage">
+    <img class="arena-scene scene-a on" src="assets/arena-scene-a.jpg" alt="">
+    <img class="arena-scene scene-b" src="assets/arena-scene-b.jpg" alt="">
+    <img class="arena-scene scene-door" src="assets/arena-scene-door.jpg" alt="">
+    <div id="bleachers" class="bleachers" aria-live="polite" aria-label="Realistic 5 versus 5 game plus sideline people — each person is a video. Hover or tap a person for their memory cloud, tap again to watch. Tap a door to sub in next videos."></div>
+    <button id="doorLeft" class="door-hotspot door-left" aria-label="Gym door — tap to sub in next videos"></button>
+    <button id="doorRight" class="door-hotspot door-right" aria-label="Side door — tap to sub in next videos"></button>
+  </div>
   <div class="arena-shade" aria-hidden="true"></div>
   <div class="arena-top">
     <button class="back" data-back>← Back</button>
     <span class="arena-spacer"></span>
   </div>
   <p id="arenaStatus" class="arena-status" role="status">Players got next — tap one 🏀</p>
-  <div id="bleachers" class="bleachers" aria-live="polite"
-       aria-label="5 versus 5 on court — each player is a video. Hover or tap a player for their memory cloud, tap again to watch on the jumbotron."></div>
-  <div id="bench" aria-label="Bench players, each one is a video"></div>
   <div class="arena-actions">
-    <button id="moreVideos" class="big-btn" hidden>🔄 Sub in next videos</button>
+    <button id="moreVideos" class="big-btn" hidden>🚪 Sub in next videos (or tap a door)</button>
     <button id="autoRotate" class="big-btn ghost" aria-pressed="false" hidden>🔁 Auto-sub: OFF</button>
-    <a id="ytLink" class="big-btn ghost" href="https://www.youtube.com/@Ball_Hard"
-       target="_blank" rel="noopener">▶️ Open the Ball Hard channel</a>
+    <a id="ytLink" class="big-btn ghost" href="https://www.youtube.com/@Ball_Hard" target="_blank" rel="noopener">▶️ Open the Ball Hard channel</a>
     <button class="big-btn ghost" id="arenaToStore">🛍️ Shop the merch store →</button>
   </div>
 </section>

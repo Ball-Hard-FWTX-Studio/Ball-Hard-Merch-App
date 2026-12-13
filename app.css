@@ -616,3 +616,45 @@ body.door-open #center{transition:opacity 1s .35s;opacity:0;pointer-events:none}
 @keyframes benchFadeInRight{from{transform:translate(4vw,12px);opacity:0}to{transform:translate(0,12px);opacity:1}}
 @media (prefers-reduced-motion:reduce){.player-fig,.bench-player .player-fig{animation:none}
  #arenaPage.sub-in .bleacher-person,#arenaPage.sub-in .bench-player{animation:none}}
+
+/* ---------- v13 REALISTIC ARENA SCENES ---------- */
+.arena-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ width:min(100vw,calc(100dvh*16/9));height:min(100dvh,calc(100vw*9/16));
+ box-shadow:0 0 80px rgba(0,0,0,.8);overflow:hidden;background:#000}
+.arena-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+ opacity:0;transition:opacity .8s ease;pointer-events:none}
+.arena-scene.on{opacity:1}
+#arenaPage .bleachers{position:absolute;inset:0;z-index:4;transition:opacity .5s ease}
+#arenaPage .bleachers.fading{opacity:0;pointer-events:none}
+.person-hotspot{position:absolute;width:7.5%;height:19%;min-width:34px;min-height:54px;
+ transform:translate(-50%,-88%);background:transparent;border:0;cursor:pointer;padding:0;z-index:4}
+.person-hotspot:hover,.person-hotspot.selected{z-index:30}
+.person-hotspot::after{content:"";position:absolute;left:50%;top:6%;width:70%;aspect-ratio:1;
+ transform:translateX(-50%);border-radius:50%;opacity:0;transition:opacity .2s;
+ box-shadow:0 0 0 2px rgba(0,229,255,.0),0 0 22px 6px rgba(0,229,255,.55)}
+.person-hotspot:hover::after,.person-hotspot.selected::after{opacity:1}
+.person-hotspot .thought-bubble{width:min(210px,42vw)}
+.person-hotspot.cloud-below .thought-bubble{bottom:auto;top:calc(100% + 8px)}
+.person-hotspot.cloud-below .thought-bubble::before{bottom:auto;top:-22px}
+.person-hotspot.cloud-below .thought-bubble::after{bottom:auto;top:-34px}
+.person-hotspot.edge-left .thought-bubble{transform:translateX(-14%) scale(.7)}
+.person-hotspot.edge-left:hover .thought-bubble,.person-hotspot.edge-left.selected .thought-bubble{transform:translateX(-14%) scale(1)}
+.person-hotspot.edge-right .thought-bubble{transform:translateX(-86%) scale(.7)}
+.person-hotspot.edge-right:hover .thought-bubble,.person-hotspot.edge-right.selected .thought-bubble{transform:translateX(-86%) scale(1)}
+.team-sideline .thought-bubble{border-color:#00b8d4}
+.door-hotspot{position:absolute;z-index:5;background:transparent;border:2px solid transparent;
+ border-radius:6px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.door-left{left:0;top:52%;width:9%;height:34%}
+.door-right{right:0;top:68%;width:7.5%;height:32%}
+.door-hotspot:hover,.door-hotspot:focus-visible{border-color:#00e5ff;
+ box-shadow:0 0 18px 4px rgba(0,229,255,.85),inset 0 0 24px rgba(0,229,255,.45);
+ animation:doorNeon .8s ease-in-out infinite alternate}
+@keyframes doorNeon{from{box-shadow:0 0 10px 2px rgba(0,229,255,.6),inset 0 0 14px rgba(0,229,255,.3)}
+ to{box-shadow:0 0 26px 7px rgba(0,229,255,.95),inset 0 0 30px rgba(0,229,255,.55)}}
+@media (prefers-reduced-motion:reduce){.arena-scene{transition:none}.door-hotspot:hover{animation:none}}
+.arena-shade,.arena-status{pointer-events:none}
+.arena-top{pointer-events:none}.arena-top .back{pointer-events:auto}
+.person-hotspot:hover .thought-bubble,.person-hotspot:focus-visible .thought-bubble,
+.person-hotspot.selected .thought-bubble{opacity:1;transform:translateX(-50%) scale(1)}
+.person-hotspot.edge-left:hover .thought-bubble,.person-hotspot.edge-left.selected .thought-bubble{transform:translateX(-14%) scale(1)}
+.person-hotspot.edge-right:hover .thought-bubble,.person-hotspot.edge-right.selected .thought-bubble{transform:translateX(-86%) scale(1)}
