@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=50">
+<link rel="stylesheet" href="app.css?v=53">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -94,6 +94,7 @@ window.BALL_HARD_CONFIG = {
       <svg class="bldg-outline" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="8,30 50,14 94,28 94,90 8,90"/></svg><span class="hotspot-chip">🛍️ Merch Shop</span>
     </button>
     <p class="entrance-hint">Walk in the Merch Shop 🚶 or tap the Arena 🏟️</p>
+    <button id="entrancePhoneBtn" class="bh-phone-chip">📱 Derrick's phone on the desk</button>
   </div>
 </main>
 
@@ -198,6 +199,7 @@ window.BALL_HARD_CONFIG = {
  <button class="big-btn ghost" id="shopGridBtn">▦ Grid view</button>
  <button id="zoomOutBtn" class="big-btn ghost" hidden>← Whole store</button>
  <button class="big-btn ghost" id="memberChip" data-tip="Your membership — tap to log in / settings">👤 Guest</button>
+ <button class="big-btn ghost" id="shopPhoneBtn">📱 Phone</button>
  <button class="big-btn" id="cartBtn">🛒 Cart (0)</button>
  <a class="big-btn ghost" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Ball Hard Printify ↗</a></div>
  <button id="sectionsBtn" class="big-btn" aria-haspopup="dialog">☰ Store Sections</button>
@@ -414,7 +416,7 @@ window.BALL_HARD_CONFIG = {
       <section><h3>🔤 Menu font</h3>
         <button id="officeFont" class="big-btn ghost">Aa — tap for next font</button>
       </section>
-      <p class="paper-note light">Ball Hard Merch v52.0.0 · 62 products · 🔥🏀</p>
+      <p class="paper-note light">Ball Hard Merch v53.0.0 · 62 products · 🔥🏀</p>
     </div>
   </div>
 </div>
@@ -442,7 +444,120 @@ window.BALL_HARD_CONFIG = {
   <p class="walkin-say">🚶 Walking in… look around, it's all yours 🔥</p>
 </div>
 
+
+<!-- v53 DERRICK'S PHONE: desk -> pickup POV -> phone OS + BLUEtube -->
+<section id="bhPhoneFlow" hidden aria-label="Derrick's phone">
+  <img id="bhDesk" class="bh-frame" src="assets/phone-desk.jpg" alt="Derrick at the Ball Hard membership desk, his phone lying flat on the desk in front of him">
+  <img id="bhPov" class="bh-frame" src="assets/phone-pov-derrick.jpg" alt="Derrick holding his phone in the Ball Hard store, racks and fitting rooms behind him" hidden>
+  <button id="bhPickUp" aria-label="Pick up the phone on the desk"><span>📱 Pick up the phone</span></button>
+  <button id="bhPhoneBack" class="back">← Back to store</button>
+  <p id="bhPhoneHint">Derrick's phone is on the desk — tap it to pick it up 📱</p>
+  <div id="bhDevice" hidden>
+    <div class="bh-notch"></div>
+    <div class="bh-status"><span id="bhClock">9:41</span><span>📶 🔋</span>
+      <button id="bhExpand" aria-label="Expand phone fullscreen">⛶</button>
+      <button id="bhPutDown" aria-label="Put phone down">✕</button></div>
+    <div id="bhHome" class="bh-screen">
+      <img id="bhWall" class="bh-wall" src="assets/store-scene.jpg" alt="">
+      <div class="bh-apps">
+        <button data-bhapp="bluetube"><span class="bh-icon bluetube-icon">▶</span><span>BLUEtube</span></button>
+        <button data-bhapp="browser"><span class="bh-icon browser-icon">🌐</span><span>Browser</span></button>
+        <button data-bhapp="merch"><img src="assets/logo-badge.png" alt=""><span>Ball Hard Merch</span></button>
+        <button data-bhapp="music"><span class="bh-icon music-icon">🎵</span><span>Music</span></button>
+        <button data-bhapp="photos"><span class="bh-icon photos-icon">🖼️</span><span>Photos</span></button>
+        <button data-bhapp="settings"><span class="bh-icon settings-icon">⚙️</span><span>Settings</span></button>
+      </div>
+      <p class="bh-homehint">Tap an app • ⛶ fullscreen • ✕ put phone down</p>
+    </div>
+    <div id="bhBluetube" class="bh-screen bh-apppage bt" hidden>
+      <div class="bt-head">
+        <button class="bh-back" data-bhhome>←</button>
+        <b class="bt-logo"><span>▶</span> BLUEtube</b>
+        <a class="bt-open" href="https://www.youtube.com/@Ball_Hard" target="_blank" rel="noopener">Open ↗</a>
+      </div>
+      <div class="bt-search"><input id="btSearch" placeholder="Search Ball Hard videos" aria-label="Search Ball Hard videos"><button id="btSearchBtn">🔎</button></div>
+      <div class="bt-tabs" role="tablist">
+        <button data-bttab="home" class="on">🏠 Home</button>
+        <button data-bttab="shorts">⚡ Shorts</button>
+        <button data-bttab="library">📚 Library</button>
+      </div>
+      <div id="btHomePane" class="bt-pane">
+        <div class="bt-player"><iframe id="btFrame" title="BLUEtube player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+        <h3 id="btTitle">Loading @Ball_Hard…</h3>
+        <div class="bt-channel"><img src="assets/logo-badge.png" alt=""><div><b>Ball Hard</b><small>@Ball_Hard</small></div>
+          <a href="https://www.youtube.com/@Ball_Hard?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a></div>
+        <p id="btStatus" class="bt-status" role="status">Pulling the latest uploads…</p>
+        <div id="btList" class="bt-list" aria-label="Ball Hard videos — scroll and tap one"></div>
+      </div>
+      <div id="btShortsPane" class="bt-pane" hidden>
+        <div class="bt-shortwrap">
+          <iframe id="btShortFrame" title="BLUEtube Shorts player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <div class="bt-shortbtns"><button id="btShortPrev" aria-label="Previous Short">↑</button><button id="btShortNext" aria-label="Next Short">↓</button></div>
+        </div>
+        <h3 id="btShortTitle">Ball Hard Shorts</h3>
+        <p class="bt-status">Swipe up/down or tap ↑ ↓ for the next Short ⚡</p>
+        <div id="btShortList" class="bt-shortlist" aria-label="Ball Hard Shorts"></div>
+      </div>
+      <div id="btLibraryPane" class="bt-pane" hidden>
+        <h3>📚 Your BLUEtube Library</h3>
+        <p class="bt-status">Videos you tap get saved here on this device.</p>
+        <div id="btLibrary" class="bt-list"></div>
+        <button id="btClearLib" class="bh-bigbtn ghost">Clear library</button>
+      </div>
+      <nav class="bt-bottom">
+        <button data-bttab="home" class="on">🏠<small>Home</small></button>
+        <button data-bttab="shorts">⚡<small>Shorts</small></button>
+        <button id="btBottomMerch">🛍️<small>Merch</small></button>
+        <button data-bttab="library">📚<small>Library</small></button>
+      </nav>
+    </div>
+    <div id="bhBrowser" class="bh-screen bh-apppage" hidden>
+      <button class="bh-back" data-bhhome>← Home</button>
+      <h3>🌐 Browser</h3>
+      <div class="bh-chips">
+        <button data-bhurl="https://ball-hard.printify.me/">🛍️ Printify Store</button>
+        <button data-bhurl="https://www.youtube.com/@Ball_Hard">▶️ @Ball_Hard</button>
+        <button data-bhurl="https://ball-hard-fwtx-studio.github.io/Ball-Hard-Merch-App/">🔥 Ball Hard App</button>
+      </div>
+      <div class="bh-row"><input id="bhUrl" value="https://ball-hard.printify.me/"><button id="bhGo">Go</button></div>
+      <a id="bhOpenFull" href="https://ball-hard.printify.me/" target="_blank" rel="noopener">Open full ↗</a>
+      <iframe id="bhWeb" title="In-phone browser"></iframe>
+      <p class="bh-note">Some sites (Printify/YouTube) block framing — tap Open full if it stays blank.</p>
+    </div>
+    <div id="bhMusic" class="bh-screen bh-apppage" hidden>
+      <button class="bh-back" data-bhhome>← Home</button>
+      <h3>🎵 Ball Hard Music</h3>
+      <p id="bhNow">Pick a track — Rambo on the beat 🔥</p>
+      <audio id="bhAudio" controls preload="none"></audio>
+      <div id="bhTracks" class="bh-tracks"></div>
+    </div>
+    <div id="bhPhotos" class="bh-screen bh-apppage" hidden>
+      <button class="bh-back" data-bhhome>← Home</button>
+      <h3>🖼️ Photos</h3>
+      <div class="bh-gallery">
+        <img src="assets/logo.png" alt="Ball Hard logo"><img src="assets/phone-desk.jpg" alt="Derrick at the desk">
+        <img src="assets/phone-pov-derrick.jpg" alt="Derrick holding his phone"><img src="assets/store-scene.jpg" alt="Store">
+        <img src="assets/entrance-street.jpg" alt="Entrance"><img src="assets/membership-desk-mirrored.jpg" alt="Membership desk">
+        <img src="assets/arena-scene-a.jpg" alt="Arena"><img src="assets/owner-derrick.jpg" alt="Derrick">
+      </div>
+    </div>
+    <div id="bhSettings" class="bh-screen bh-apppage" hidden>
+      <button class="bh-back" data-bhhome>← Home</button>
+      <h3>⚙️ Settings</h3>
+      <p class="bh-note">🖼️ Phone wallpaper (saves on this device)</p>
+      <div class="bh-walls" id="bhWalls">
+        <button data-wall="assets/store-scene.jpg"><img src="assets/store-scene.jpg" alt=""><span>Store</span></button>
+        <button data-wall="assets/phone-desk.jpg"><img src="assets/phone-desk.jpg" alt=""><span>Desk</span></button>
+        <button data-wall="assets/arena-scene-a.jpg"><img src="assets/arena-scene-a.jpg" alt=""><span>Arena</span></button>
+        <button data-wall="assets/entrance-street.jpg"><img src="assets/entrance-street.jpg" alt=""><span>Street</span></button>
+      </div>
+      <button id="bhOfficeBtn" class="bh-bigbtn ghost">🪑 Manager's office settings</button>
+    </div>
+  </div>
+  <button id="bhSkip" hidden>Skip ›</button>
+</section>
+
 <script src="catalog.js"></script>
-<script src="app.js?v=50"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

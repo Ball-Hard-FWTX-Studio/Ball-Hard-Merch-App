@@ -1677,3 +1677,181 @@ window.BALL_HARD_MUSIC = {
  document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&!corner.hidden)closeCorner();});
 })();
+
+/* ===== v53 Derrick's phone + BLUEtube (@Ball_Hard) ===== */
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var flow=$('bhPhoneFlow'); if(!flow)return;
+ var desk=$('bhDesk'),pov=$('bhPov'),pick=$('bhPickUp'),dev=$('bhDevice'),hint=$('bhPhoneHint'),skip=$('bhSkip'),timers=[];
+ var CHANNEL_ID='UCqASo8CZ4srqknjdGLONJmw';
+ var UPLOADS='UU'+CHANNEL_ID.slice(2), SHORTS_PL='UUSH'+CHANNEL_ID.slice(2);
+ function clock(){var d=new Date();$('bhClock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'')}
+ clock(); setInterval(clock,30000);
+ try{var w=localStorage.getItem('bhPhoneWall'); if(w)$('bhWall').src=w;}catch(e){}
+ function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+ function openPhone(){
+   flow.hidden=false; clearTimers();
+   desk.hidden=false; pov.hidden=true; pick.hidden=false; dev.hidden=true; skip.hidden=true;
+   hint.hidden=false; hint.textContent="Derrick's phone is on the desk — tap it to pick it up 📱";
+ }
+ function pickup(){
+   pick.hidden=true; hint.textContent='Derrick picks up his phone… 📱'; skip.hidden=false;
+   timers.push(setTimeout(function(){desk.hidden=true;pov.hidden=false;},450));
+   timers.push(setTimeout(showDevice,1700));
+ }
+ function showDevice(){clearTimers();desk.hidden=true;pov.hidden=false;pick.hidden=true;skip.hidden=true;hint.hidden=true;dev.hidden=false;showScreen('bhHome')}
+ function putDown(){
+   clearTimers(); flow.hidden=true; dev.classList.remove('full');
+   var a=$('bhAudio'); if(a)a.pause();
+   ['btFrame','btShortFrame'].forEach(function(id){var f=$(id); if(f)f.removeAttribute('src')});
+ }
+ ['entrancePhoneBtn','shopPhoneBtn'].forEach(function(id){var b=$(id); if(b)b.addEventListener('click',openPhone)});
+ pick.addEventListener('click',pickup);
+ skip.addEventListener('click',showDevice);
+ $('bhPutDown').addEventListener('click',putDown);
+ $('bhPhoneBack').addEventListener('click',putDown);
+ $('bhExpand').addEventListener('click',function(){dev.classList.toggle('full')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!flow.hidden)putDown()});
+
+ var SCREENS=['bhHome','bhBluetube','bhBrowser','bhMusic','bhPhotos','bhSettings'];
+ function showScreen(id){SCREENS.forEach(function(x){$(x).hidden=x!==id})}
+ flow.querySelectorAll('[data-bhhome]').forEach(function(b){b.addEventListener('click',function(){showScreen('bhHome')})});
+ flow.querySelectorAll('[data-bhapp]').forEach(function(b){b.addEventListener('click',function(){
+   var a=b.dataset.bhapp;
+   if(a==='merch'){putDown();var d=$('doorChoice');if(d)d.click();return}
+   if(a==='bluetube'){showScreen('bhBluetube');loadBluetube()}
+   else if(a==='browser'){showScreen('bhBrowser');if(!$('bhWeb').src)goUrl($('bhUrl').value)}
+   else showScreen('bh'+a.charAt(0).toUpperCase()+a.slice(1));
+ })});
+ $('bhOfficeBtn').addEventListener('click',function(){putDown();var o=$('officeBtn');if(o)o.click()});
+ $('bhWalls').querySelectorAll('[data-wall]').forEach(function(b){b.addEventListener('click',function(){
+   $('bhWall').src=b.dataset.wall; try{localStorage.setItem('bhPhoneWall',b.dataset.wall)}catch(e){}
+ })});
+
+ /* Browser */
+ function goUrl(u){if(!/^https?:\/\//i.test(u))u='https://'+u;$('bhUrl').value=u;$('bhWeb').src=u;$('bhOpenFull').href=u}
+ $('bhGo').addEventListener('click',function(){goUrl($('bhUrl').value.trim())});
+ $('bhUrl').addEventListener('keydown',function(e){if(e.key==='Enter')goUrl(this.value.trim())});
+ flow.querySelectorAll('[data-bhurl]').forEach(function(b){b.addEventListener('click',function(){goUrl(b.dataset.bhurl)})});
+
+ /* Music */
+ var TRACKS=[['Southside','assets/music/southside.mp3'],['Strait Up','assets/music/strait-up.mp3'],
+  ['Swagged Up','assets/music/swagged-up.mp3'],["4eva Doin' This",'assets/music/4eva-doin-this.mp3'],
+  ["Ain't Done Yet",'assets/music/aint-done-yet.mp3'],['Big Bad Actor 2.0','assets/music/big-bad-actor.mp3'],
+  ['Blazed','assets/music/blazed.mp3']];
+ var tracksBox=$('bhTracks');
+ TRACKS.forEach(function(t,i){var b=document.createElement('button');b.textContent='▶️ '+t[0]+' — Rambo';
+  b.addEventListener('click',function(){var a=$('bhAudio');a.src=t[1];a.volume=.6;a.play().catch(function(){});
+   $('bhNow').textContent='🎵 Now playing: '+t[0];
+   tracksBox.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});});
+  tracksBox.appendChild(b)});
+
+ /* ===== BLUEtube ===== */
+ var videos=[],shorts=[],btLoaded=false,btLoading=false,currentId=null,shortIdx=0,query='';
+ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ function fmtDate(iso){if(!iso)return'';var d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+ function embed(id,auto){return 'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1'+(auto?'&autoplay=1':'')}
+ function library(){try{return JSON.parse(localStorage.getItem('bluetubeLibrary')||'[]')}catch(e){return[]}}
+ function saveToLibrary(v){var lib=library().filter(function(x){return x.id!==v.id});lib.unshift(v);
+  try{localStorage.setItem('bluetubeLibrary',JSON.stringify(lib.slice(0,40)))}catch(e){} renderLibrary()}
+ function playVideo(v,auto){
+   currentId=v.id; $('btFrame').src=embed(v.id,auto!==false);
+   $('btTitle').textContent=v.title; saveToLibrary(v);
+   $('btList').querySelectorAll('.bt-item').forEach(function(el){el.classList.toggle('on',el.dataset.id===v.id)});
+ }
+ function playShort(i,auto){
+   if(!shorts.length){$('btShortFrame').src='https://www.youtube-nocookie.com/embed?listType=playlist&list='+SHORTS_PL+'&rel=0&playsinline=1';return}
+   shortIdx=(i+shorts.length)%shorts.length; var v=shorts[shortIdx];
+   $('btShortFrame').src=embed(v.id,auto!==false); $('btShortTitle').textContent=v.title; saveToLibrary(v);
+   $('btShortList').querySelectorAll('button').forEach(function(el,j){el.classList.toggle('on',j===shortIdx)});
+ }
+ function renderList(){
+   var q=query.toLowerCase(), list=videos.filter(function(v){return !q||v.title.toLowerCase().indexOf(q)>-1});
+   var box=$('btList'); box.innerHTML='';
+   if(!list.length){box.innerHTML='<p class="bt-status">No videos match — clear the search.</p>';return}
+   list.forEach(function(v){var b=document.createElement('button');b.className='bt-item'+(v.id===currentId?' on':'');b.dataset.id=v.id;
+    b.innerHTML='<img loading="lazy" src="'+v.thumb+'" alt=""><b>'+esc(v.title)+'</b><small>Ball Hard • '+esc(fmtDate(v.published))+'</small>';
+    b.addEventListener('click',function(){playVideo(v);$('btHomePane').scrollTop=0});box.appendChild(b)});
+ }
+ function renderShorts(){
+   var box=$('btShortList'); box.innerHTML='';
+   if(!shorts.length){box.innerHTML='<p class="bt-status">Shorts playlist is playing above — swipe inside it, or tap Open ↗ for the Shorts page.</p>';return}
+   shorts.forEach(function(v,i){var b=document.createElement('button');b.className=i===shortIdx?'on':'';
+    b.innerHTML='<img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><small>'+esc(v.title)+'</small>';
+    b.addEventListener('click',function(){playShort(i);$('btShortsPane').scrollTop=0});box.appendChild(b)});
+ }
+ function renderLibrary(){
+   var box=$('btLibrary'); if(!box)return; var lib=library(); box.innerHTML='';
+   if(!lib.length){box.innerHTML='<p class="bt-status">Nothing yet — tap a video on Home.</p>';return}
+   lib.forEach(function(v){var b=document.createElement('button');b.className='bt-item';
+    b.innerHTML='<img loading="lazy" src="'+(v.thumb||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'))+'" alt=""><b>'+esc(v.title)+'</b><small>Ball Hard</small>';
+    b.addEventListener('click',function(){setTab('home');playVideo(v)});box.appendChild(b)});
+ }
+ $('btClearLib').addEventListener('click',function(){try{localStorage.removeItem('bluetubeLibrary')}catch(e){}renderLibrary()});
+ function setTab(tab){
+   flow.querySelectorAll('[data-bttab]').forEach(function(b){b.classList.toggle('on',b.dataset.bttab===tab)});
+   $('btHomePane').hidden=tab!=='home'; $('btShortsPane').hidden=tab!=='shorts'; $('btLibraryPane').hidden=tab!=='library';
+   if(tab==='shorts'&&!$('btShortFrame').src)playShort(shortIdx,false);
+   if(tab==='library')renderLibrary();
+ }
+ flow.querySelectorAll('[data-bttab]').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.bttab)})});
+ $('btBottomMerch').addEventListener('click',function(){putDown();var d=$('doorChoice');if(d)d.click()});
+ $('btShortNext').addEventListener('click',function(){playShort(shortIdx+1)});
+ $('btShortPrev').addEventListener('click',function(){playShort(shortIdx-1)});
+ function doSearch(){query=$('btSearch').value.trim();setTab('home');renderList();
+   $('btStatus').textContent=query?('Showing Ball Hard videos matching “'+query+'”'):'Latest from @Ball_Hard — scroll and tap one 👇'}
+ $('btSearchBtn').addEventListener('click',doSearch);
+ $('btSearch').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch()});
+ $('btSearch').addEventListener('input',function(){if(!this.value.trim()){query='';renderList()}});
+ /* swipe: left/right switches Home<->Shorts; up/down on Shorts = next/prev */
+ var tx=0,ty=0,bt=$('bhBluetube');
+ bt.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+ bt.addEventListener('touchend',function(e){
+   var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
+   if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)){setTab(dx<0?'shorts':'home')}
+   else if(!$('btShortsPane').hidden&&Math.abs(dy)>70){playShort(shortIdx+(dy<0?1:-1))}
+ },{passive:true});
+
+ var PROXIES=[function(u){return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},
+  function(u){return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)},
+  function(u){return 'https://corsproxy.io/?url='+encodeURIComponent(u)}];
+ function fetchText(url){
+   var attempts=[url].concat(PROXIES.map(function(p){return p(url)})),i=0;
+   function next(){if(i>=attempts.length)return Promise.reject(new Error('fetch failed'));
+     var u=attempts[i++],ctrl=('AbortController' in window)?new AbortController():null;
+     var timer=ctrl?setTimeout(function(){ctrl.abort()},12000):null;
+     return fetch(u,ctrl?{signal:ctrl.signal}:undefined).then(function(r){if(timer)clearTimeout(timer);
+       if(!r.ok)throw new Error(r.status);return r.text()})
+      .catch(function(e){if(timer)clearTimeout(timer);if(i<attempts.length)return next();throw e})}
+   return next();
+ }
+ function parseFeed(xml){
+   var doc=new DOMParser().parseFromString(xml,'text/xml'),entries=doc.getElementsByTagName('entry'),out=[];
+   for(var i=0;i<entries.length;i++){var e=entries[i];
+     var idEl=e.getElementsByTagName('yt:videoId')[0]||e.getElementsByTagName('videoId')[0];
+     var tEl=e.getElementsByTagName('title')[0],pEl=e.getElementsByTagName('published')[0];
+     if(!idEl)continue;var id=idEl.textContent.trim();
+     out.push({id:id,title:tEl?tEl.textContent.trim():'Ball Hard video',
+       published:pEl?pEl.textContent.trim():'',thumb:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'});}
+   return out;
+ }
+ function loadBluetube(){
+   if(btLoaded||btLoading)return; btLoading=true;
+   /* fallback player first so something plays even if RSS is blocked */
+   $('btFrame').src='https://www.youtube-nocookie.com/embed?listType=playlist&list='+UPLOADS+'&rel=0&playsinline=1';
+   $('btTitle').textContent='Ball Hard — latest uploads';
+   fetchText('https://www.youtube.com/feeds/videos.xml?channel_id='+CHANNEL_ID).then(function(xml){
+     videos=parseFeed(xml); btLoading=false;
+     if(!videos.length)throw new Error('empty feed');
+     btLoaded=true;
+     shorts=videos.filter(function(v){return /#shorts?\b/i.test(v.title)});
+     $('btStatus').textContent='Latest from @Ball_Hard — scroll and tap one 👇';
+     renderList(); renderShorts(); playVideo(videos[0],false);
+   }).catch(function(){
+     btLoading=false;
+     $('btStatus').textContent='Video list could not load here — the channel playlist is playing above. Tap Open ↗ for everything.';
+     renderShorts();
+   });
+   renderLibrary();
+ }
+})();
