@@ -332,27 +332,27 @@ window.BALL_HARD_MUSIC = {
   var sceneIdx = 0; /* 0=A 1=B */
   var SCENES = [
    {cls:'scene-a', spots:[
-     /* court 5 green Untamed */[9.7,61],[19,70],[49,76],[57,58],[67.5,69],
-     /* court 5 orange Ball Hard */[15.3,59],[19,50],[29.7,59],[62,61],[76,63],
-     /* sideline + bleachers */[25.5,49],[38,49],[47.5,49],[54.5,49],[12,84],
-     [32.5,49],[41,47],[44,49],[50,49],[56,90]]},
+     /* court fast break */[23.5,71,6,24],[14.8,59,5,17],[20,52,4,14],[29.2,58,5.5,18],[36,59,5.5,17],[49.5,58,6,16],[59.5,68,7,22],[66.5,69,7,23],[71.8,61,6,19],
+     /* window bench people */[23.8,50,2.6,7],[25.5,50,2.6,7],[31.8,50,2.6,8],[34.5,50,2.6,8],[37.5,50,2.6,8],[40.5,50,3,11],[43.5,50,2.6,8],[46.2,50,2.6,8],[49,50,2.6,8],[53.8,51,3,11],
+     /* foreground crowd (good body amount only) */[2.2,86,6,17],[13,90,9,20],[23.5,99,11,26],[25.5,88,7,17],[32.5,90,7,18],[36,100,11,24],[44.5,96,10,22],[56,97,10,22],
+     /* Derrick + camera guy */[83,93,13,44],[95,99,10,42]]},
    {cls:'scene-b', spots:[
      [13,62],[17.8,62],[30.5,65],[36.5,56],[38.5,67],
      [25,67],[26.5,50],[44,59],[46.5,66],[52.5,65],
      [58,55],[63,55],[69.5,57],[73,57],[18,82],
-     [60.5,55],[77.5,57],[47.5,50],[50,51],[28,84]]}
+     [60.5,55],[77.5,57],[47.5,50],[50,51],[28,84],[13,90,9,20],[23.5,99,11,26],[36,100,11,24],[44.5,96,10,22],[56,97,10,22],[83,93,13,44],[95,99,10,42]]}
   ];
   function updateArenaStatus(prefix) {
     arenaStatus.textContent = prefix + ' ' + allVideos.length +
-      ' games — hover/tap a player or sideline guy, tap the cloud to watch · tap a 🚪 door for next run';
+      ' games — hover/tap any person, tap the cloud to watch · tap a 🚪 door for next run';
   }
   function clearSelected(){arenaPage.querySelectorAll('.selected').forEach(function(x){x.classList.remove('selected')});}
   function makePersonButton(v,i,spot){
     var team=i<5?'untamed':(i<10?'ballhard':'sideline');
     var p=document.createElement('button');
-    p.className='person-hotspot team-'+team+(spot[0]<22?' edge-left':spot[0]>78?' edge-right':'')+(spot[1]<52?' cloud-below':'');
+    p.className='person-hotspot team-'+team+(spot[0]<22?' edge-left':spot[0]>78?' edge-right':'')+(spot[1]-(spot[3]||24)<30?' cloud-below':'');
     p.dataset.videoId=v.id; p.dataset.spot=String(i);
-    p.style.left=spot[0]+'%'; p.style.top=spot[1]+'%';
+    var sw=spot[2]||9.5, sh=spot[3]||24; p.style.left=spot[0]+'%'; p.style.top=(spot[1]-sh)+'%'; p.style.width=sw+'%'; p.style.height=sh+'%'; p.style.zIndex=String(4+Math.round(spot[1]/4));
     p.setAttribute('aria-label','Video: '+v.title+'. Tap for memory preview, tap again to watch.');
     var bubble=document.createElement('span'); bubble.className='thought-bubble';
     var img=document.createElement('img'); img.src=v.thumb; img.alt=''; img.loading='lazy';
@@ -360,13 +360,13 @@ window.BALL_HARD_MUSIC = {
     var d=document.createElement('small');
     d.textContent=(team==='untamed'?'🟢 Untamed':team==='ballhard'?'🟠 Ball Hard':'🏀 Got next')+
       (fmtDate(v.published)?' · '+fmtDate(v.published):'')+' · ▶ tap again: watch';
-    bubble.appendChild(img);bubble.appendChild(t);bubble.appendChild(d);
+    var dots=document.createElement('span');dots.className='thought-dots';dots.innerHTML='<i></i><i></i><i></i>';bubble.appendChild(dots);bubble.appendChild(img);bubble.appendChild(t);bubble.appendChild(d);
     p.appendChild(bubble);
     p.addEventListener('click',function(){if(subbing)return;
       if(p.classList.contains('selected')){openPlayer(v);return;}
       clearSelected();p.classList.add('selected');});
-    p.addEventListener('mouseenter',function(){if(!subbing){clearSelected();p.classList.add('selected');}});
-    p.addEventListener('mouseleave',function(){p.classList.remove('selected');});
+    p.addEventListener('mouseenter',function(){if(!subbing&&!p.classList.contains('selected')){clearSelected();p.classList.add('selected');}});
+    p.addEventListener('mouseleave',function(e){if(e.relatedTarget&&e.relatedTarget.classList&&e.relatedTarget.classList.contains('person-hotspot'))return;p.classList.remove('selected');});
     p.addEventListener('focus',function(){if(!subbing){clearSelected();p.classList.add('selected');}});
     p.addEventListener('blur',function(){p.classList.remove('selected');});
     return p;
@@ -379,7 +379,7 @@ window.BALL_HARD_MUSIC = {
     bleachers.innerHTML='';
     if(!allVideos.length)return;
     var spots=SCENES[sceneIdx].spots;
-    var n=Math.min(spots.length,allVideos.length); /* never duplicate a video */
+    var n=spots.length; /* v56: EVERY visible person selectable; videos cycle/rotate across people */
     for(var i=0;i<n;i++){
       var v=allVideos[(subOffset+i)%allVideos.length];
       bleachers.appendChild(makePersonButton(v,i,spots[i]));
@@ -391,10 +391,13 @@ window.BALL_HARD_MUSIC = {
   function substitute(){
     if(subbing||allVideos.length<=5)return;
     subbing=true; clearSelected();
-    arenaStatus.textContent='🚪 Next run coming in the door…';
+    arenaStatus.textContent='👋 Alright, see you later! New guys coming in…';
     bleachers.classList.add('fading');
-    showScene('scene-door'); /* guys walking in/out */
+    showScene('scene-door'); /* v57 leaving scene stays 4.5s: waving, bags, new guys in */
+    var ds=document.getElementById('doorSpeech'); if(ds){ds.hidden=false;ds.classList.remove('on');void ds.offsetWidth;ds.classList.add('on');}
+    var doorImg=arenaPage.querySelector('.scene-door'); if(doorImg){doorImg.classList.remove('door-zoom');void doorImg.offsetWidth;doorImg.classList.add('door-zoom');}
     setTimeout(function(){
+      if(ds){ds.hidden=true;ds.classList.remove('on');}
       subOffset=(subOffset+5)%allVideos.length; /* partial rotation */
       sceneIdx=1-sceneIdx;
       renderCrowd();
@@ -402,7 +405,7 @@ window.BALL_HARD_MUSIC = {
       bleachers.classList.remove('fading');
       updateArenaStatus('🔥 New run on court!');
       setTimeout(function(){subbing=false;},700);
-    },1700);
+    },4500);
   }
   moreBtn.addEventListener('click',substitute);
   ['doorLeft','doorRight'].forEach(function(id){
@@ -1269,6 +1272,7 @@ window.BALL_HARD_MUSIC = {
     if ($('ownerEdit')) $('ownerEdit').hidden = !isOwner();
     if ($('ownerWallHint')) $('ownerWallHint').textContent = isOwner()
       ? '👑 You are the owner — this wall is yours to edit.' : 'Owner info is read-only.';
+    if (typeof applyOwnerImage === 'function') applyOwnerImage();
     /* prefill checkout/cart details for members (only if empty) */
     if (s && s.mode === 'member') {
       var fill = function (id, v) { var el = $(id); if (el && !el.value && v) el.value = v; };
@@ -1446,6 +1450,39 @@ window.BALL_HARD_MUSIC = {
       }
     }
   }
+
+  /* v55 owner image upload (privacy: logo default, no face; owner-only, saved on this device) */
+  function applyOwnerImage() {
+    var img = $('ownerImage'), lbl = $('ownerImageLabel');
+    if (!img) return;
+    var saved = null; try { saved = localStorage.getItem('bhOwnerImage'); } catch (e) {}
+    img.src = saved || 'assets/logo.png';
+    img.alt = saved ? 'Owner chosen image' : 'Ball Hard logo';
+    if (lbl) lbl.textContent = isOwner() ? '🖼️ Click to change image' : '🔒 Owner image';
+  }
+  if ($('ownerImageBtn')) $('ownerImageBtn').addEventListener('click', function () {
+    if (!isOwner()) { if ($('ownerWallHint')) $('ownerWallHint').textContent = '🔒 Only the owner (logged in) can change this image.'; return; }
+    $('ownerImageFile').click();
+  });
+  if ($('ownerImageFile')) $('ownerImageFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f || !isOwner()) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 640, sc = Math.min(1, max / Math.max(im.width, im.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(im.width * sc)); cv.height = Math.max(1, Math.round(im.height * sc));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        try { localStorage.setItem('bhOwnerImage', cv.toDataURL('image/jpeg', 0.85)); } catch (e) {}
+        applyOwnerImage();
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+  applyOwnerImage();
   if ($('ownerNoteSave')) $('ownerNoteSave').addEventListener('click', function () {
     if (!isOwner()) return;
     var ow = lsGet('bhOwner') || {}; ow.note = $('ownerNoteInput').value.trim() || ow.note;
@@ -1581,7 +1618,9 @@ window.BALL_HARD_MUSIC = {
     idx = (idx + 1) % available.length;
     playCurrent();
   }
+  var phoneOwnsMusic=false;
   function playCurrent() {
+    if (phoneOwnsMusic) return;
     if (!musicOn) { syncMusicUI(); return; }
     discover(function (tracks) {
       if (!musicOn) return;
@@ -1611,7 +1650,7 @@ window.BALL_HARD_MUSIC = {
     idx = (idx - 1 + available.length) % available.length;
     failures = 0; playCurrent();
   }
-  audio.addEventListener('ended', function () { if (musicOn) nextTrack(false); });
+  audio.addEventListener('ended', function () { if (musicOn && !phoneOwnsMusic) nextTrack(false); });
   audio.addEventListener('error', function () { if (musicOn && started) onTrackFail(); }, true);
   function setMusic(on) {
     musicOn = on; savePrefs();
@@ -1649,6 +1688,27 @@ window.BALL_HARD_MUSIC = {
   document.addEventListener('pointerdown', firstGesture, true);
   document.addEventListener('keydown', firstGesture, true);
 
+  /* v69: Ball Hard app on the phone takes over the SAME music.
+     Store pauses; phone plays same track/spot. Exit reverses it. */
+  window.__bhStoreMusic={
+    takeOver:function(){
+      var track=(available&&available[idx%available.length])||MUSIC.tracks[0]||{};
+      var snap={src:audio.currentSrc||audio.src||track.src||'',title:track.title||'Southside (Prod. by Rambo)',
+        time:audio.currentTime||0,playing:started&&!audio.paused,on:musicOn,vol:volume,muted:muted};
+      phoneOwnsMusic=true; audio.pause(); syncMusicUI(); return snap;
+    },
+    giveBack:function(snap){
+      phoneOwnsMusic=false;
+      if(!musicOn||!snap||snap.on===false){syncMusicUI();return}
+      if(snap.src&&audio.src!==snap.src)audio.src=snap.src;
+      audio.volume=volume; audio.muted=muted;
+      var resume=function(){try{if(snap.time)audio.currentTime=snap.time}catch(e){}
+        started=true; var p=audio.play(); if(p&&p.catch)p.catch(function(){});
+        nowText('🎵 Now playing: '+(snap.title||'Ball Hard')); syncMusicUI();};
+      if(audio.readyState>=1)resume(); else audio.addEventListener('loadedmetadata',resume,{once:true});
+    },
+    isPhoneOwned:function(){return phoneOwnsMusic}
+  };
   refreshAccountUI(); syncMusicUI(); syncThemeUI();
 })();
 
@@ -1678,7 +1738,7 @@ window.BALL_HARD_MUSIC = {
   if(e.key==='Escape'&&!corner.hidden)closeCorner();});
 })();
 
-/* ===== v53 Derrick's phone + BLUEtube (@Ball_Hard) ===== */
+/* ===== v53 Derrick's phone + BLUE Tube (@Ball_Hard) ===== */
 (function(){
  var $=function(id){return document.getElementById(id)};
  var flow=$('bhPhoneFlow'); if(!flow)return;
@@ -1691,17 +1751,18 @@ window.BALL_HARD_MUSIC = {
  function clearTimers(){timers.forEach(clearTimeout);timers=[]}
  function openPhone(){
    flow.hidden=false; clearTimers();
-   desk.hidden=false; pov.hidden=true; pick.hidden=false; dev.hidden=true; skip.hidden=true;
-   hint.hidden=false; hint.textContent="Derrick's phone is on the desk — tap it to pick it up 📱";
+   desk.hidden=false; pov.hidden=true; pick.hidden=false; dev.hidden=true; skip.hidden=true; hint.hidden=true;
  }
  function pickup(){
-   pick.hidden=true; hint.textContent='Derrick picks up his phone… 📱'; skip.hidden=false;
+   pick.hidden=true; hint.hidden=true; skip.hidden=false;
    timers.push(setTimeout(function(){desk.hidden=true;pov.hidden=false;},450));
-   timers.push(setTimeout(showDevice,1700));
+   timers.push(setTimeout(showDevice,950));
  }
  function showDevice(){clearTimers();desk.hidden=true;pov.hidden=false;pick.hidden=true;skip.hidden=true;hint.hidden=true;dev.hidden=false;showScreen('bhHome')}
+ var inBallHard=false,turning=false,phoneSnap=null;
  function putDown(){
-   clearTimers(); flow.hidden=true; dev.classList.remove('full');
+   exitBallHardMusic();
+   clearTimers(); dev.hidden=true; pov.hidden=true; desk.hidden=false; pick.hidden=false; hint.hidden=true; dev.classList.remove('full');dev.classList.remove('landscape');
    var a=$('bhAudio'); if(a)a.pause();
    ['btFrame','btShortFrame'].forEach(function(id){var f=$(id); if(f)f.removeAttribute('src')});
  }
@@ -1709,21 +1770,82 @@ window.BALL_HARD_MUSIC = {
  pick.addEventListener('click',pickup);
  skip.addEventListener('click',showDevice);
  $('bhPutDown').addEventListener('click',putDown);
- $('bhPhoneBack').addEventListener('click',putDown);
+ $('bhPhoneBack').addEventListener('click',function(){exitBallHardMusic();clearTimers();flow.hidden=true;dev.classList.remove('full','landscape')});
  $('bhExpand').addEventListener('click',function(){dev.classList.toggle('full')});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!flow.hidden)putDown()});
 
- var SCREENS=['bhHome','bhBluetube','bhBrowser','bhMusic','bhPhotos','bhSettings'];
+ var SCREENS=['bhHome','bhBluetube','bhBrowser','bhMusic','bhPhotos','bhSettings','bhBallHard','bhBallArena','bhBallSimple']; var fromBallApp=false;
  function showScreen(id){SCREENS.forEach(function(x){$(x).hidden=x!==id})}
- flow.querySelectorAll('[data-bhhome]').forEach(function(b){b.addEventListener('click',function(){showScreen('bhHome')})});
+ /* v69 quick turn cutscene: POV image + phone turns, then app lands
+    sideways (smaller fit) or back upright on Home. */
+ function turnCut(toLandscape,mid,done){
+   if(turning)return; turning=true;
+   var cut=$('bhTurnCut'),txt=$('bhTurnText');
+   txt.textContent=toLandscape?'↻ Turning phone sideways…':'↺ Turning phone back up…';
+   cut.className=toLandscape?'to-side':'to-up'; cut.hidden=false;
+   dev.classList.add('turning-cut');
+   timers.push(setTimeout(function(){
+     if(toLandscape)dev.classList.add('landscape'); else dev.classList.remove('landscape');
+     if(mid)mid();
+   },390));
+   timers.push(setTimeout(function(){
+     cut.hidden=true; dev.classList.remove('turning-cut'); turning=false; if(done)done();
+   },820));
+ }
+ function goHome(){
+   var wasLandscape=dev.classList.contains('landscape');
+   exitBallHardMusic();
+   if(wasLandscape)turnCut(false,function(){showScreen('bhHome')});
+   else showScreen('bhHome');
+ }
+ function enterBallHardMusic(){
+   if(inBallHard)return; inBallHard=true;
+   var snap=window.__bhStoreMusic?window.__bhStoreMusic.takeOver():null;
+   phoneSnap=snap||{src:'assets/music/southside.mp3',title:'Southside (Prod. by Rambo)',time:0,on:true,vol:.25};
+   var a=$('bhAudio'),pill=$('bhPhoneMusic');
+   if(phoneSnap.on===false){pill.hidden=true;return}
+   if(a.src!==phoneSnap.src)a.src=phoneSnap.src;
+   a.volume=Math.max(.25,Math.min(.65,phoneSnap.vol||.25)); a.muted=!!phoneSnap.muted;
+   var play=function(){try{if(phoneSnap.time)a.currentTime=phoneSnap.time}catch(e){}
+     a.play().catch(function(){});};
+   if(a.readyState>=1)play(); else a.addEventListener('loadedmetadata',play,{once:true});
+   $('bhNow').textContent='🎵 Now playing on phone: '+phoneSnap.title;
+   pill.querySelector('span').textContent=phoneSnap.title+' — playing on phone';
+   pill.hidden=false;
+ }
+ function exitBallHardMusic(){
+   if(!inBallHard)return; inBallHard=false;
+   var a=$('bhAudio'),snap=phoneSnap||{};
+   snap.time=a?a.currentTime||snap.time||0:snap.time||0;
+   if(a)a.pause();
+   $('bhPhoneMusic').hidden=true;
+   if(window.__bhStoreMusic)window.__bhStoreMusic.giveBack(snap);
+   phoneSnap=null;
+ }
+ flow.querySelectorAll('[data-bhhome]').forEach(function(b){b.addEventListener('click',goHome)});
+ var bhMode='arena';try{bhMode=localStorage.getItem('bhBallMode')||'arena'}catch(e){}
+ function setBhMode(m){bhMode=m;try{localStorage.setItem('bhBallMode',m)}catch(e){}
+  $('bhModeArena').classList.toggle('on',m==='arena');$('bhModeSimple').classList.toggle('on',m==='simple')}
+ $('bhModeArena').addEventListener('click',function(){setBhMode('arena')});
+ $('bhModeSimple').addEventListener('click',function(){setBhMode('simple')});setBhMode(bhMode);
+ function openSimple(){showScreen('bhBallSimple');loadBluetube();renderSimple()}
+ $('bhBallStart').addEventListener('click',function(){if(bhMode==='simple'){openSimple()}else{turnCut(true,function(){showScreen('bhBallArena')})}});
+ $('bhArenaToSimple').addEventListener('click',function(){setBhMode('simple');turnCut(false,function(){openSimple()})});
+ $('bhSimpleToArena').addEventListener('click',function(){setBhMode('arena');turnCut(true,function(){showScreen('bhBallArena')})});
+ $('bhSimpleHome').addEventListener('click',goHome);
+ $('bhBallHome').addEventListener('click',goHome);
+ $('bhBallMerch').addEventListener('click',function(){exitBallHardMusic();dev.classList.remove('landscape');flow.hidden=true;var d=$('doorChoice');if(d)d.click()});
+ $('bhBallFull').addEventListener('click',function(){fromBallApp=true;exitBallHardMusic();flow.hidden=true;var a=$('arenaChoice');if(a)a.click()});
+ document.querySelector('#arenaPage [data-back]').addEventListener('click',function(e){if(fromBallApp){e.preventDefault();e.stopImmediatePropagation();fromBallApp=false;$('arenaPage').hidden=true;flow.hidden=false;dev.hidden=false;dev.classList.add('landscape');showScreen('bhBallArena');enterBallHardMusic()}},true);
  flow.querySelectorAll('[data-bhapp]').forEach(function(b){b.addEventListener('click',function(){
    var a=b.dataset.bhapp;
-   if(a==='merch'){putDown();var d=$('doorChoice');if(d)d.click();return}
-   if(a==='bluetube'){showScreen('bhBluetube');loadBluetube()}
-   else if(a==='browser'){showScreen('bhBrowser');if(!$('bhWeb').src)goUrl($('bhUrl').value)}
+   if(a==='merch'){exitBallHardMusic();flow.hidden=true;var d=$('doorChoice');if(d)d.click();return}
+   if(a==='ballhard'){showScreen('bhBallHard');enterBallHardMusic()}
+   else if(a==='bluetube'){showScreen('bhBluetube');loadBluetube()}
+   else if(a==='browser'){turnCut(true,function(){showScreen('bhBrowser');if(!$('bhWeb').src)goUrl($('bhUrl').value)})}
    else showScreen('bh'+a.charAt(0).toUpperCase()+a.slice(1));
  })});
- $('bhOfficeBtn').addEventListener('click',function(){putDown();var o=$('officeBtn');if(o)o.click()});
+ $('bhOfficeBtn').addEventListener('click',function(){flow.hidden=true;var o=$('officeBtn');if(o)o.click()});
  $('bhWalls').querySelectorAll('[data-wall]').forEach(function(b){b.addEventListener('click',function(){
    $('bhWall').src=b.dataset.wall; try{localStorage.setItem('bhPhoneWall',b.dataset.wall)}catch(e){}
  })});
@@ -1742,11 +1864,11 @@ window.BALL_HARD_MUSIC = {
  var tracksBox=$('bhTracks');
  TRACKS.forEach(function(t,i){var b=document.createElement('button');b.textContent='▶️ '+t[0]+' — Rambo';
   b.addEventListener('click',function(){var a=$('bhAudio');a.src=t[1];a.volume=.6;a.play().catch(function(){});
-   $('bhNow').textContent='🎵 Now playing: '+t[0];
+   $('bhNow').textContent='🎵 Now playing: '+t[0]; if(inBallHard&&phoneSnap){phoneSnap.src=t[1];phoneSnap.title=t[0]+' (Prod. by Rambo)';phoneSnap.time=0;$('bhPhoneMusic').querySelector('span').textContent=phoneSnap.title+' — playing on phone'}
    tracksBox.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});});
   tracksBox.appendChild(b)});
 
- /* ===== BLUEtube ===== */
+ /* ===== BLUE Tube ===== */
  var videos=[],shorts=[],btLoaded=false,btLoading=false,currentId=null,shortIdx=0,query='';
  function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function fmtDate(iso){if(!iso)return'';var d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
@@ -1773,6 +1895,13 @@ window.BALL_HARD_MUSIC = {
     b.innerHTML='<img loading="lazy" src="'+v.thumb+'" alt=""><b>'+esc(v.title)+'</b><small>Ball Hard • '+esc(fmtDate(v.published))+'</small>';
     b.addEventListener('click',function(){playVideo(v);$('btHomePane').scrollTop=0});box.appendChild(b)});
  }
+ function renderSimple(){var box=$('bhSimpleList');if(!box)return;box.innerHTML='';
+   if(!videos.length){box.innerHTML='<p class="bt-status">Loading TVs… if this stays, check your connection.</p>';
+     if(!$('bhSimpleFrame').src)$('bhSimpleFrame').src='https://www.youtube-nocookie.com/embed?listType=playlist&list='+UPLOADS+'&rel=0&playsinline=1';return}
+   videos.forEach(function(v){var b=document.createElement('button');b.className='bh-tv'+(v.id===currentId?' on':'');
+    b.innerHTML='<span class="bh-tv-screen"><img loading="lazy" src="'+v.thumb+'" alt=""><i>▶</i></span><b>'+esc(v.title)+'</b><small>Ball Hard • '+esc(fmtDate(v.published))+'</small>';
+    b.addEventListener('click',function(){currentId=v.id;$('bhSimpleFrame').src=embed(v.id,true);$('bhSimpleTitle').textContent=v.title;saveToLibrary(v);renderSimple();var sp=$('bhBallSimple');if(sp&&!dev.classList.contains('landscape'))sp.scrollTop=0});box.appendChild(b)});
+   if(!$('bhSimpleFrame').src&&videos[0]){$('bhSimpleFrame').src=embed(videos[0].id,false);$('bhSimpleTitle').textContent=videos[0].title}}
  function renderShorts(){
    var box=$('btShortList'); box.innerHTML='';
    if(!shorts.length){box.innerHTML='<p class="bt-status">Shorts playlist is playing above — swipe inside it, or tap Open ↗ for the Shorts page.</p>';return}
@@ -1846,7 +1975,7 @@ window.BALL_HARD_MUSIC = {
      btLoaded=true;
      shorts=videos.filter(function(v){return /#shorts?\b/i.test(v.title)});
      $('btStatus').textContent='Latest from @Ball_Hard — scroll and tap one 👇';
-     renderList(); renderShorts(); playVideo(videos[0],false);
+     renderList(); renderShorts(); renderSimple(); playVideo(videos[0],false);
    }).catch(function(){
      btLoading=false;
      $('btStatus').textContent='Video list could not load here — the channel playlist is playing above. Tap Open ↗ for everything.';
@@ -1854,4 +1983,44 @@ window.BALL_HARD_MUSIC = {
    });
    renderLibrary();
  }
+})();
+
+/* clear gear tour */
+(function(){var steps=[['#doorChoice','🛍️ Merch Shop','Tap the shop glass to walk into the Ball Hard store, sign up or shop as a guest.'],['#arenaChoice','🏀 Arena','Tap the arena for videos and music.'],['#doorChoice','📱 Phone Sign-In','Walk into the Merch Shop: sign in on the phone screen, or tap your badge if you are saved. Inside, the Phone button opens BLUE Tube.'],['#sectionsBtn','☰ Store Sections','Inside the store, this picks a department — tees, hoodies, bottoms and more.'],['#cartBtn','🛒 Cart','Your picks wait here. Go to the counter to pay in the app.'],['#officeBtn','⚙️ Settings','This real gear opens the manager\'s office: account, theme colors, music volume and fonts.'],['#tourBtn','🧭 Tour','Tap Tour any time to see this again. That\'s the store — Ball Hard! 🔥']];var i=0,active=[];
+ function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight}
+ function show(){var st=active[i],el=document.querySelector(st[0]);if(!el)return end();var r=el.getBoundingClientRect(),pad=8,ring=document.getElementById('tourRing');
+  ring.style.left=Math.max(4,r.left-pad)+'px';ring.style.top=Math.max(4,r.top-pad)+'px';ring.style.width=(r.width+pad*2)+'px';ring.style.height=(r.height+pad*2)+'px';
+  document.getElementById('tourTitle').textContent=st[1];document.getElementById('tourText').textContent=st[2];
+  document.getElementById('tourCount').textContent=(i+1)+' / '+active.length;
+  document.getElementById('tourBack').disabled=i===0;
+  document.getElementById('tourNext').textContent=i===active.length-1?'Finish ✓':'Next →';}
+ function start(){var office=document.getElementById('office');if(office)office.hidden=true;
+  active=steps.filter(function(st){return vis(document.querySelector(st[0]))});if(!active.length)return;
+  i=0;document.getElementById('tourOverlay').hidden=false;show();document.getElementById('tourNext').focus();}
+ function end(){document.getElementById('tourOverlay').hidden=true}
+ document.getElementById('tourBtn').addEventListener('click',start);
+ var ot=document.getElementById('officeTour');if(ot)ot.addEventListener('click',start);
+ document.getElementById('tourNext').addEventListener('click',function(){if(i>=active.length-1)end();else{i++;show()}});
+ document.getElementById('tourBack').addEventListener('click',function(){if(i>0){i--;show()}});
+ document.getElementById('tourEnd').addEventListener('click',end);
+ addEventListener('resize',function(){if(!document.getElementById('tourOverlay').hidden)show()});
+ addEventListener('keydown',function(e){if(e.key==='Escape')end()});
+})();
+
+/* v58: shop entry = phone sign-in; saved member = badge tap scan */
+(function(){
+ var bypass=false;
+ function ls(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+ function badge(name,done){
+  var o=document.createElement('div');o.className='badge-scan';o.setAttribute('role','status');
+  o.innerHTML='<div class="badge-stage"><div class="badge-card">🔥 BALL HARD<br><small>'+name+'</small></div><div class="badge-reader">📶</div><div class="badge-ok">✅ Beep! Welcome back — walk right in 🚶</div><p>Tap your badge…</p></div>';
+  document.body.appendChild(o);var fin=function(){if(o.parentNode){o.remove();done()}};setTimeout(fin,2200);o.addEventListener('click',fin);
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('#doorChoice');if(!t||bypass)return;
+  var s=ls('bhSession');
+  if(s&&s.mode==='member'){e.preventDefault();e.stopPropagation();badge(s.name||'Member',function(){bypass=true;t.click();bypass=false});}
+  else{e.preventDefault();e.stopPropagation();var d=document.getElementById('memberDesk');d.classList.add('phone-entry');if(window.__bhOpenDesk)window.__bhOpenDesk();var say=d.querySelector('.desk-say');if(say)say.textContent='📱 Sign in on the phone to enter the Merch Shop — or continue as guest.';
+   var poll=setInterval(function(){var w=document.getElementById('walkIn');if(d.hidden&&(!w||w.hidden)){clearInterval(poll);d.classList.remove('phone-entry');if(ls('bhSession')){bypass=true;t.click();bypass=false;}}},300);}
+ },true);
 })();

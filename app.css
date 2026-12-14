@@ -1148,7 +1148,8 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
  color:#221a10;border-radius:6px;padding:20px 24px 16px;
  box-shadow:0 30px 70px rgba(0,0,0,.85),0 0 34px rgba(245,124,0,.35)}
 .paper-form::before{content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;background:rgba(211,47,47,.45)}
-.paper-logo{position:absolute;right:16px;top:12px;width:44px;opacity:.9}
+/* v70: real transparent Ball Hard logo (wall logo) on membership form only */
+.paper-logo{display:block;width:min(150px,52%);margin:-6px auto 0;filter:drop-shadow(0 2px 6px rgba(90,40,0,.45))}
 .paper-form h2{font-family:'Permanent Marker',cursive;font-size:24px;margin:2px 0 10px 14px;color:#b34a00;letter-spacing:.5px}
 #deskClose{position:absolute;right:8px;bottom:8px;background:none;border:none;font-size:17px;cursor:pointer;color:#8a7a5c}
 .desk-tabs{display:flex;gap:8px;margin:0 0 12px 14px}
@@ -1363,7 +1364,7 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
  @keyframes bhWalkUp{from{transform:scale(1.14) translateY(2.5%)}to{transform:scale(1.01) translateY(0)}}
 }
 
-/* ===== v53 Derrick's phone + BLUEtube ===== */
+/* ===== v53 Derrick's phone + BLUE Tube ===== */
 .bh-phone-chip{position:absolute;right:14px;bottom:52px;z-index:6;background:rgba(10,5,3,.85);color:#ffd54f;
  border:2px solid #f57c00;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer}
 .bh-phone-chip:hover{transform:scale(1.05);box-shadow:0 0 18px rgba(245,124,0,.85)}
@@ -1425,7 +1426,7 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 .bh-tracks{display:flex;flex-direction:column;gap:8px}
 .bh-tracks button{text-align:left;background:#1b1b24;color:#fff;border:1px solid #3a3a48;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
 .bh-tracks button.on{border-color:#f57c00;box-shadow:0 0 14px rgba(245,124,0,.6)}
-/* BLUEtube */
+/* BLUE Tube */
 .bt{padding:0;display:flex;flex-direction:column;background:#0f0f14}
 .bt[hidden]{display:none}
 .bt-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
@@ -1470,3 +1471,242 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 .bt-bottom button.on{color:#64b5f6}
 @media(max-width:700px){#bhPickUp{left:58%;width:24%}}
 @media(prefers-reduced-motion:reduce){#bhPov,.bh-phone-chip{animation:none}}
+
+/* v54/v40 clear settings gear + tour */
+#officeBtn,#gearBtn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0;width:58px!important;height:58px!important;padding:5px!important;border-style:solid!important;color:var(--theme2,#ffb74d)!important}
+#officeBtn .gear-svg,#gearBtn .gear-svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 6px var(--theme-soft))}
+#officeBtn span,#gearBtn span{font-size:9px;font-weight:900;letter-spacing:.4px;line-height:1;color:#fff}
+#tourBtn{position:fixed;right:12px;z-index:320;width:58px;height:58px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.88);border:2px solid var(--theme2,#ffb74d);box-shadow:0 0 16px var(--theme-soft);cursor:pointer;font-size:22px;color:#fff;transition:transform .2s}
+#tourBtn span{font-size:9px;font-weight:900;line-height:1}
+#tourBtn:hover,#tourBtn:focus-visible{transform:scale(1.1);outline:none;box-shadow:0 0 26px var(--theme-soft)}
+#tourOverlay{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.45)}
+#tourOverlay[hidden]{display:none}
+#tourRing{position:fixed;border:4px solid var(--theme2,#ffb74d);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 28px var(--theme2,#ffb74d);pointer-events:none;transition:all .3s ease;animation:tourPulse 1.4s infinite}
+@keyframes tourPulse{50%{box-shadow:0 0 0 9999px rgba(0,0,0,.35),0 0 44px var(--theme2,#ffb74d)}}
+#tourCard{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,94vw);background:rgba(5,5,5,.96);color:#fff;border:2px solid var(--theme2,#ffb74d);border-radius:18px;padding:16px 18px;box-shadow:0 24px 70px #000,0 0 30px var(--theme-soft);z-index:951}
+#tourTitle{font-size:20px;letter-spacing:.5px}
+#tourText{margin:8px 0 14px;line-height:1.5;font-size:16px}
+.tour-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tour-row span{margin-right:auto;font-weight:800;opacity:.8}
+.tour-row button{padding:10px 16px;border-radius:999px;border:2px solid var(--theme2,#ffb74d);background:#000;color:#fff;font-weight:900;cursor:pointer}
+.tour-row button:hover{transform:scale(1.05)}
+#tourNext{background:var(--theme,#f57c00);color:#000}
+@media(prefers-reduced-motion:reduce){#tourRing{animation:none;transition:none}}
+
+#tourBtn{bottom:136px}
+.office-head .gear-svg{width:26px;height:26px;vertical-align:-6px;color:var(--theme2)}
+@media(max-width:640px){#tourBtn{bottom:132px}}
+
+/* v55 owner image: logo by default (privacy — no face), bigger box, owner click-to-upload */
+.owner-image-btn{flex:0 0 auto;width:168px;min-height:168px;padding:10px;border-radius:18px;border:3px solid gold;background:radial-gradient(circle at 50% 35%,#3a2405,#120a02 75%);box-shadow:0 0 22px rgba(255,190,0,.55);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ffd54f;font-weight:800}
+.owner-image-btn img{width:148px;height:128px;object-fit:contain;border:none;box-shadow:none;border-radius:10px}
+.owner-image-btn span{font-size:12px;line-height:1.2;text-align:center}
+.owner-image-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,190,0,.85)}
+@media(max-width:560px){.owner-wall{flex-wrap:wrap}.owner-image-btn{width:150px;min-height:150px}.owner-image-btn img{width:130px;height:112px}}
+
+/* ===== v56 arena hover fix: static small thought bubble, no circle/box ===== */
+.person-hotspot{transform:translateX(-50%);min-width:0;min-height:0;background:transparent!important;border:0!important;box-shadow:none!important;outline:none}
+.person-hotspot::after{display:none!important;content:none!important}
+.person-hotspot:hover{z-index:auto}
+.person-hotspot.selected{z-index:60!important}
+.person-hotspot .thought-bubble{width:min(150px,34vw);padding:6px;border-radius:18px;bottom:calc(100% + 26px);pointer-events:none;transition:opacity .12s ease;transform:translateX(-50%)}
+.person-hotspot .thought-bubble::before,.person-hotspot .thought-bubble::after{display:none}
+.thought-dots{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+.thought-dots i{display:block;background:#fff8ee;border:2px solid #f57c00;border-radius:50%}
+.thought-dots i:nth-child(1){width:11px;height:11px}.thought-dots i:nth-child(2){width:8px;height:8px}.thought-dots i:nth-child(3){width:5px;height:5px}
+.person-hotspot .thought-bubble b{font-size:11px;-webkit-line-clamp:2}
+.person-hotspot .thought-bubble small{font-size:10px}
+.person-hotspot:hover .thought-bubble{opacity:0}
+.person-hotspot.selected .thought-bubble,.person-hotspot:focus-visible .thought-bubble{opacity:1;transform:translateX(-50%)}
+.person-hotspot.edge-left .thought-bubble,.person-hotspot.edge-left.selected .thought-bubble{transform:translateX(-14%)}
+.person-hotspot.edge-right .thought-bubble,.person-hotspot.edge-right.selected .thought-bubble{transform:translateX(-86%)}
+.person-hotspot.cloud-below .thought-bubble{bottom:auto;top:calc(100% + 8px)}
+.person-hotspot.cloud-below .thought-dots{top:auto;bottom:100%;flex-direction:column-reverse}
+
+/* ===== v57 leaving transition: 4.5s door scene, speech, slow zoom ===== */
+.scene-door.door-zoom{animation:doorZoom 4.5s ease forwards}
+@keyframes doorZoom{from{transform:scale(1)}to{transform:scale(1.06) translateX(1.2%)}}
+.door-speech{position:absolute;inset:0;z-index:20;pointer-events:none}
+.door-speech .ds{position:absolute;background:#fff8ee;color:#241203;border:3px solid #f57c00;border-radius:18px;padding:8px 12px;font-weight:900;font-size:clamp(12px,1.6vw,19px);box-shadow:0 10px 26px rgba(0,0,0,.55);opacity:0}
+.door-speech .ds::after{content:"";position:absolute;left:26px;bottom:-12px;border:7px solid transparent;border-top-color:#f57c00}
+.door-speech .ds-leave{left:13%;top:30%}
+.door-speech .ds-in{left:4%;top:22%;border-color:#00a651}
+.door-speech .ds-in::after{border-top-color:#00a651}
+.door-speech.on .ds-leave{animation:dsPop .45s ease .35s forwards}
+.door-speech.on .ds-in{animation:dsPop .45s ease 2.1s forwards}
+@keyframes dsPop{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scene-door.door-zoom{animation:none}}
+
+/* phone-entry + badge scan */
+#memberDesk.phone-entry .paper-form,#memberDesk.phone-entry .member-paper{width:min(370px,92vw)!important;max-height:92dvh;overflow:auto;border:10px solid #111;border-radius:38px;box-shadow:0 24px 70px #000c,inset 0 0 0 2px #ffffff33;padding-top:34px;position:relative}
+#memberDesk.phone-entry .paper-form:before,#memberDesk.phone-entry .member-paper:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:20px;background:#111;border-radius:12px;z-index:3}
+.badge-scan{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 65%,#ffffff22,transparent 35%),#000a;backdrop-filter:blur(3px);color:#fff;text-align:center;font-family:inherit}
+.badge-scan[hidden]{display:none}
+.badge-stage{position:relative;width:min(420px,90vw)}
+.badge-card{margin:auto;width:190px;height:120px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:22px;transform:rotate(-8deg) translateY(30px);animation:badgeTap 1.5s ease forwards;box-shadow:0 18px 40px #000a}
+.badge-reader{margin:28px auto 8px;width:150px;height:110px;border-radius:18px;background:#151515;border:3px solid #ffffff55;display:grid;place-items:center;font-size:44px;position:relative}
+.badge-reader:after{content:"";position:absolute;inset:10px;border:2px dashed #ffffff66;border-radius:12px;animation:badgePulse .7s infinite alternate}
+.badge-ok{font-size:28px;font-weight:900;opacity:0;animation:badgeOk .4s 1.25s forwards}
+@keyframes badgeTap{0%{transform:rotate(-10deg) translateY(55px)}55%{transform:rotate(0) translateY(18px) scale(.96)}75%{transform:rotate(0) translateY(28px)}100%{transform:rotate(0) translateY(10px)}}
+@keyframes badgePulse{from{opacity:.35}to{opacity:1}}
+@keyframes badgeOk{to{opacity:1}}
+
+.badge-card{background:linear-gradient(135deg,#ff7a00,#171717);color:#fff;border:2px solid #ffb066}
+
+/* entrance hotspots: invisible, subtle shape-traced glow only — no big box/fill */
+.hotspot,.fc-hot{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;cursor:pointer}
+.hotspot:hover,.hotspot:focus-visible,.hotspot:active,.fc-hot:hover,.fc-hot:focus-visible,.fc-hot:active{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;transform:none!important;filter:none!important}
+.hotspot .bldg-outline,.fc-hot .shape-outline{opacity:0;transition:opacity .2s;filter:drop-shadow(0 0 3px var(--theme))}
+.hotspot:hover .bldg-outline,.hotspot:focus-visible .bldg-outline,.fc-hot:hover .shape-outline,.fc-hot:focus-visible .shape-outline{opacity:.65}
+.hotspot .bldg-outline polygon,.fc-hot .shape-outline polygon{fill:transparent!important;fill-opacity:0!important;stroke:var(--theme2)!important;stroke-width:1.2!important;stroke-linejoin:round}
+.hotspot-chip,.fc-chip{font-size:12px;padding:4px 10px}
+
+/* v60 hover: barely traced outline only, no boxes/fill; mobile tap pulse */
+.fitting-sign{display:none!important}
+.hotspot,.fc-hot,.shop-hot,.door-hotspot,.person-hotspot,.bench-player,.bleacher-person{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important}
+.hotspot:hover,.fc-hot:hover,.shop-hot:hover,.door-hotspot:hover,.hotspot:focus-visible,.fc-hot:focus-visible,.shop-hot:focus-visible,.door-hotspot:focus-visible{background:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;transform:none!important;filter:none!important}
+.shape-outline,.bldg-outline{opacity:0!important;transition:opacity .18s ease!important;filter:drop-shadow(0 0 2px var(--theme))!important;pointer-events:none}
+.shape-outline polygon,.bldg-outline polygon,.shape-outline path,.bldg-outline path{fill:none!important;fill-opacity:0!important;stroke:var(--theme2)!important;stroke-width:1.15!important;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hotspot:hover .shape-outline,.hotspot:hover .bldg-outline,.fc-hot:hover .shape-outline,.shop-hot:hover .shape-outline,.hotspot:focus-visible .shape-outline,.hotspot:focus-visible .bldg-outline,.fc-hot:focus-visible .shape-outline,.shop-hot:focus-visible .shape-outline,.shop-hot.picked .shape-outline{opacity:.72!important}
+.hotspot-chip,.fc-chip,.shop-hot span{opacity:0;transition:opacity .18s}
+.hotspot:hover .hotspot-chip,.fc-hot:hover .fc-chip,.shop-hot:hover span{opacity:.92}
+@media(hover:none) and (pointer:coarse){
+ .shape-outline,.bldg-outline{animation:tapTrace 2.6s ease-in-out infinite}
+ .hotspot-chip,.fc-chip{opacity:.9;animation:tapHint 2.6s ease-in-out infinite}
+ @keyframes tapTrace{0%,100%{opacity:.16}50%{opacity:.55}}
+ @keyframes tapHint{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
+}
+@media(prefers-reduced-motion:reduce){.shape-outline,.bldg-outline,.hotspot-chip,.fc-chip{animation:none!important}}
+
+/* v61 first-person phone POV: behind desk, door ahead */
+#bhPov{object-position:center;animation:bhFirstPerson 1.8s ease both}
+@keyframes bhFirstPerson{from{transform:scale(1.08) translateY(1.5%)}to{transform:scale(1.01) translateY(0)}}
+#bhDevice{left:50%;top:54%;width:min(360px,88vw);height:min(700px,88dvh)}
+#bhDevice.full{left:50%;top:50%;width:100vw;height:100dvh}
+@media(max-width:700px){#bhDevice{width:min(320px,86vw);height:min(620px,84dvh);top:52%}}
+@media(prefers-reduced-motion:reduce){#bhPov{animation:none}}
+
+#bhPickUp{left:42%;top:52%;width:16%;height:34%}
+@media(max-width:700px){#bhPickUp{left:36%;width:28%}}
+
+/* v62 front desk: tiny phone-only glow, no big pick-up button */
+#bhPickUp{left:68.4%;top:67.3%;width:8.8%;height:4.8%;border-radius:8px;transform:skewX(-18deg)}
+#bhPickUp span{top:-20px;font-size:10px;padding:2px 7px;opacity:0;transition:opacity .18s;transform:translateX(-50%) skewX(18deg)}
+#bhPickUp:hover,#bhPickUp:focus-visible{outline:2px solid rgba(255,145,40,.95);outline-offset:2px;box-shadow:0 0 14px rgba(255,120,20,.9),inset 0 0 10px rgba(255,140,30,.35)}
+#bhPickUp:hover span,#bhPickUp:focus-visible span{opacity:.95}
+@media(hover:none){#bhPickUp{animation:phoneGlow 2.4s ease-in-out infinite}#bhPickUp span{opacity:.9}}
+@keyframes phoneGlow{0%,100%{outline:1px solid rgba(255,145,40,.25);box-shadow:0 0 3px rgba(255,120,20,.25)}50%{outline:2px solid rgba(255,145,40,.9);box-shadow:0 0 14px rgba(255,120,20,.85)}}
+@media(max-width:700px){#bhPickUp{left:66%;width:13%;height:6%}}
+
+
+/* v63 phone POV revert: Derrick in another store section; phone UI fully solid */
+#bhPov{object-position:center;animation:bhZoom 1.6s ease both;opacity:1}
+#bhDevice{left:50%;top:50%;width:min(400px,92vw);height:min(760px,92dvh);
+ opacity:1!important;background:#050507!important;border:4px solid #1c1c22!important;
+ box-shadow:0 28px 80px rgba(0,0,0,.92),0 0 0 2px #000,0 0 34px rgba(245,124,0,.5)!important;
+ isolation:isolate;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#bhDevice.full{left:50%;top:50%;width:100vw;height:100dvh}
+#bhDevice .bh-status{background:#050507!important;opacity:1!important}
+#bhDevice .bh-screen{background:#0b0b10!important;opacity:1!important}
+#bhHome{background:linear-gradient(165deg,#1a0d05 0%,#0b0b10 48%,#160a12 100%)!important}
+#bhHome .bh-wall{opacity:.42;filter:brightness(.5) saturate(.85)}
+#bhDevice .bh-apppage{background:#101016!important;opacity:1!important}
+@media(max-width:700px){#bhDevice{width:min(340px,90vw);height:min(680px,90dvh);top:50%}}
+@media(prefers-reduced-motion:reduce){#bhPov{animation:none}}
+
+/* v64 Ball Hard app on phone: portrait splash -> sideways arena */
+#bhDevice{transition:width .65s ease,height .65s ease,border-radius .65s ease}
+#bhDevice.landscape{width:min(980px,96vw);height:min(560px,86dvh);border-radius:30px}
+#bhDevice.landscape .bh-notch{left:8px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.bh-splash{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:34px}
+.bh-splash[hidden]{display:none}
+.bh-splash .bh-back{align-self:flex-start}
+.bh-splash-logo{width:82%;max-height:300px;object-fit:contain;border-radius:20px;box-shadow:0 14px 40px rgba(245,124,0,.45)}
+.bh-splash h2{margin:0;font-size:34px;letter-spacing:2px;color:#ffb74d}
+.bh-ball-arena{padding:0!important}
+.bh-ball-arena>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bh-ball-bar{position:relative;z-index:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px;background:linear-gradient(rgba(0,0,0,.75),transparent)}
+.bh-ball-arena>p{position:absolute;z-index:2;left:12px;bottom:8px;margin:0;background:rgba(0,0,0,.72);padding:6px 12px;border-radius:999px;font-weight:800}
+@media(max-width:700px){#bhDevice.landscape{width:97vw;height:min(520px,84dvh)}}
+@media(prefers-reduced-motion:reduce){#bhDevice{transition:none}}
+
+/* v65 Ball Hard Simple mode: TV wall, swipe, portrait/landscape */
+.bh-mode-toggle{display:flex;gap:6px;background:rgba(0,0,0,.55);border:2px solid rgba(255,140,0,.65);border-radius:999px;padding:4px}
+.bh-mode-toggle button{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:transparent;color:#fff;cursor:pointer}
+.bh-mode-toggle button.on{background:linear-gradient(135deg,#ff8c00,#ffb74d);color:#160a00;box-shadow:0 0 16px rgba(255,140,0,.8)}
+.bh-simple{background:radial-gradient(circle at 50% -10%,#5a2b00,#101016 55%)!important;overflow-y:auto}
+.bh-simple-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bh-simple-head img{width:38px;height:38px;object-fit:contain}
+.bh-simple-head b{letter-spacing:1px}.bh-simple-head b span{color:#ffb74d}
+.bh-simple-head .bh-mode-toggle{margin-left:auto}
+.bh-tv-main{margin-top:12px;border:6px solid #222;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 2px #ff8c00,0 16px 40px rgba(0,0,0,.8);aspect-ratio:16/9}
+.bh-tv-main iframe{width:100%;height:100%;border:0;display:block}
+.bh-simple h3{margin:12px 2px 4px}
+.bh-simple-hint{color:#ffcc80;font-weight:800;text-align:center}
+.bh-tv-row{display:flex;gap:14px;overflow-x:auto;padding:12px 4px 18px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.bh-tv{flex:0 0 72%;max-width:320px;scroll-snap-align:center;text-align:left;background:#17171f;color:#fff;border:3px solid #333;border-radius:16px;padding:8px;cursor:pointer}
+.bh-tv.on{border-color:#ff8c00;box-shadow:0 0 20px rgba(255,140,0,.85)}
+.bh-tv-screen{position:relative;display:block;border:5px solid #050505;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9}
+.bh-tv-screen img{width:100%;height:100%;object-fit:cover;display:block}
+.bh-tv-screen i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:34px;color:#fff;text-shadow:0 2px 14px #000}
+.bh-tv b{display:block;margin-top:8px;line-height:1.25}.bh-tv small{color:#bbb}
+#bhDevice.landscape .bh-tv{flex-basis:38%}
+@media(orientation:landscape){.bh-tv{flex-basis:42%}}
+
+/* v67 Simple portrait feed / landscape TVs */
+.bh-simple{position:relative;background:radial-gradient(circle at 15% 0,rgba(255,120,0,.35),transparent 34%),radial-gradient(circle at 90% 18%,rgba(255,60,0,.22),transparent 30%),linear-gradient(180deg,#241005,#101016 42%)!important}
+.bh-simple-wrap{display:flex;justify-content:space-between;font-size:22px;opacity:.9;margin:-2px 4px 6px;filter:drop-shadow(0 4px 8px #000)}
+.bh-simple-head{background:linear-gradient(90deg,#3a1700,#111,#3a1700);border:1px solid rgba(255,140,0,.65);border-radius:16px;padding:8px;box-shadow:0 0 18px rgba(255,120,0,.35)}
+.bh-simple-head>i{font-style:normal;font-size:24px}
+.bh-simple-channel{margin-top:8px}
+.bh-landscape-hint{display:none}
+.bh-simple-foot{text-align:center;font-weight:900;letter-spacing:2px;color:#ffb74d;padding:8px 0 18px}
+#bhDevice:not(.landscape) .bh-tv-row{flex-direction:column;overflow:visible;scroll-snap-type:none;padding:10px 0 16px}
+#bhDevice:not(.landscape) .bh-tv{flex:none;max-width:none;width:100%;background:transparent;border:0;padding:0;border-radius:0}
+#bhDevice:not(.landscape) .bh-tv-screen{border:0;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+#bhDevice:not(.landscape) .bh-tv.on{box-shadow:none}
+#bhDevice:not(.landscape) .bh-tv.on .bh-tv-screen{outline:3px solid #ff8c00}
+#bhDevice:not(.landscape) .bh-tv b{font-size:16px}
+#bhDevice.landscape .bh-portrait-hint{display:none}
+#bhDevice.landscape .bh-landscape-hint{display:inline}
+@media(orientation:landscape){.bh-portrait-hint{display:none}.bh-landscape-hint{display:inline}}
+
+/* v68 thicker solid phone bezel — wallpaper stays inside frame only */
+#bhDevice{border:14px solid #0a0a0c!important;border-radius:48px!important;background:#0a0a0c!important;box-shadow:inset 0 0 0 2px #3a3a42,inset 0 0 0 4px #000,0 0 0 2px #22242a,0 24px 70px rgba(0,0,0,.9),0 0 34px rgba(245,124,0,.45)!important;overflow:hidden}
+#bhDevice.landscape{border-radius:40px!important}
+#bhDevice.full{border:0!important;border-radius:0!important;box-shadow:none!important}
+#bhDevice .bh-screen,#bhDevice .bh-wall{border-radius:32px}
+#bhDevice.landscape .bh-screen,#bhDevice.landscape .bh-wall{border-radius:24px}
+#bhDevice.full .bh-screen,#bhDevice.full .bh-wall{border-radius:0}
+.bh-notch{top:4px}
+
+/* v69 phone turn cutscenes + smaller landscape fit + phone music pill */
+#bhTurnCut{position:absolute;inset:0;z-index:40;overflow:hidden;background:#000}
+#bhTurnCut[hidden]{display:none}
+#bhTurnCut>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:bhCutZoom .82s ease both}
+.bh-turn-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,transparent 0 24%,rgba(0,0,0,.58) 78%)}
+.bh-turn-phone{position:absolute;left:50%;top:50%;width:104px;height:196px;margin:-98px 0 0 -52px;border:11px solid #070707;border-radius:30px;background:linear-gradient(160deg,#2b1204,#120702 55%,#3a1602);box-shadow:0 24px 60px #000c,inset 0 0 0 2px #ffffff2a,0 0 34px rgba(255,122,0,.55);display:grid;place-items:center;font-size:44px}
+#bhTurnCut.to-side .bh-turn-phone{animation:bhTurnSide .82s cubic-bezier(.55,.05,.25,1) both}
+#bhTurnCut.to-up .bh-turn-phone{animation:bhTurnUp .82s cubic-bezier(.55,.05,.25,1) both}
+@keyframes bhTurnSide{0%{transform:rotate(0) scale(.92)}55%{transform:rotate(-96deg) scale(.82)}100%{transform:rotate(-90deg) scale(.9)}}
+@keyframes bhTurnUp{0%{transform:rotate(-90deg) scale(.9)}55%{transform:rotate(6deg) scale(.86)}100%{transform:rotate(0) scale(.94)}}
+@keyframes bhCutZoom{from{transform:scale(1.04)}to{transform:scale(1.1)}}
+#bhTurnText{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);margin:0;padding:9px 16px;border-radius:999px;background:rgba(8,4,2,.82);border:1px solid rgba(255,145,40,.75);color:#ffe0b2;font-weight:800;white-space:nowrap;box-shadow:0 8px 28px #000a}
+#bhDevice.turning-cut{opacity:.12;filter:blur(2px);transition:opacity .25s,filter .25s}
+#bhPhoneMusic{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:35;max-width:min(92vw,560px);padding:8px 14px;border-radius:999px;background:rgba(10,5,2,.88);border:1px solid rgba(255,145,40,.8);color:#ffe0b2;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 30px #000a}
+#bhPhoneMusic[hidden]{display:none}
+/* everything a little smaller so apps fit, especially sideways */
+#bhDevice .bh-apppage{font-size:15px}
+#bhDevice.landscape{width:min(920px,94vw);height:min(520px,82dvh)}
+#bhDevice.landscape .bh-apppage{font-size:13px;line-height:1.35}
+#bhDevice.landscape .bh-apppage h3{font-size:19px;margin:6px 0}
+#bhDevice.landscape .bh-bigbtn{padding:7px 13px;font-size:14px}
+#bhDevice.landscape .bh-back{padding:5px 10px;font-size:13px}
+#bhDevice.landscape .bh-ball-bar{gap:7px;padding:7px 9px}
+#bhDevice.landscape .bh-ball-bar b{font-size:15px}
+#bhDevice.landscape .bh-ball-arena p{font-size:13px;margin:6px}
+#bhDevice.landscape .bh-simple-head{padding:6px 9px}
+#bhDevice.landscape .bh-tv-main{max-height:46%}
+#bhDevice.landscape #bhWeb{min-height:0}
+@media(max-width:700px){#bhDevice.landscape{width:96vw;height:min(500px,80dvh)}}
+@media(prefers-reduced-motion:reduce){#bhTurnCut>img,.bh-turn-phone{animation-duration:.01s!important}}
