@@ -1727,3 +1727,22 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 #tryOn.pop #gtaPreviewImg{animation-duration:1.5s!important}
 #tryOn.pop .tryon-glow{animation-duration:1.5s!important}
 @media (prefers-reduced-motion:reduce){#tryOn.pop .tryon-scan,#tryOn.pop #gtaPreviewImg,#tryOn.pop .tryon-glow{animation-duration:1.5s!important}}
+
+/* ===== v73 Manager Office panel far right - Derrick at desk/face visible ===== */
+#office .office-bg{object-position:58% center}
+#office .desk-shade{background:linear-gradient(90deg,transparent 0 52%,rgba(0,0,0,.34) 78%,rgba(0,0,0,.62) 100%)}
+.office-panel{left:auto;right:max(10px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(430px,37vw);max-height:calc(100dvh - 20px)}
+.office-head{flex:0 0 auto}
+.office-head b{font-size:clamp(17px,2vw,22px);white-space:nowrap}
+#officeClose{flex:0 0 auto;width:44px;height:44px;min-width:44px}
+.office-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+@media(orientation:portrait){
+ #office .office-bg{object-position:64% center}
+ .office-panel{right:max(8px,env(safe-area-inset-right));width:min(360px,68vw);max-height:calc(100dvh - 16px)}
+ .office-head{padding:12px 14px}.office-body{padding:6px 14px 16px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ .office-panel{top:8px;transform:none;max-height:calc(100dvh - 16px)}
+ .office-head{padding:10px 14px}.office-body section{padding:9px 0}
+}
+@media(max-width:560px){.office-panel{width:min(340px,70vw)}.office-head b{letter-spacing:1px}}

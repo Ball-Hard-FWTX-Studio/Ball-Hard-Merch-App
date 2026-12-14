@@ -81,7 +81,7 @@ window.BALL_HARD_MUSIC = {
   var bhApi={base:null,label:'checking…',health:null,ready:null};
   window.__bhApi=bhApi;
   function bhStatus(txt){bhApi.label=txt;var el=document.getElementById('apiServerStatus');
-    if(el)el.textContent='Ball Hard Merch v72.0.0 · '+catalog.products.length+' products · Server: '+txt+' · 🔥🏀';}
+    if(el)el.textContent='Ball Hard Merch v73.0.0 · '+catalog.products.length+' products · Server: '+txt+' · 🔥🏀';}
   function bhTimeoutFetch(url,opts,ms){opts=opts||{};if(!window.AbortController)return fetch(url,opts);
     var c=new AbortController(),t=setTimeout(function(){c.abort();},ms);
     var o={};for(var k in opts)o[k]=opts[k];o.signal=c.signal;
