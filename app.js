@@ -72,9 +72,73 @@ window.BALL_HARD_MUSIC = {
       a.appendChild(img);a.appendChild(b);a.appendChild(s);g.appendChild(a);
     });
   }
-  renderProducts();
-  /* Printify API live catalog (local server) — silent fallback to catalog.js on GitHub Pages/file:// */
-  if(/^https?:$/.test(location.protocol))fetch('api/catalog').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&d.products&&d.products.length){catalog.products=d.products;window.__printifyLive=d.source;renderProducts();}}).catch(function(){});
+  /* ===== v72 AUTOMATIC SERVER (no keys in zip/Pages/Electron) =====
+     Keys live ONLY on a server: Derrick's Render server, or this PC if
+     keys were pasted into /setup here. Localhost WITH local keys uses
+     this PC; localhost without keys, GitHub Pages, file:// and Electron
+     automatically use Render. Nobody downloading the app needs keys. */
+  var BH_RENDER='https://ball-hard-merch.onrender.com';
+  var bhApi={base:null,label:'checking…',health:null,ready:null};
+  window.__bhApi=bhApi;
+  function bhStatus(txt){bhApi.label=txt;var el=document.getElementById('apiServerStatus');
+    if(el)el.textContent='Ball Hard Merch v72.0.0 · '+catalog.products.length+' products · Server: '+txt+' · 🔥🏀';}
+  function bhTimeoutFetch(url,opts,ms){opts=opts||{};if(!window.AbortController)return fetch(url,opts);
+    var c=new AbortController(),t=setTimeout(function(){c.abort();},ms);
+    var o={};for(var k in opts)o[k]=opts[k];o.signal=c.signal;
+    return fetch(url,o).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});}
+  function bhHealth(base,ms){return bhTimeoutFetch(base+'/api/health',{},ms)
+    .then(function(r){if(!r.ok)throw 0;return r.json();});}
+  function bhChoose(){
+    var host=(location.hostname||'').toLowerCase();
+    var isLocal=/^https?:$/.test(location.protocol)&&
+      (host==='localhost'||host==='127.0.0.1'||host==='[::1]'||host==='::1');
+    if(host==='ball-hard-merch.onrender.com'){
+      return bhHealth(location.origin,65000).then(function(h){
+        bhApi.base=location.origin;bhApi.health=h;bhStatus('Render (keys on server)');return bhApi;});}
+    if(isLocal){
+      return bhHealth(location.origin,4000).then(function(h){
+        if(h&&h.tokenConfigured&&h.stripeConfigured){
+          bhApi.base=location.origin;bhApi.health=h;bhStatus('this PC (local keys)');return bhApi;}
+        throw 0; /* no local keys -> Render below */
+      }).catch(function(){return bhUseRender();});}
+    return bhUseRender();
+  }
+  function bhUseRender(){
+    bhStatus('Render waking up… (free server can take ~1 minute)');
+    return bhHealth(BH_RENDER,75000).then(function(h){
+      bhApi.base=BH_RENDER;bhApi.health=h;bhStatus('Render (keys on server, none needed here)');return bhApi;
+    }).catch(function(){bhApi.base=null;bhStatus('offline — built-in catalog only');return bhApi;});
+  }
+  bhApi.ready=bhChoose();
+  /* apiFetch: waits for server choice. If this PC was chosen but then
+     reports keys missing (503), retries once on Render. GETs also retry
+     on network failure. Checkout POST is never blindly retried. */
+  function apiFetch(path,opts){
+    return bhApi.ready.then(function(){
+      if(!bhApi.base)throw new Error('no_server');
+      var base=bhApi.base;
+      return fetch(base+path,opts).then(function(r){
+        if(base!==BH_RENDER&&r.status===503){
+          return bhUseRender().then(function(){
+            if(!bhApi.base)throw new Error('no_server');
+            return fetch(BH_RENDER+path,opts);});
+        }
+        return r;
+      },function(e){
+        if(base!==BH_RENDER&&(!opts||!opts.method||opts.method==='GET')){
+          return bhUseRender().then(function(){
+            if(!bhApi.base)throw e;
+            return fetch(BH_RENDER+path,opts);});
+        }
+        throw e;
+      });
+    });
+  }
+  renderProducts();bhStatus(bhApi.label);
+  /* Live catalog from whichever server was chosen; snapshot stays if both fail. */
+  apiFetch('/api/catalog').then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){if(d&&d.products&&d.products.length){catalog.products=d.products;
+      window.__printifyLive=d.source;renderProducts();bhStatus(bhApi.label);}}).catch(function(){});
   var storeScene=document.getElementById('storeScene');
   function showGrid(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeScene.hidden=true;storeGrid.hidden=false;}
   function showShop(){document.body.classList.remove('shopping');storeBar.hidden=true;storeGate.hidden=true;arenaPage.hidden=true;center.style.display='none';storeGrid.hidden=true;storeScene.hidden=false;}
@@ -1024,8 +1088,11 @@ window.BALL_HARD_MUSIC = {
     for(var k in customer){if(k!=='phone'&&k!=='address2'&&!customer[k]){
       msg.textContent='Please fill in every field with a * first.';return;}}
     payBtn.disabled=true;msg.textContent='Setting up secure payment…';
-    fetch('api/checkout/create',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({items:cart.map(function(i){return{name:i.name,size:i.size,color:i.color,qty:i.qty,price:i.price};}),customer:customer})})
+    var bhReturn=/^https?:$/.test(location.protocol)
+      ?location.origin+location.pathname
+      :'https://ball-hard-fwtx-studio.github.io/Ball-Hard-Merch-App/';
+    apiFetch('/api/checkout/create',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({items:cart.map(function(i){return{name:i.name,size:i.size,color:i.color,qty:i.qty,price:i.price};}),customer:customer,returnUrl:bhReturn})})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j};});})
     .then(function(x){payBtn.disabled=false;
       if(x.ok&&x.j.url){location.href=x.j.url;return;}
@@ -1042,7 +1109,7 @@ window.BALL_HARD_MUSIC = {
     var banner=document.createElement('div');banner.id='checkoutBanner';document.body.appendChild(banner);
     if(st==='cancel'){banner.textContent='Payment cancelled — your cart is still saved. 🛒';return;}
     if(st==='success'){banner.textContent='Confirming your payment…';
-      fetch('api/checkout/verify?session_id='+encodeURIComponent(q.get('session_id')||''))
+      apiFetch('/api/checkout/verify?session_id='+encodeURIComponent(q.get('session_id')||''))
       .then(function(r){return r.json();})
       .then(function(j){
         if(j.status==='order_placed'){banner.textContent='🎉 Paid! Your order is placed and being made. Confirmation: '+j.order_ref;cart=[];saveCart();}

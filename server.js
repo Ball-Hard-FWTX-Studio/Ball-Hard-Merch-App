@@ -1,7 +1,8 @@
 /* Ball Hard Merch — Printify API server (zero dependencies, Node 18+).
-   Token lives ONLY in local .env (PRINTIFY_API_TOKEN) — never commit .env,
-   never put the token in app.js/catalog.js/GitHub. On GitHub Pages there is
-   no server, so the app falls back to catalog.js automatically.
+   v72: keys live ONLY on this server (Render env, or this PC's setup
+   folder) — never in the zip/Pages/Electron app, never commit .env.
+   The frontend auto-uses this Render server from Pages/file/Electron
+   and from localhost when no local keys are saved (CORS below).
    Endpoints: GET /api/health · GET /api/catalog (live shops/products,
    strict auto-categorize) · POST /api/order/calculate (DRAFT shipping/total
    calculation only — never creates or sends a real order). */
@@ -85,7 +86,30 @@ const MOCK_PRODUCTS=[
  {id:'mock1',name:'Mock Basketball Shorts',dept:catOf('Mock Basketball Shorts'),price:'$39.00',priceCents:3900,url:STORE_URL,image:'',desc:'Mock',variants:[{id:1,title:'M',price:'$39.00',priceCents:3900}]},
  {id:'mock2',name:'Mock Fleece Hoodie',dept:catOf('Mock Fleece Hoodie'),price:'$37.58',priceCents:3758,url:STORE_URL,image:'',desc:'Mock',variants:[{id:2,title:'L',price:'$37.58',priceCents:3758}]},
  {id:'mock3',name:'Mock Heavy Cotton Tee',dept:catOf('Mock Heavy Cotton Tee'),price:'$20.51',priceCents:2051,url:STORE_URL,image:'',desc:'Mock',variants:[{id:3,title:'M',price:'$20.51',priceCents:2051}]}];
-function send(res,code,obj){const b=JSON.stringify(obj);res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(b)}
+/* v72 CORS: only Derrick's Pages site, localhost dev, and file/Electron
+   origins may call the API from a browser. No cookies/credentials are
+   used, and no secret values are ever returned. /api/setup stays
+   localhost-only and gets no CORS. */
+const ALLOWED_ORIGINS=new Set([
+  'https://ball-hard-fwtx-studio.github.io',
+  'https://ball-hard-merch.onrender.com']);
+function allowedOrigin(origin){
+  if(!origin)return null;
+  if(origin==='null')return 'null'; /* file:// / Electron opaque origin */
+  if(ALLOWED_ORIGINS.has(origin))return origin;
+  if(/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin))return origin;
+  if(/^(app|capacitor|electron):\/\//.test(origin))return origin;
+  return null;}
+function corsHeaders(req){
+  const o=allowedOrigin(req.headers.origin);
+  if(!o)return{};
+  return{'Access-Control-Allow-Origin':o,'Vary':'Origin',
+    'Access-Control-Allow-Methods':'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers':'Content-Type',
+    'Access-Control-Max-Age':'86400'};}
+function send(res,code,obj,req){const b=JSON.stringify(obj);
+  res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store',
+    ...(req?corsHeaders(req):{})});res.end(b)}
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.md':'text/plain','.mp3':'audio/mpeg','.m4a':'audio/mp4','.ogg':'audio/ogg','.wav':'audio/wav'};
 
 /* ===== Seamless in-app checkout: Stripe collects payment in-app,
@@ -184,10 +208,16 @@ document.getElementById('msg').textContent=j.ok?'✅ Saved! Restart the store (C
 const server=http.createServer(async(req,res)=>{
   const u=new URL(req.url,'http://localhost');
   try{
-    if(u.pathname==='/api/health')return send(res,200,{ok:true,app:'Ball Hard Merch',mock:MOCK,tokenConfigured:!!TOKEN,shopMatch:SHOP_MATCH,stripeConfigured:!!STRIPE_KEY,liveOrdersEnabled:LIVE_ORDERS&&STRIPE_KEY.startsWith('sk_live_')});
+    if(req.method==='OPTIONS'&&u.pathname.startsWith('/api/')&&u.pathname!=='/api/setup'){
+      if(req.headers.origin&&!allowedOrigin(req.headers.origin)){res.writeHead(403);return res.end('Origin not allowed')}
+      res.writeHead(204,corsHeaders(req));return res.end();}
+    if(u.pathname.startsWith('/api/')&&u.pathname!=='/api/setup'&&u.pathname!=='/api/checkout/webhook'
+       &&req.headers.origin&&!allowedOrigin(req.headers.origin))
+      return send(res,403,{error:'origin_not_allowed'});
+    if(u.pathname==='/api/health')return send(res,200,{ok:true,app:'Ball Hard Merch',version:'72.0.0',server:process.env.RENDER?'render':'local',mock:MOCK,tokenConfigured:!!TOKEN,shopMatch:SHOP_MATCH,stripeConfigured:!!STRIPE_KEY,liveOrdersEnabled:LIVE_ORDERS&&STRIPE_KEY.startsWith('sk_live_')},req);
     if(u.pathname==='/setup'){if(!isLocal(req)){res.writeHead(403);return res.end('Setup is localhost only')}
       res.writeHead(200,{'Content-Type':'text/html'});return res.end(setupPage());}
-    if(u.pathname==='/api/setup'&&req.method==='POST'){if(!isLocal(req))return send(res,403,{error:'Setup is localhost only'});
+    if(u.pathname==='/api/setup'&&req.method==='POST'){if(!isLocal(req))return send(res,403,{error:'Setup is localhost only'},req);
       const body=JSON.parse(await readRaw(req)||'{}');const upd={};
       if(body.PRINTIFY_API_TOKEN)upd.PRINTIFY_API_TOKEN=body.PRINTIFY_API_TOKEN;
       if(body.STRIPE_SECRET_KEY)upd.STRIPE_SECRET_KEY=body.STRIPE_SECRET_KEY;
@@ -196,48 +226,48 @@ const server=http.createServer(async(req,res)=>{
       if(upd.PRINTIFY_API_TOKEN)TOKEN=upd.PRINTIFY_API_TOKEN.trim();
       if(upd.STRIPE_SECRET_KEY)STRIPE_KEY=upd.STRIPE_SECRET_KEY.trim();
       LIVE_ORDERS=upd.ENABLE_LIVE_ORDERS==='true';
-      return send(res,200,{ok:true,tokenConfigured:!!TOKEN,stripeConfigured:!!STRIPE_KEY,liveOrders:LIVE_ORDERS});}
+      return send(res,200,{ok:true,tokenConfigured:!!TOKEN,stripeConfigured:!!STRIPE_KEY,liveOrders:LIVE_ORDERS},req);}
     if(u.pathname==='/api/shops'){
-      if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env'});
+      if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env'},req);
       const list=await getShops();const picked=await getShop();
       return send(res,200,{picked:{id:picked.id,title:picked.title},
-        shops:list.map(s=>({id:s.id,title:s.title,sales_channel:s.sales_channel||null}))});
+        shops:list.map(s=>({id:s.id,title:s.title,sales_channel:s.sales_channel||null}))},req);
     }
     if(u.pathname==='/api/catalog'){
-      if(MOCK)return send(res,200,{source:'mock',shop:{id:'mock',title:'Mock Shop'},products:MOCK_PRODUCTS});
-      if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env',fallback:'catalog.js'});
+      if(MOCK)return send(res,200,{source:'mock',shop:{id:'mock',title:'Mock Shop'},products:MOCK_PRODUCTS},req);
+      if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env',fallback:'catalog.js'},req);
       const shop=await getShop();let products=[],page=1;
       while(page<=20){const d=await pf(`/shops/${shop.id}/products.json?limit=50&page=${page}`);
         const rows=d.data||d;if(!rows.length)break;products.push(...rows.map(mapProduct));
         if(rows.length<50)break;page++;}
       const deptCounts={};products.forEach(p=>{deptCounts[p.dept]=(deptCounts[p.dept]||0)+1});
-      return send(res,200,{source:'printify-api',shop:{id:shop.id,title:shop.title},count:products.length,deptCounts,products});
+      return send(res,200,{source:'printify-api',shop:{id:shop.id,title:shop.title},count:products.length,deptCounts,products},req);
     }
     if(u.pathname==='/api/order/calculate'||u.pathname==='/api/order'){
       let body='';for await(const c of req)body+=c;
       const input=JSON.parse(body||'{}');
       const items=input.items||input.line_items||[];
-      if(!items.length)return send(res,400,{error:'items[] required: {product_id,variant_id,quantity}'});
+      if(!items.length)return send(res,400,{error:'items[] required: {product_id,variant_id,quantity}'},req);
       if(MOCK){const sub=items.reduce((s,i)=>s+(i.priceCents||0)*(i.quantity||1),0);
-        return send(res,200,{source:'mock',draft:true,subtotalCents:sub,shippingCents:499,totalCents:sub+499,note:'Draft calculation only — no order created.'});}
-      if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env',fallback:'catalog.js'});
+        return send(res,200,{source:'mock',draft:true,subtotalCents:sub,shippingCents:499,totalCents:sub+499,note:'Draft calculation only — no order created.'},req);}
+      if(!TOKEN)return send(res,503,{error:'PRINTIFY_API_TOKEN not set in .env',fallback:'catalog.js'},req);
       const shop=await getShop();
       const calc=await pf(`/shops/${shop.id}/orders/calculate.json`,{method:'POST',body:JSON.stringify({
         line_items:items.map(i=>({product_id:i.product_id,variant_id:i.variant_id,quantity:i.quantity||1})),
         address_to:input.address_to||{first_name:'Test',last_name:'Buyer',email:'test@example.com',phone:'',country:'US',region:'TX',address1:'123 Main St',city:'Fort Worth',zip:'76101'}})});
-      return send(res,200,{source:'printify-api',draft:true,calculation:calc,note:'Draft calculation only — no order created or sent to production.'});
+      return send(res,200,{source:'printify-api',draft:true,calculation:calc,note:'Draft calculation only — no order created or sent to production.'},req);
     }
 
     if(u.pathname==='/api/checkout/create'&&req.method==='POST'){
       if(!STRIPE_KEY)return send(res,503,{error:'stripe_not_configured',
-        message:'In-app payment is not switched on yet — use the Printify checklist below.'});
+        message:'In-app payment is not switched on yet — use the Printify checklist below.'},req);
       if(!TOKEN)return send(res,503,{error:'printify_not_configured',
-        message:'Printify token not set in .env — use the Printify checklist below.'});
+        message:'Printify token not set in .env — use the Printify checklist below.'},req);
       const input=JSON.parse((await readRaw(req))||'{}');
       const items=input.items||[],c=input.customer||{};
-      if(!items.length)return send(res,400,{error:'cart_empty'});
+      if(!items.length)return send(res,400,{error:'cart_empty'},req);
       for(const f of['firstName','lastName','email','address1','city','region','zip'])
-        if(!String(c[f]||'').trim())return send(res,400,{error:'missing_field',field:f});
+        if(!String(c[f]||'').trim())return send(res,400,{error:'missing_field',field:f},req);
       const shop=await getShop();const products=await fetchAllRawProducts(shop);
       const resolved=[],unresolved=[];
       for(const item of items){const r=resolveItem(products,item);
@@ -245,14 +275,21 @@ const server=http.createServer(async(req,res)=>{
           size:item.size||'',color:item.color||''});
         else unresolved.push(item.name);}
       if(unresolved.length)return send(res,422,{error:'unresolved_items',unresolved,
-        message:'These items are not live on Printify yet, so in-app checkout cannot order them: '+unresolved.join(', ')});
-      if(resolved.some(i=>!(i.priceCents>0)))return send(res,422,{error:'bad_price'});
+        message:'These items are not live on Printify yet, so in-app checkout cannot order them: '+unresolved.join(', ')},req);
+      if(resolved.some(i=>!(i.priceCents>0)))return send(res,422,{error:'bad_price'},req);
       const calc=await pf(`/shops/${shop.id}/orders/calculate.json`,{method:'POST',body:JSON.stringify({
         line_items:resolved.map(i=>({product_id:i.product_id,variant_id:i.variant_id,quantity:i.qty})),
         address_to:addressTo(c)})});
       const shippingCents=calc.total_shipping!=null?calc.total_shipping:(calc.shipping!=null?calc.shipping:0);
       const order_ref='BH-'+Date.now().toString(36).toUpperCase()+'-'+crypto.randomBytes(3).toString('hex').toUpperCase();
-      const origin=req.headers.origin||('http://localhost:'+PORT);
+      /* Stripe must send the buyer back to the app they came from
+         (Pages path included). Only allowed origins; file/Electron
+         frontends pass the Pages URL. Never trust an arbitrary URL. */
+      let returnBase='https://ball-hard-fwtx-studio.github.io/Ball-Hard-Merch-App';
+      try{const ru=new URL(String(input.returnUrl||''));
+        if(allowedOrigin(ru.origin)&&/^https?:$/.test(ru.protocol))
+          returnBase=ru.origin+ru.pathname.replace(/\/$/,'');}catch(e){}
+      const origin=returnBase;
       const line_items=resolved.map(i=>({quantity:i.qty,price_data:{currency:'usd',unit_amount:i.priceCents,
         product_data:{name:i.name+(i.variant_title?' ('+i.variant_title+')':'')}}}));
       if(shippingCents>0)line_items.push({quantity:1,price_data:{currency:'usd',unit_amount:shippingCents,
@@ -266,14 +303,14 @@ const server=http.createServer(async(req,res)=>{
         created_at:new Date().toISOString()};
       saveOrders(orders);
       return send(res,200,{url:session.url,order_ref,shippingCents,
-        resolution:resolved.map(i=>({name:i.name,variant:i.variant_title}))});
+        resolution:resolved.map(i=>({name:i.name,variant:i.variant_title}))},req);
     }
     if(u.pathname==='/api/checkout/verify'){
-      if(!STRIPE_KEY)return send(res,503,{error:'stripe_not_configured'});
+      if(!STRIPE_KEY)return send(res,503,{error:'stripe_not_configured'},req);
       const sid=u.searchParams.get('session_id')||'';
       const session=await stripe('/v1/checkout/sessions/'+encodeURIComponent(sid));
-      if(session.payment_status!=='paid')return send(res,200,{status:'unpaid',payment_status:session.payment_status});
-      return send(res,200,await processPaidSession(session));
+      if(session.payment_status!=='paid')return send(res,200,{status:'unpaid',payment_status:session.payment_status},req);
+      return send(res,200,await processPaidSession(session),req);
     }
     if(u.pathname==='/api/checkout/webhook'&&req.method==='POST'){
       const raw=await readRaw(req);
@@ -284,14 +321,14 @@ const server=http.createServer(async(req,res)=>{
           .update((parts.t||'')+'.'+raw).digest('hex');
         const a=Buffer.from(expected),b=Buffer.from(parts.v1||'');
         if(a.length!==b.length||!crypto.timingSafeEqual(a,b))
-          return send(res,400,{error:'bad_signature'});
+          return send(res,400,{error:'bad_signature'},req);
       }
       const event=JSON.parse(raw||'{}');
       if(event.type==='checkout.session.completed'&&event.data&&event.data.object)
         await processPaidSession(event.data.object);
-      return send(res,200,{received:true});
+      return send(res,200,{received:true},req);
     }
-    if(u.pathname.startsWith('/api/'))return send(res,404,{error:'unknown endpoint'});
+    if(u.pathname.startsWith('/api/'))return send(res,404,{error:'unknown endpoint'},req);
     // static app files (never serve .env)
     let f=u.pathname==='/'?'/index.html':u.pathname;
     if(f.includes('.env')||f.includes('.orders.json')){res.writeHead(403);return res.end('Forbidden')}
@@ -299,7 +336,7 @@ const server=http.createServer(async(req,res)=>{
     if(!fp.startsWith(ROOT)){res.writeHead(403);return res.end('Forbidden')}
     fs.readFile(fp,(e,data)=>{if(e){res.writeHead(404);return res.end('Not found')}
       res.writeHead(200,{'Content-Type':MIME[path.extname(fp)]||'application/octet-stream'});res.end(data)});
-  }catch(e){send(res,502,{error:String(e.message||e),fallback:'catalog.js'})}
+  }catch(e){send(res,502,{error:String(e.message||e),fallback:'catalog.js'},req)}
 });
 ensureEnv();
 if(require.main===module)server.listen(PORT,()=>{
@@ -307,9 +344,10 @@ if(require.main===module)server.listen(PORT,()=>{
   console.log(' 🔥🏀  Ball Hard Merch  🔥🏀');
   console.log(' ▶ STARTED — open:  http://localhost:'+PORT);
   console.log('    (Ctrl+click the link above)');
-  console.log(' Printify API: '+(MOCK?'MOCK mode':TOKEN?'token found in .env ✅':'NO token yet — app uses catalog.js fallback'));
-  console.log(' Stripe: '+(STRIPE_KEY?(STRIPE_KEY.startsWith('sk_live_')?'LIVE key':'TEST key'):'not set yet — in-app pay off, checklist works')+' · Live orders: '+(LIVE_ORDERS?'ON':'OFF (safe hold)'));
-  console.log(' 🔑 SETUP (paste keys, no file editing): http://localhost:'+PORT+'/setup');
+  console.log(' Printify API: '+(MOCK?'MOCK mode':TOKEN?'local keys found ✅ — this PC serves catalog/checkout':'no local keys — app auto-uses Render server (keys live there), no keys needed in zip'));
+  console.log(' 🌐 Render server: https://ball-hard-merch.onrender.com (Pages/file/Electron/localhost-no-keys use it automatically)');
+  console.log(' Stripe: '+(STRIPE_KEY?(STRIPE_KEY.startsWith('sk_live_')?'LIVE key':'TEST key'):'no local key — in-app pay runs through Render server')+' · Live orders: '+(LIVE_ORDERS&&STRIPE_KEY.startsWith('sk_live_')?'ON':'OFF (safe hold)'));
+  console.log(' 🔑 SETUP (optional, only to run keys on THIS PC): http://localhost:'+PORT+'/setup');
   console.log(' ⏹ STOP: press Ctrl+C');
   console.log('==============================================\n');
 });
