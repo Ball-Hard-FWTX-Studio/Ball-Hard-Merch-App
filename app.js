@@ -1322,17 +1322,29 @@ window.BALL_HARD_MUSIC = {
     }
     setMode('reset');
   });
-  function openDesk() {
+  var deskTimers=[];
+  function deskStage(stage){
+    deskTimers.forEach(clearTimeout);deskTimers=[];
+    var bg=$('deskBg'),plaque=$('deskPlaque'),tip=$('deskPlaqueTip'),guest=$('deskGuestDesk'),say=desk.querySelector('.desk-say');
+    plaque.hidden=true;tip.hidden=true;guest.hidden=true;
+    if(stage==='door'){bg.src='assets/membership-door-welcome.jpg';paper.hidden=true;cardWrap.hidden=true;say.textContent='“Come on in — welcome to Ball Hard!” 🔥';deskTimers.push(setTimeout(function(){deskStage('desk')},1900));}
+    else if(stage==='desk'){bg.src='assets/membership-desk-seated.jpg';paper.hidden=true;cardWrap.hidden=true;plaque.hidden=false;guest.hidden=false;say.textContent='“Step up to the desk — sign up, log in, or walk in as a guest.”';deskTimers.push(setTimeout(function(){if(!plaque.hidden)tip.hidden=false},2600));}
+    else if(stage==='handing'){bg.src='assets/membership-handing-papers.jpg';paper.hidden=true;cardWrap.hidden=true;say.textContent='“Here you go — put your name on the sheet.” ✍️';deskTimers.push(setTimeout(function(){deskStage('form')},1700));}
+    else{bg.src='assets/membership-desk-seated.jpg';paper.hidden=false;cardWrap.hidden=true;say.textContent='“Welcome to Ball Hard! Sign the sheet, get your member card — or just walk in as a guest.” 🔥';}
+  }
+  function openDesk(entry) {
     var a = account();
     if (a) { $('deskEmail').value = a.email; if (a.name) $('deskName').value = a.name; setMode('login'); }
     else setMode('signup');
-    $('deskClose').hidden = !(session() || account()); /* reopened later = closable; first time guest btn is the exit */
-    paper.hidden = false; cardWrap.hidden = true;
+    $('deskClose').hidden = !(session() || account());
     desk.hidden = false;
+    deskStage(entry==='entry'?'door':'form');
   }
-  function closeDesk() { desk.hidden = true; }
+  $('deskPlaque').addEventListener('click',function(){deskStage('handing')});
+  $('deskGuestDesk').addEventListener('click',function(){$('deskGuest').click()});
+  function closeDesk() { deskTimers.forEach(clearTimeout);desk.hidden = true; }
   function showCard(name, joined, returning) {
-    paper.hidden = true; cardWrap.hidden = false;
+    paper.hidden = true; cardWrap.hidden = false; $('deskPlaque').hidden=true;$('deskPlaqueTip').hidden=true;$('deskGuestDesk').hidden=true;$('deskBg').src='assets/membership-desk-seated.jpg';
     $('cardName').textContent = name; $('kcName').textContent = name;
     $('cardSince').textContent = 'MEMBER SINCE ' + (joined || new Date().getFullYear());
     /* signup = card + rip-out keychain; returning login = card handed back, then walk in */
@@ -1986,7 +1998,7 @@ window.BALL_HARD_MUSIC = {
 })();
 
 /* clear gear tour */
-(function(){var steps=[['#doorChoice','🛍️ Merch Shop','Tap the shop glass to walk into the Ball Hard store, sign up or shop as a guest.'],['#arenaChoice','🏀 Arena','Tap the arena for videos and music.'],['#doorChoice','📱 Phone Sign-In','Walk into the Merch Shop: sign in on the phone screen, or tap your badge if you are saved. Inside, the Phone button opens BLUE Tube.'],['#sectionsBtn','☰ Store Sections','Inside the store, this picks a department — tees, hoodies, bottoms and more.'],['#cartBtn','🛒 Cart','Your picks wait here. Go to the counter to pay in the app.'],['#officeBtn','⚙️ Settings','This real gear opens the manager\'s office: account, theme colors, music volume and fonts.'],['#tourBtn','🧭 Tour','Tap Tour any time to see this again. That\'s the store — Ball Hard! 🔥']];var i=0,active=[];
+(function(){var steps=[['#doorChoice','🛍️ Merch Shop','Tap the shop glass to walk into the Ball Hard store, sign up or shop as a guest.'],['#arenaChoice','🏀 Arena','Tap the arena for videos and music.'],['#doorChoice','🚪 Walk In','Derrick holds the door, then tap the SIGN UP / LOG IN plaque on his desk — or continue as guest. Saved members tap their badge.'],['#sectionsBtn','☰ Store Sections','Inside the store, this picks a department — tees, hoodies, bottoms and more.'],['#cartBtn','🛒 Cart','Your picks wait here. Go to the counter to pay in the app.'],['#officeBtn','⚙️ Settings','This real gear opens the manager\'s office: account, theme colors, music volume and fonts.'],['#tourBtn','🧭 Tour','Tap Tour any time to see this again. That\'s the store — Ball Hard! 🔥']];var i=0,active=[];
  function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&r.bottom>0&&r.top<innerHeight}
  function show(){var st=active[i],el=document.querySelector(st[0]);if(!el)return end();var r=el.getBoundingClientRect(),pad=8,ring=document.getElementById('tourRing');
   ring.style.left=Math.max(4,r.left-pad)+'px';ring.style.top=Math.max(4,r.top-pad)+'px';ring.style.width=(r.width+pad*2)+'px';ring.style.height=(r.height+pad*2)+'px';
@@ -2020,7 +2032,7 @@ window.BALL_HARD_MUSIC = {
   var t=e.target.closest&&e.target.closest('#doorChoice');if(!t||bypass)return;
   var s=ls('bhSession');
   if(s&&s.mode==='member'){e.preventDefault();e.stopPropagation();badge(s.name||'Member',function(){bypass=true;t.click();bypass=false});}
-  else{e.preventDefault();e.stopPropagation();var d=document.getElementById('memberDesk');d.classList.add('phone-entry');if(window.__bhOpenDesk)window.__bhOpenDesk();var say=d.querySelector('.desk-say');if(say)say.textContent='📱 Sign in on the phone to enter the Merch Shop — or continue as guest.';
-   var poll=setInterval(function(){var w=document.getElementById('walkIn');if(d.hidden&&(!w||w.hidden)){clearInterval(poll);d.classList.remove('phone-entry');if(ls('bhSession')){bypass=true;t.click();bypass=false;}}},300);}
+  else{e.preventDefault();e.stopPropagation();var d=document.getElementById('memberDesk');d.classList.remove('phone-entry');if(window.__bhOpenDesk)window.__bhOpenDesk('entry');
+   var poll=setInterval(function(){var w=document.getElementById('walkIn');if(d.hidden&&(!w||w.hidden)){clearInterval(poll);if(ls('bhSession')){bypass=true;t.click();bypass=false;}}},300);}
  },true);
 })();

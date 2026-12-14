@@ -1538,8 +1538,7 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 @media (prefers-reduced-motion:reduce){.scene-door.door-zoom{animation:none}}
 
 /* phone-entry + badge scan */
-#memberDesk.phone-entry .paper-form,#memberDesk.phone-entry .member-paper{width:min(370px,92vw)!important;max-height:92dvh;overflow:auto;border:10px solid #111;border-radius:38px;box-shadow:0 24px 70px #000c,inset 0 0 0 2px #ffffff33;padding-top:34px;position:relative}
-#memberDesk.phone-entry .paper-form:before,#memberDesk.phone-entry .member-paper:before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:110px;height:20px;background:#111;border-radius:12px;z-index:3}
+/* v71: no phone-left form; centered paper form over seated desk scene */
 .badge-scan{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(circle at 50% 65%,#ffffff22,transparent 35%),#000a;backdrop-filter:blur(3px);color:#fff;text-align:center;font-family:inherit}
 .badge-scan[hidden]{display:none}
 .badge-stage{position:relative;width:min(420px,90vw)}
@@ -1710,3 +1709,21 @@ a.big-btn:hover,.back:hover{border-color:var(--theme2)!important;box-shadow:0 0 
 #bhDevice.landscape #bhWeb{min-height:0}
 @media(max-width:700px){#bhDevice.landscape{width:96vw;height:min(500px,80dvh)}}
 @media(prefers-reduced-motion:reduce){#bhTurnCut>img,.bh-turn-phone{animation-duration:.01s!important}}
+
+/* ===== v71 membership entry: door -> desk plaque -> handing papers -> centered form ===== */
+#memberDesk .paper-form{left:50%;right:auto;transform:translateX(-50%) rotate(-1.1deg)}
+#deskPlaque{position:absolute;z-index:5;left:61%;top:64%;width:min(300px,34vw);padding:16px 18px;transform:perspective(500px) rotateX(18deg) rotate(-2deg);background:linear-gradient(160deg,#2b1a0d,#050505 60%,#1c1006);color:#ffd54f;border:3px solid #c99700;outline:1px solid #ffe082;border-radius:8px;box-shadow:0 18px 36px #000c,0 0 22px rgba(255,183,77,.35);cursor:pointer;font-family:inherit}
+#deskPlaque span{display:block;font-weight:900;letter-spacing:2px;font-size:clamp(17px,2.6vw,28px);text-shadow:0 0 12px rgba(255,183,77,.8)}
+#deskPlaque small{display:block;margin-top:4px;color:#fff3d6;font-weight:800}
+#deskPlaque:hover,#deskPlaque:focus-visible{box-shadow:0 18px 36px #000c,0 0 0 2px #ffb74d,0 0 30px rgba(255,183,77,.75)}
+#deskPlaque[hidden],#deskPlaqueTip[hidden],#deskGuestDesk[hidden]{display:none}
+#deskPlaqueTip{position:absolute;z-index:6;left:61%;top:calc(64% + 92px);transform:translateX(-8%);margin:0;padding:9px 13px;border-radius:999px;background:#111d;color:#fff;font-weight:900;box-shadow:0 10px 26px #000a;animation:plaqueTip 1s ease-in-out infinite alternate}
+@keyframes plaqueTip{from{transform:translateX(-8%) translateY(0)}to{transform:translateX(-8%) translateY(-5px)}}
+#deskGuestDesk{position:absolute;z-index:6;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));background:#2a1c0e;color:#ffd54f;border:2px solid #f57c00;padding:13px 20px}
+@media(max-width:700px){#deskPlaque{left:48%;top:60%;width:min(280px,62vw)}#deskPlaqueTip{left:48%;top:calc(60% + 88px)}}
+
+/* v71 clothes digitized scan: readable same timing app/browser, no skip */
+#tryOn.pop .tryon-scan{animation-duration:1.5s!important;animation-timing-function:linear!important;animation-fill-mode:both!important}
+#tryOn.pop #gtaPreviewImg{animation-duration:1.5s!important}
+#tryOn.pop .tryon-glow{animation-duration:1.5s!important}
+@media (prefers-reduced-motion:reduce){#tryOn.pop .tryon-scan,#tryOn.pop #gtaPreviewImg,#tryOn.pop .tryon-glow{animation-duration:1.5s!important}}

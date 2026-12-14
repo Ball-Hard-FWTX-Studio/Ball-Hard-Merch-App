@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=70">
+<link rel="stylesheet" href="app.css?v=71">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -331,7 +331,10 @@ window.BALL_HARD_CONFIG = {
 <!-- v40 MEMBERSHIP DESK: first store entry = sign up / log in / guest.
      Paper form on the desk, then membership card + rip-out keychain. -->
 <div id="memberDesk" hidden role="dialog" aria-label="Ball Hard membership desk">
-  <img class="desk-bg" src="assets/membership-desk-mirrored.jpg" alt="">
+  <img class="desk-bg" id="deskBg" src="assets/membership-door-welcome.jpg" alt="">
+  <button id="deskPlaque" aria-label="Sign up or log in at the desk plaque" hidden><span>SIGN UP / LOG IN</span><small>Tap the plaque</small></button>
+  <p id="deskPlaqueTip" hidden>👆 Click right here to sign up or log in</p>
+  <button id="deskGuestDesk" class="big-btn ghost" hidden>🚶 Continue as Guest →</button>
   <div class="desk-shade" aria-hidden="true"></div>
   <p class="desk-say">“Welcome to Ball Hard! Sign the sheet, get your member card — or just walk in as a guest.” 🔥</p>
   <div class="paper-form" id="paperForm">
@@ -419,7 +422,7 @@ window.BALL_HARD_CONFIG = {
         <button id="officeFont" class="big-btn ghost">Aa — tap for next font</button>
       </section>
       <section><h3>🧭 Store tour</h3><button id="officeTour" class="big-btn ghost">🧭 Take the tour</button></section>
-      <p class="paper-note light">Ball Hard Merch v70.0.0 · 62 products · 🔥🏀</p>
+      <p class="paper-note light">Ball Hard Merch v71.0.0 · 62 products · 🔥🏀</p>
     </div>
   </div>
 </div>
@@ -570,7 +573,7 @@ window.BALL_HARD_CONFIG = {
       <div class="bh-gallery">
         <img src="assets/logo.png" alt="Ball Hard logo"><img src="assets/phone-desk.jpg" alt="Derrick at the desk">
         <img src="assets/phone-pov-derrick.jpg" alt="Derrick holding his phone"><img src="assets/store-scene.jpg" alt="Store">
-        <img src="assets/entrance-street.jpg" alt="Entrance"><img src="assets/membership-desk-mirrored.jpg" alt="Membership desk">
+        <img src="assets/entrance-street.jpg" alt="Entrance"><img src="assets/membership-desk-seated.jpg" alt="Membership desk">
         <img src="assets/arena-scene-a.jpg" alt="Arena"><img src="assets/logo-wordmark.png" alt="Ball Hard wordmark">
       </div>
     </div>
@@ -598,6 +601,6 @@ window.BALL_HARD_CONFIG = {
 </section>
 
 <script src="catalog.js"></script>
-<script src="app.js?v=70"></script>
+<script src="app.js?v=71"></script>
 </body>
 </html>
