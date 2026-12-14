@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="assets/entrance.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Alfa+Slab+One&family=Permanent+Marker&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=73">
+<link rel="stylesheet" href="app.css?v=74">
 <script>
 /* ============================================================
    ⚙️ BALL HARD MERCH — CONFIG (edit these two lines only)
@@ -144,8 +144,6 @@ window.BALL_HARD_CONFIG = {
  <div class="shop-stage" id="shopStage">
   <div class="shop-world" id="shopWorld">
   <img class="shop-bg" src="assets/store-scene.jpg" alt="Inside the Ball Hard Pro Shop from the entrance — whole store, racks, tables, real fitting rooms with orange curtains, jewelry case and counter">
-  <img class="logo-overlay logo-overlay-wordmark" src="assets/logo-wordmark.png" alt="" aria-hidden="true">
-  <img class="logo-overlay logo-overlay-badge" src="assets/logo-badge.png" alt="" aria-hidden="true">
   <button class="shop-hot" data-section="Tees" style="left:3%;top:28%;width:22%;height:36%" aria-label="Tops and tees section"><span>👕 TOPS — walk up</span></button>
   <button class="shop-hot" data-section="All Merch" style="left:31%;top:7%;width:17%;height:31%" aria-label="All merch, Ball Hard sign"><span>🏀 ALL MERCH</span></button>
   <button class="shop-hot" data-section="Hoodies" style="left:31%;top:46%;width:13%;height:28%" aria-label="Hoodies section"><span>🔥 HOODIES — walk up</span></button>
@@ -339,8 +337,7 @@ window.BALL_HARD_CONFIG = {
   <p class="desk-say">“Welcome to Ball Hard! Sign the sheet, get your member card — or just walk in as a guest.” 🔥</p>
   <div class="paper-form" id="paperForm">
     <button id="deskClose" aria-label="Close" hidden>✕</button>
-    <img class="paper-logo" src="assets/logo-transparent.png" alt="Ball Hard logo">
-    <h2>📋 BALL HARD MEMBERSHIP</h2>
+    <h2 class="paper-title">📋 BALL HARD MEMBERSHIP <img class="paper-logo-tiny" src="assets/logo-transparent.png" alt="Ball Hard logo"></h2>
     <div class="desk-tabs" role="tablist">
       <button id="tabSignup" class="on" role="tab">✍️ Sign up</button>
       <button id="tabLogin" role="tab">🔑 Log in</button>
@@ -422,7 +419,7 @@ window.BALL_HARD_CONFIG = {
         <button id="officeFont" class="big-btn ghost">Aa — tap for next font</button>
       </section>
       <section><h3>🧭 Store tour</h3><button id="officeTour" class="big-btn ghost">🧭 Take the tour</button></section>
-      <p class="paper-note light" id="apiServerStatus">Ball Hard Merch v73.0.0 · 62 products · Server: checking… · 🔥🏀</p>
+      <p class="paper-note light" id="apiServerStatus">Ball Hard Merch v74.0.0 · 62 products · Server: checking… · 🔥🏀</p>
     </div>
   </div>
 </div>
@@ -446,7 +443,6 @@ window.BALL_HARD_CONFIG = {
 <!-- v40 returning member: card hand-back, then walking-in wide look around -->
 <div id="walkIn" hidden aria-hidden="true">
   <img class="walkin-bg" src="assets/store-scene.jpg" alt="">
-  <img class="logo-overlay logo-overlay-wordmark walkin-wordmark" src="assets/logo-wordmark.png" alt="">
   <p class="walkin-say">🚶 Walking in… look around, it's all yours 🔥</p>
 </div>
 
@@ -464,7 +460,7 @@ window.BALL_HARD_CONFIG = {
       <button id="bhExpand" aria-label="Expand phone fullscreen">⛶</button>
       <button id="bhPutDown" aria-label="Put phone down">✕</button></div>
     <div id="bhHome" class="bh-screen">
-      <img id="bhWall" class="bh-wall" src="assets/store-scene.jpg" alt="">
+      <img id="bhWall" class="bh-wall" src="assets/logo.png" alt="">
       <div class="bh-apps">
         <button data-bhapp="bluetube"><span class="bh-icon bluetube-icon">▶</span><span>BLUE Tube</span></button>
         <button data-bhapp="browser"><span class="bh-icon browser-icon">🌐</span><span>Browser</span></button>
@@ -562,10 +558,12 @@ window.BALL_HARD_CONFIG = {
     </div>
     <div id="bhMusic" class="bh-screen bh-apppage" hidden>
       <button class="bh-back" data-bhhome>← Home</button>
-      <h3>🎵 Ball Hard Music</h3>
+      <div class="ytm-head"><img src="assets/logo.png" alt=""><div><h3>Ball Hard Music</h3><small>Rambo • Official tracks</small></div></div>
+      <div class="ytm-hero"><img id="bhMusicArt" src="assets/logo.png" alt="Ball Hard original logo"><div class="ytm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
       <p id="bhNow">Pick a track — Rambo on the beat 🔥</p>
       <audio id="bhAudio" controls preload="none"></audio>
-      <div id="bhTracks" class="bh-tracks"></div>
+      <div class="ytm-themes" id="bhMusicThemes" aria-label="Music color themes"><span>Theme</span><button data-mtheme="flame">🔥 Flame</button><button data-mtheme="gold">👑 Gold</button><button data-mtheme="blue">💙 Blue</button><button data-mtheme="green">💚 Green</button><button data-mtheme="purple">💜 Purple</button></div>
+      <p class="ytm-upnext">Up next</p><div id="bhTracks" class="bh-tracks"></div>
     </div>
     <div id="bhPhotos" class="bh-screen bh-apppage" hidden>
       <button class="bh-back" data-bhhome>← Home</button>
@@ -582,6 +580,7 @@ window.BALL_HARD_CONFIG = {
       <h3>⚙️ Settings</h3>
       <p class="bh-note">🖼️ Phone wallpaper (saves on this device)</p>
       <div class="bh-walls" id="bhWalls">
+        <button data-wall="assets/logo.png"><img src="assets/logo.png" alt=""><span>Original Logo</span></button>
         <button data-wall="assets/store-scene.jpg"><img src="assets/store-scene.jpg" alt=""><span>Store</span></button>
         <button data-wall="assets/phone-desk.jpg"><img src="assets/phone-desk.jpg" alt=""><span>Desk</span></button>
         <button data-wall="assets/arena-scene-a.jpg"><img src="assets/arena-scene-a.jpg" alt=""><span>Arena</span></button>
@@ -594,13 +593,13 @@ window.BALL_HARD_CONFIG = {
   <div id="bhTurnCut" hidden aria-hidden="true">
     <img src="assets/phone-pov-derrick.jpg" alt="">
     <div class="bh-turn-shade"></div>
-    <div class="bh-turn-phone" aria-hidden="true"><span>🏀</span></div>
+    <div class="bh-turn-hands" aria-hidden="true"><i class="hand hand-l"></i><div class="bh-turn-phone"><img src="assets/logo.png" alt=""></div><i class="hand hand-r"></i></div>
     <p id="bhTurnText">Turning phone sideways…</p>
   </div>
   <button id="bhSkip" hidden>Skip ›</button>
 </section>
 
 <script src="catalog.js"></script>
-<script src="app.js?v=73"></script>
+<script src="app.js?v=74"></script>
 </body>
 </html>

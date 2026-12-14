@@ -214,7 +214,7 @@ const server=http.createServer(async(req,res)=>{
     if(u.pathname.startsWith('/api/')&&u.pathname!=='/api/setup'&&u.pathname!=='/api/checkout/webhook'
        &&req.headers.origin&&!allowedOrigin(req.headers.origin))
       return send(res,403,{error:'origin_not_allowed'});
-    if(u.pathname==='/api/health')return send(res,200,{ok:true,app:'Ball Hard Merch',version:'73.0.0',server:process.env.RENDER?'render':'local',mock:MOCK,tokenConfigured:!!TOKEN,shopMatch:SHOP_MATCH,stripeConfigured:!!STRIPE_KEY,liveOrdersEnabled:LIVE_ORDERS&&STRIPE_KEY.startsWith('sk_live_')},req);
+    if(u.pathname==='/api/health')return send(res,200,{ok:true,app:'Ball Hard Merch',version:'74.0.0',server:process.env.RENDER?'render':'local',mock:MOCK,tokenConfigured:!!TOKEN,shopMatch:SHOP_MATCH,stripeConfigured:!!STRIPE_KEY,liveOrdersEnabled:LIVE_ORDERS&&STRIPE_KEY.startsWith('sk_live_')},req);
     if(u.pathname==='/setup'){if(!isLocal(req)){res.writeHead(403);return res.end('Setup is localhost only')}
       res.writeHead(200,{'Content-Type':'text/html'});return res.end(setupPage());}
     if(u.pathname==='/api/setup'&&req.method==='POST'){if(!isLocal(req))return send(res,403,{error:'Setup is localhost only'},req);

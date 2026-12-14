@@ -81,7 +81,7 @@ window.BALL_HARD_MUSIC = {
   var bhApi={base:null,label:'checking…',health:null,ready:null};
   window.__bhApi=bhApi;
   function bhStatus(txt){bhApi.label=txt;var el=document.getElementById('apiServerStatus');
-    if(el)el.textContent='Ball Hard Merch v73.0.0 · '+catalog.products.length+' products · Server: '+txt+' · 🔥🏀';}
+    if(el)el.textContent='Ball Hard Merch v74.0.0 · '+catalog.products.length+' products · Server: '+txt+' · 🔥🏀';}
   function bhTimeoutFetch(url,opts,ms){opts=opts||{};if(!window.AbortController)return fetch(url,opts);
     var c=new AbortController(),t=setTimeout(function(){c.abort();},ms);
     var o={};for(var k in opts)o[k]=opts[k];o.signal=c.signal;
@@ -416,7 +416,7 @@ window.BALL_HARD_MUSIC = {
     var p=document.createElement('button');
     p.className='person-hotspot team-'+team+(spot[0]<22?' edge-left':spot[0]>78?' edge-right':'')+(spot[1]-(spot[3]||24)<30?' cloud-below':'');
     p.dataset.videoId=v.id; p.dataset.spot=String(i);
-    var sw=spot[2]||9.5, sh=spot[3]||24; p.style.left=spot[0]+'%'; p.style.top=(spot[1]-sh)+'%'; p.style.width=sw+'%'; p.style.height=sh+'%'; p.style.zIndex=String(4+Math.round(spot[1]/4));
+    var sh=spot[3]||24; p.style.left=spot[0]+'%'; p.style.top=(spot[1]-sh/2)+'%'; p.style.width='34px'; p.style.height='34px'; p.style.zIndex=String(4+Math.round(spot[1]/4));
     p.setAttribute('aria-label','Video: '+v.title+'. Tap for memory preview, tap again to watch.');
     var bubble=document.createElement('span'); bubble.className='thought-bubble';
     var img=document.createElement('img'); img.src=v.thumb; img.alt=''; img.loading='lazy';
@@ -1824,9 +1824,11 @@ window.BALL_HARD_MUSIC = {
  var desk=$('bhDesk'),pov=$('bhPov'),pick=$('bhPickUp'),dev=$('bhDevice'),hint=$('bhPhoneHint'),skip=$('bhSkip'),timers=[];
  var CHANNEL_ID='UCqASo8CZ4srqknjdGLONJmw';
  var UPLOADS='UU'+CHANNEL_ID.slice(2), SHORTS_PL='UUSH'+CHANNEL_ID.slice(2);
+ function themeForWall(w){return /arena/.test(w)?'blue':/entrance/.test(w)?'purple':/desk/.test(w)?'gold':'flame'}
+ function setMusicTheme(t,save){var m=$('bhMusic'); if(m)m.dataset.mtheme=t; document.querySelectorAll('#bhMusicThemes button').forEach(function(b){b.classList.toggle('on',b.dataset.mtheme===t)}); if(save!==false)try{localStorage.setItem('bhMusicTheme',t)}catch(e){}}
  function clock(){var d=new Date();$('bhClock').textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'')}
  clock(); setInterval(clock,30000);
- try{var w=localStorage.getItem('bhPhoneWall'); if(w)$('bhWall').src=w;}catch(e){}
+ try{var w=localStorage.getItem('bhPhoneWallV74')||'assets/logo.png'; $('bhWall').src=w; setMusicTheme(localStorage.getItem('bhMusicTheme')||themeForWall(w),false);}catch(e){}
  function clearTimers(){timers.forEach(clearTimeout);timers=[]}
  function openPhone(){
    flow.hidden=false; clearTimers();
@@ -1866,10 +1868,10 @@ window.BALL_HARD_MUSIC = {
    timers.push(setTimeout(function(){
      if(toLandscape)dev.classList.add('landscape'); else dev.classList.remove('landscape');
      if(mid)mid();
-   },390));
+   },560));
    timers.push(setTimeout(function(){
      cut.hidden=true; dev.classList.remove('turning-cut'); turning=false; if(done)done();
-   },820));
+   },1180));
  }
  function goHome(){
    var wasLandscape=dev.classList.contains('landscape');
@@ -1926,9 +1928,10 @@ window.BALL_HARD_MUSIC = {
  })});
  $('bhOfficeBtn').addEventListener('click',function(){flow.hidden=true;var o=$('officeBtn');if(o)o.click()});
  $('bhWalls').querySelectorAll('[data-wall]').forEach(function(b){b.addEventListener('click',function(){
-   $('bhWall').src=b.dataset.wall; try{localStorage.setItem('bhPhoneWall',b.dataset.wall)}catch(e){}
+   $('bhWall').src=b.dataset.wall; setMusicTheme(themeForWall(b.dataset.wall)); try{localStorage.setItem('bhPhoneWallV74',b.dataset.wall)}catch(e){}
  })});
 
+ document.querySelectorAll('#bhMusicThemes button').forEach(function(b){b.addEventListener('click',function(){setMusicTheme(b.dataset.mtheme)})});
  /* Browser */
  function goUrl(u){if(!/^https?:\/\//i.test(u))u='https://'+u;$('bhUrl').value=u;$('bhWeb').src=u;$('bhOpenFull').href=u}
  $('bhGo').addEventListener('click',function(){goUrl($('bhUrl').value.trim())});
@@ -1941,7 +1944,7 @@ window.BALL_HARD_MUSIC = {
   ["Ain't Done Yet",'assets/music/aint-done-yet.mp3'],['Big Bad Actor 2.0','assets/music/big-bad-actor.mp3'],
   ['Blazed','assets/music/blazed.mp3']];
  var tracksBox=$('bhTracks');
- TRACKS.forEach(function(t,i){var b=document.createElement('button');b.textContent='▶️ '+t[0]+' — Rambo';
+ TRACKS.forEach(function(t,i){var b=document.createElement('button');b.innerHTML='<img src="assets/logo.png" alt=""><span><b>'+t[0]+'</b><small>Rambo • Ball Hard</small></span><i>▶</i>';
   b.addEventListener('click',function(){var a=$('bhAudio');a.src=t[1];a.volume=.6;a.play().catch(function(){});
    $('bhNow').textContent='🎵 Now playing: '+t[0]; if(inBallHard&&phoneSnap){phoneSnap.src=t[1];phoneSnap.title=t[0]+' (Prod. by Rambo)';phoneSnap.time=0;$('bhPhoneMusic').querySelector('span').textContent=phoneSnap.title+' — playing on phone'}
    tracksBox.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});});
